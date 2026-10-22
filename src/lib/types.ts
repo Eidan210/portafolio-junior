@@ -1,3 +1,5 @@
+import type { LiveKind } from "@/live/types";
+
 /**
  * Contratos de datos. `src/data/` los implementa; los componentes solo
  * consumen estos tipos, nunca literales de contenido.
@@ -15,12 +17,14 @@ export type Project = {
   stack: readonly string[];
   metrics: readonly Metric[];
   repoUrl: string;
-  /** Demo desplegada; si falta, la tarjeta no muestra ese CTA. */
+  /** Demo desplegada, o la app del repo servida en `public/demos/` (ver `tools/demos/sync.sh`); si falta, la tarjeta no muestra ese CTA. */
   demoUrl?: string;
-  /** Captura en /public/proyectos (sale de los `docs/` del propio repo). */
+  /** Captura en /public/proyectos: de los `docs/` del repo o de la app real corriendo en local. */
   image?: string;
   /** Sesión real de consola para proyectos sin captura; sin ninguna de las dos, vista previa generativa. */
   terminal?: TerminalSession;
+  /** Terminal en vivo: el programa del repo corre en el navegador (ver `src/live/programs.ts`). */
+  live?: LiveKind;
   /** Etiqueta corta del badge. */
   category: string;
   /** Lo que Buddy cuenta al pulsar "¿Qué dice Buddy?". */
@@ -53,11 +57,13 @@ export type ProjectBreakdown = {
 export type TechIconId =
   | "python"
   | "javascript"
+  | "react"
   | "java"
   | "html5"
   | "css3"
   | "sql"
   | "postgresql"
+  | "nodejs"
   | "api"
   | "json"
   | "n8n"

@@ -4,6 +4,48 @@ import type { ProjectsCopy } from "@/data/projects";
 export const en: ProjectsCopy = {
   projects: [
     {
+      id: "campuscontrol",
+      title: "CampusControl",
+      repo: "Mini-Hackaton-Grupo-Los-Bots",
+      summary:
+        "Full-stack app built at a hackathon as tech lead of a 4-person team: room bookings, equipment loans, and incidents that an AI classifies and prioritizes.",
+      stack: ["React", "Node.js", "Express", "PostgreSQL", "Zod", "Nemotron (AI)"],
+      metrics: [
+        { value: "7", label: "business rules" },
+        { value: "57", label: "automated tests" },
+        { value: "5", label: "roles" },
+      ],
+      repoUrl: "https://github.com/Eidan210/Mini-Hackaton-Grupo-Los-Bots",
+      demoUrl: "https://mini-hackaton-grupo-los-bots.onrender.com",
+      image: "./proyectos/campuscontrol.webp",
+      category: "Full-stack · AI",
+      buddy: {
+        challenge:
+          "Campuslands is growing fast, and rooms, equipment, and incidents depended on scattered records: rooms booked twice, damaged equipment still being lent out, and incidents nobody prioritized.",
+        architecture:
+          "React 19 with Vite on the frontend and an Express 5 API that validates with Zod and stores data in PostgreSQL (Supabase). The 7 business rules live in a single file and can be changed live; the AI (Nemotron) only classifies incidents and suggests an alternative room, and its JSON is validated before use.",
+        takeaway:
+          "The AI proposes and a person confirms: if the model fails, the system says so and allows manual classification—it never makes up an answer. And Eidan led the technical side of a 4-person team.",
+      },
+      caseStudy: {
+        problem: "Together with my team, I identified that at Campuslands rooms were booked twice, damaged equipment kept being lent out, and nobody prioritized incidents, because everything depended on scattered records.",
+        solution: "At a hackathon we built a single system to book rooms, lend equipment, and report incidents; as tech lead I handled the backend, the database, and the business rules.",
+        decisions: [
+          "I concentrated the 7 business rules in a single file, pure and tested, so they could be changed live in front of the jury and the AI could never bypass a rule.",
+          "I validated every AI response with Zod against the category, priority, and area catalogs, retrying once if the format fails and falling back to another Nemotron model if the main one doesn't respond.",
+          "I made the import of the official CSV files validate row by row: valid rows are saved and inconsistent ones are rejected with their reason, ready for review under Imported Data.",
+        ],
+        results: [
+          "We delivered 7 business rules (R1–R7) that the administrator can enable or disable live from the Active Rules screen.",
+          "The system ended up with 5 server-validated roles and 57 automated tests covering the rules and the data importer.",
+        ],
+        learnings: [
+          "I learned to keep AI within limits: it proposes, deterministic rules decide the consequences, and a person confirms.",
+          "I practiced coordinating 4 people with one branch per member and integrating them all into main.",
+        ],
+      },
+    },
+    {
       id: "preseleccion",
       title: "AI Candidate Screening",
       repo: "Proyecto_n8n",
@@ -17,6 +59,7 @@ export const en: ProjectsCopy = {
       ],
       repoUrl: "https://github.com/Eidan210/Proyecto_n8n",
       image: "./proyectos/preseleccion-n8n.webp",
+      live: "simulation",
       category: "AI · Automation",
       buddy: {
         challenge:
@@ -85,6 +128,221 @@ export const en: ProjectsCopy = {
       },
     },
     {
+      id: "cafeteria",
+      title: "Coffee Shop Design Patterns",
+      repo: "cafeteria-patrones",
+      summary:
+        "Java console app that models a coffee shop's orders with three design patterns: Decorator for add-ons, Strategy for discounts, and Observer to announce when an order is ready.",
+      stack: ["Java", "Design patterns", "Maven"],
+      metrics: [
+        { value: "3", label: "patterns" },
+        { value: "5", label: "test orders" },
+        { value: "16", label: "classes and interfaces" },
+      ],
+      repoUrl: "https://github.com/Eidan210/cafeteria-patrones",
+      category: "Java · Patterns",
+      live: "java",
+      // Sesión real: compilado con mvn compile y ejecutado el 2026-10-22; es la salida del programa, sin editar.
+      terminal: {
+        title: "cafeteria-patrones — java",
+        lines: [
+          { out: "$ ", input: "java -cp target/classes org.example.Main" },
+          { out: "--- Pedido 1 ---" },
+          { out: "Bebida: Café" },
+          { out: "Total: 3000" },
+          { out: "Hola Ana, tu pedido #1 está listo: Café" },
+          { out: " " },
+          { out: "" },
+          { out: "--- Pedido 2 ---" },
+          { out: "Bebida: Café + Leche" },
+          { out: "Total: 3150" },
+          { out: "Hola Luis, tu pedido #2 está listo: Café + Leche" },
+          { out: "[PANTALLA] Pedido N.2 Listo." },
+          { out: " " },
+          { out: "" },
+          { out: "--- Pedido 3 ---" },
+          { out: "Bebida: Café + Shot Extra + Shot Extra + Leche" },
+          { out: "Total: 5500" },
+          { out: "Hola Marta, tu pedido #3 está listo: Café + Shot Extra + Shot Extra + Leche" },
+          { out: "[PANTALLA] Pedido N.3 Listo." },
+          { out: " " },
+          { out: "" },
+          { out: "--- Pedido 4 ---" },
+          { out: "Bebida: Café + Shot Extra + Canela" },
+          { out: "Total: 4800" },
+          { out: "[PANTALLA] Pedido N.4 Listo." },
+          { out: " " },
+          { out: "" },
+          { out: "--- Pedido 5 ---" },
+          { out: "Bebida: Café + Shot Extra + Canela + Leche" },
+          { out: "Total: 4240" },
+          { out: "Hola Pedro, tu pedido #5 está listo: Café + Shot Extra + Canela + Leche" },
+          { out: "[PANTALLA] Pedido N.5 Listo." },
+        ],
+      },
+      buddy: {
+        challenge:
+          "A coffee shop with add-ons that combine, several discount rules, and order-ready notices. With if/else and one class per combination, every new add-on or discount would mean touching code that already works.",
+        architecture:
+          "Decorator: each add-on (milk, cinnamon, extra shot) wraps the drink and adds its price. Strategy: the order receives the discount rule and just asks it for the result. Observer: when marked ready, it notifies the customer and the display without knowing their classes.",
+        takeaway:
+          "All three patterns rest on the same idea: programming against interfaces. A new add-on or discount is a new class, without touching the existing ones.",
+      },
+      caseStudy: {
+        problem: "I set out to model a coffee shop's orders with combinable add-ons, variable discounts, and order-ready notices without filling the code with if/else or creating a class for every combination.",
+        solution: "I built a Java console app that combines three design patterns: Decorator for add-ons, Strategy for discounts, and Observer for notifications.",
+        decisions: [
+          "I made each add-on extend ExtraDecorator and wrap another Bebida, so add-ons can be combined and repeated without a class for every combination.",
+          "I defined the Descuento interface so Pedido applies the strategy it receives without any if/else between discount types.",
+          "I implemented PedidoListoObserver so each order chooses whom to notify: the customer, the display, both, or neither.",
+        ],
+        results: [
+          "I validated the design with 5 test orders; two use the same discount strategy with opposite results depending on the minimum amount.",
+          "I added PatronesPrueba to check each pattern separately, alongside the Main class with the 5 orders.",
+        ],
+        learnings: [
+          "I confirmed that Decorator, Strategy, and Observer rest on the same idea: programming against interfaces instead of concrete classes.",
+          "I learned that adding a new discount rule means creating a class, without modifying Pedido.",
+        ],
+      },
+    },
+    {
+      id: "examenes",
+      title: "Exam Platform",
+      repo: "examen",
+      summary: "Exam creation and taking with countdown timer and controlled access, built without frameworks.",
+      stack: ["JavaScript ES6+", "HTML5", "CSS3"],
+      metrics: [
+        { value: "3", label: "modules" },
+        { value: "66 KB", label: "of JavaScript" },
+      ],
+      repoUrl: "https://github.com/Eidan210/examen",
+      demoUrl: "./demos/examenes/index.html?lang=en",
+      image: "./proyectos/examenes.webp",
+      category: "Frontend",
+      buddy: {
+        challenge: "Assessing students with standalone forms doesn't allow controlling response time or restricting access.",
+        architecture:
+          "Three independent modules—login, test creation portal, and timed exam environment—sharing state via local storage.",
+        takeaway: "State management, timers, and dynamic rendering, all without libraries. This is where you learn how what frameworks hide really works.",
+      },
+      caseStudy: {
+        problem: "I identified that evaluating students with uncontrolled forms prevented setting time limits, restricting access, or grading objectively.",
+        solution: "I developed a pure JavaScript web platform to manage exams and take them under a countdown timer.",
+        decisions: [
+          "I encapsulated login and exam taking into Web Components with Shadow DOM to isolate logic and visual styling.",
+          "I calculated remaining time from the initial timestamp to prevent page refreshes from resetting the countdown.",
+          "I centralized persistence in localStorage to store users, exam catalogs, and test results without backend dependencies.",
+        ],
+        results: [
+          "I configured mandatory exam submission when the countdown reaches zero alongside instant score calculation.",
+          "I structured the solution into modules separating login, instructor portal, and the testing environment.",
+        ],
+        learnings: [
+          "I proved the viability of managing complex state, dynamic rendering, and views without relying on frameworks.",
+          "I recognized the security risk of storing plaintext passwords in localStorage as a limitation for production environments.",
+        ],
+      },
+    },
+    {
+      id: "carrera",
+      title: "Race Condition in Java",
+      repo: "condicion-de-carrera-java",
+      summary:
+        "Concurrency practice: 5 threads deposit into the same account, triggering a race condition that loses deposits, then fixing it two ways—with synchronized and with AtomicInteger.",
+      stack: ["Java", "Concurrency", "Maven"],
+      metrics: [
+        { value: "5", label: "threads" },
+        { value: "500,000", label: "deposits" },
+        { value: "2", label: "fixes" },
+      ],
+      repoUrl: "https://github.com/Eidan210/condicion-de-carrera-java",
+      category: "Java · Concurrency",
+      live: "simulation",
+      // Sesión real (2026-10-22, mvn compile): primero depositar() sin synchronized, la prueba de 100.000
+      // depósitos por hilo del README; después la versión final con AtomicInteger.
+      terminal: {
+        title: "condicion-de-carrera-java — java",
+        lines: [
+          { out: "# unprotected: saldo += monto" },
+          { out: "$ ", input: "java -cp target/classes org.example.Main" },
+          { out: "Esperado: 500000" },
+          { out: "Real: 242882" },
+          { out: "$ ", input: "java -cp target/classes org.example.Main" },
+          { out: "Esperado: 500000" },
+          { out: "Real: 237610" },
+          { out: "" },
+          { out: "# with AtomicInteger: addAndGet(monto)" },
+          { out: "$ ", input: "java -cp target/classes org.example.Main" },
+          { out: "Esperado: 500000" },
+          { out: "Real: 500000" },
+        ],
+      },
+      buddy: {
+        challenge:
+          "Five threads deposit 1 into the same account, 100,000 times each. It should total 500,000, but without protection the balance comes out wrong—and different on every run—without a single error being thrown.",
+        architecture:
+          "saldo += monto looks like one operation, but it's three: read, add, and write. He first protects it with synchronized, one thread at a time; then he replaces it with AtomicInteger, which does all three in a single indivisible operation.",
+        takeaway:
+          "A race condition throws no exceptions: the program ends normally with a wrong result. That's why Eidan tests it under heavy load and several times.",
+      },
+      caseStudy: {
+        problem: "I wanted to understand why a balance shared between threads loses deposits: with 5 threads depositing 100,000 times each, only 137,552 of the expected 500,000 were recorded.",
+        solution: "I built a bank account shared by 5 threads that first triggers the race condition and then fixes it in two ways: with synchronized and with AtomicInteger.",
+        decisions: [
+          "I kept the buggy version in the first commit so the history tells the story: the failure, the synchronized fix, and the switch to AtomicInteger.",
+          "I protected depositar() with synchronized so only one thread at a time runs read, add, and write.",
+          "I replaced the int with an AtomicInteger and addAndGet, which makes the operation indivisible using compare-and-swap and retries on its own if another thread changed the value.",
+        ],
+        results: [
+          "I documented the failure with screenshots: with 1,000 deposits per thread the balance changed on every run, and with 100,000 more than half was lost.",
+          "With both fixes, the final balance consistently matches the expected 500,000.",
+        ],
+        learnings: [
+          "I learned that a race condition is intermittent: one correct run doesn't prove the code is safe.",
+          "I compared when each fix fits best: synchronized to protect several related operations and AtomicInteger for counters and simple values.",
+        ],
+      },
+    },
+    {
+      id: "videojuegos",
+      title: "Video Game Search App",
+      repo: "Control-De-Apis-JS",
+      summary: "RAWG REST API client built with async/await and explicit error handling.",
+      stack: ["JavaScript", "APIs REST", "async/await"],
+      metrics: [
+        { value: "3", label: "filter criteria" },
+        { value: "9,7 KB", label: "total size" },
+      ],
+      repoUrl: "https://github.com/Eidan210/Control-De-Apis-JS",
+      demoUrl: "./demos/videojuegos/index.html?lang=en",
+      image: "./proyectos/videojuegos.webp",
+      category: "REST API",
+      buddy: {
+        challenge: "Displaying data from an external service without reloading the page or crashing when the API fails.",
+        architecture:
+          "Validates the API key and identifier, verifies the HTTP status, parses JSON, and displays distinct messages for each type of error.",
+        takeaway: "The key detail: handling errors in the response, not just the request. A fetch that doesn't throw isn't necessarily a fetch that succeeded.",
+      },
+      caseStudy: {
+        problem: "I needed to consume a public video game API ensuring dynamic rendering and resilience to network or parameter errors.",
+        solution: "I built a web search app in JavaScript that queries the RAWG REST API with asynchronous requests without reloading the page.",
+        decisions: [
+          "I validated response.ok and payload content alongside the try-catch block to catch HTTP failures that do not trigger fetch errors.",
+          "I configured the metacritic parameter by sending the same value as minimum and maximum to filter exact scores per the documentation.",
+          "I assigned fallback text using the logical OR operator in templates to prevent undefined values when fields were missing.",
+        ],
+        results: [
+          "I implemented three search modes: unique identifier, release date range, and Metacritic score.",
+          "I added API key validation and red visual warnings for empty query results or invalid inputs.",
+        ],
+        learnings: [
+          "I adopted async/await syntax to write cleaner asynchronous calls compared to chained promises with then.",
+          "I reinforced the habit of reading API documentation thoroughly to take advantage of specific filters like matching ranges.",
+        ],
+      },
+    },
+    {
       id: "taller-java",
       title: "Java Workshop",
       repo: "Cajero",
@@ -98,6 +356,7 @@ export const en: ProjectsCopy = {
       ],
       repoUrl: "https://github.com/Eidan210/Cajero",
       category: "Java · OOP",
+      live: "java",
       // Sesión real: compilado con javac y ejecutado con la cuenta de prueba del README (2026-10-13).
       terminal: {
         title: "Cajero — java",
@@ -163,80 +422,6 @@ export const en: ProjectsCopy = {
       },
     },
     {
-      id: "examenes",
-      title: "Exam Platform",
-      repo: "examen",
-      summary: "Exam creation and taking with countdown timer and controlled access, built without frameworks.",
-      stack: ["JavaScript ES6+", "HTML5", "CSS3"],
-      metrics: [
-        { value: "3", label: "modules" },
-        { value: "66 KB", label: "of JavaScript" },
-      ],
-      repoUrl: "https://github.com/Eidan210/examen",
-      image: "./proyectos/examenes.webp",
-      category: "Frontend",
-      buddy: {
-        challenge: "Assessing students with standalone forms doesn't allow controlling response time or restricting access.",
-        architecture:
-          "Three independent modules—login, test creation portal, and timed exam environment—sharing state via local storage.",
-        takeaway: "State management, timers, and dynamic rendering, all without libraries. This is where you learn how what frameworks hide really works.",
-      },
-      caseStudy: {
-        problem: "I identified that evaluating students with uncontrolled forms prevented setting time limits, restricting access, or grading objectively.",
-        solution: "I developed a pure JavaScript web platform to manage exams and take them under a countdown timer.",
-        decisions: [
-          "I encapsulated login and exam taking into Web Components with Shadow DOM to isolate logic and visual styling.",
-          "I calculated remaining time from the initial timestamp to prevent page refreshes from resetting the countdown.",
-          "I centralized persistence in localStorage to store users, exam catalogs, and test results without backend dependencies.",
-        ],
-        results: [
-          "I configured mandatory exam submission when the countdown reaches zero alongside instant score calculation.",
-          "I structured the solution into modules separating login, instructor portal, and the testing environment.",
-        ],
-        learnings: [
-          "I proved the viability of managing complex state, dynamic rendering, and views without relying on frameworks.",
-          "I recognized the security risk of storing plaintext passwords in localStorage as a limitation for production environments.",
-        ],
-      },
-    },
-    {
-      id: "videojuegos",
-      title: "Video Game Search App",
-      repo: "Control-De-Apis-JS",
-      summary: "RAWG REST API client built with async/await and explicit error handling.",
-      stack: ["JavaScript", "APIs REST", "async/await"],
-      metrics: [
-        { value: "3", label: "filter criteria" },
-        { value: "9,7 KB", label: "total size" },
-      ],
-      repoUrl: "https://github.com/Eidan210/Control-De-Apis-JS",
-      image: "./proyectos/videojuegos.webp",
-      category: "REST API",
-      buddy: {
-        challenge: "Displaying data from an external service without reloading the page or crashing when the API fails.",
-        architecture:
-          "Validates the API key and identifier, verifies the HTTP status, parses JSON, and displays distinct messages for each type of error.",
-        takeaway: "The key detail: handling errors in the response, not just the request. A fetch that doesn't throw isn't necessarily a fetch that succeeded.",
-      },
-      caseStudy: {
-        problem: "I needed to consume a public video game API ensuring dynamic rendering and resilience to network or parameter errors.",
-        solution: "I built a web search app in JavaScript that queries the RAWG REST API with asynchronous requests without reloading the page.",
-        decisions: [
-          "I validated response.ok and payload content alongside the try-catch block to catch HTTP failures that do not trigger fetch errors.",
-          "I configured the metacritic parameter by sending the same value as minimum and maximum to filter exact scores per the documentation.",
-          "I assigned fallback text using the logical OR operator in templates to prevent undefined values when fields were missing.",
-        ],
-        results: [
-          "I implemented three search modes: unique identifier, release date range, and Metacritic score.",
-          "I added API key validation and red visual warnings for empty query results or invalid inputs.",
-        ],
-        learnings: [
-          "I adopted async/await syntax to write cleaner asynchronous calls compared to chained promises with then.",
-          "I reinforced the habit of reading API documentation thoroughly to take advantage of specific filters like matching ranges.",
-        ],
-      },
-    },
-    {
       id: "campustech",
       title: "CampusTech v2.0",
       repo: "CampusTech-V2.0-Eidan",
@@ -247,8 +432,55 @@ export const en: ProjectsCopy = {
         { value: "v2.0", label: "rewrite" },
       ],
       repoUrl: "https://github.com/Eidan210/CampusTech-V2.0-Eidan",
-      image: "./proyectos/campustech.webp",
+      // Sesión real: el programa del repo ejecutado con Python 3.13 el 2026-10-22; la misma salida que da la terminal en vivo.
+      terminal: {
+        title: "CampusTech v2.0 \u2014 python",
+        lines: [
+          { out: "$ ", input: "python menu.py" },
+          { out: "Se cargaron 5 producto(s) desde 'Productos.json'." },
+          { out: "" },
+          { out: "==========================================================" },
+          { out: "        Sistema Modular de Gestión \"CampusTech v2.0\"" },
+          { out: "==========================================================" },
+          { out: "Seleccione una opción:" },
+          { out: "" },
+          { out: "1. Registrar Producto Tecnologico" },
+          { out: "2. Visualizar Productos" },
+          { out: "3. Reporte de Categorías" },
+          { out: "4. Salir" },
+          { out: "==========================================================" },
+          { out: "Cual Opcion desea usar hoy: ", input: "2" },
+          { out: "" },
+          { out: "=============================================" },
+          { out: "            Visualizar Productos" },
+          { out: "=============================================" },
+          { out: "Los Productos se mostraran ordenados por precio de menor a mayor" },
+          { out: "" },
+          { out: "" },
+          { out: "Se mostraran los datos en la terminal a continuacion: " },
+          { out: "" },
+          { out: "╒══════════╤═════════╤══════════════╤═══════════════╕" },
+          { out: "│  Precio  │  Stock  │  Categoria   │   Producto    │" },
+          { out: "╞══════════╪═════════╪══════════════╪═══════════════╡" },
+          { out: "│  20000   │    5    │  Audifonos   │    Airpods    │" },
+          { out: "├──────────┼─────────┼──────────────┼───────────────┤" },
+          { out: "│  45000   │   10    │  Celulares   │    Iphone     │" },
+          { out: "├──────────┼─────────┼──────────────┼───────────────┤" },
+          { out: "│  50000   │   15    │  Cargadores  │ 120w cargador │" },
+          { out: "├──────────┼─────────┼──────────────┼───────────────┤" },
+          { out: "│  90000   │   20    │ Computadores │    Victus     │" },
+          { out: "├──────────┼─────────┼──────────────┼───────────────┤" },
+          { out: "│  100000  │   40    │   Relojes    │  Smartwatch   │" },
+          { out: "╘══════════╧═════════╧══════════════╧═══════════════╛" },
+          { out: "=============================================" },
+          { out: "       TOTAL Precios: $305000.0" },
+          { out: "=============================================" },
+          { out: "" },
+          { out: "¿Desea Intentarlo denuevo S/N ? " },
+        ],
+      },
       category: "Backend · Python",
+      live: "python",
       buddy: {
         challenge: "Manual inventory tracking produces inconsistent data, with no traceability or grouping by category.",
         architecture:
@@ -284,8 +516,51 @@ export const en: ProjectsCopy = {
         { value: "3", label: "periods" },
       ],
       repoUrl: "https://github.com/Eidan210/Moneda",
-      image: "./proyectos/gastos.webp",
+      // Sesión real: el programa del repo ejecutado con Python 3.13 el 2026-10-22; la misma salida que da la terminal en vivo.
+      terminal: {
+        title: "Moneda \u2014 python",
+        lines: [
+          { out: "$ ", input: "python proyecto_python.py" },
+          { out: "Se cargaron 2 gasto(s) desde 'gastos.json'." },
+          { out: "" },
+          { out: "=============================================" },
+          { out: "        Simulador de Gasto Diario" },
+          { out: "=============================================" },
+          { out: "Seleccione una opción:" },
+          { out: "" },
+          { out: "1. Registrar nuevo gasto" },
+          { out: "2. Listar gastos" },
+          { out: "3. Calcular total de gastos" },
+          { out: "4. Generar reporte de gastos" },
+          { out: "5. Salir" },
+          { out: "=============================================" },
+          { out: "Cual Opcion desea usar hoy: ", input: "3" },
+          { out: "" },
+          { out: "=============================================" },
+          { out: "          Calcular Total de Gastos" },
+          { out: "=============================================" },
+          { out: "Seleccione el periodo de cálculo:" },
+          { out: "" },
+          { out: "1. Calcular total diario" },
+          { out: "2. Calcular total semanal" },
+          { out: "3. Calcular total mensual" },
+          { out: "4. Regresar al menú principal" },
+          { out: "=============================================" },
+          { out: "" },
+          { out: "Que Opcion Desea Usar: ", input: "1" },
+          { out: "Ingrese la fecha que desea para mostrar los gastos de esa fecha: Formato YYYY-MM-DD: ", input: "2026-03-27" },
+          { out: "" },
+          { out: "╒════════════╤══════════════════════════════╕" },
+          { out: "│   Fecha    │  Total Gastos Diarios (COP)  │" },
+          { out: "╞════════════╪══════════════════════════════╡" },
+          { out: "│ 2026-03-27 │           1140000            │" },
+          { out: "╘════════════╧══════════════════════════════╛" },
+          { out: "" },
+          { out: "Desea volver al menu principal? S/N: " },
+        ],
+      },
       category: "CLI · Python",
+      live: "python",
       buddy: {
         challenge: "Loose expense notes can't be totaled by time period, filtered, or turned into reports.",
         architecture: "Six dedicated modules—entry, listing, calculation, reporting, data, and menu—with terminal table output.",

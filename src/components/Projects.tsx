@@ -1,8 +1,8 @@
-import { memo, useState } from "react";
+import { lazy, memo, Suspense, useState } from "react";
 import { motion, useReducedMotionConfig } from "motion/react";
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen, SquareTerminal } from "lucide-react";
 import { projects } from "@/data/projects";
-import { caseStudyCopy, projectsCopy } from "@/data/ui";
+import { caseStudyCopy, liveCopy, projectsCopy } from "@/data/ui";
 import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { useBuddyActions } from "@/buddy/BuddyProvider";
 import { GitHubIcon } from "@/components/icons";
@@ -13,6 +13,9 @@ import { TerminalPreview } from "@/components/TerminalPreview";
 import { SectionHeading } from "@/components/SectionHeading";
 import type { CSSProperties } from "react";
 import type { Project } from "@/lib/types";
+
+/** La terminal en vivo (y Pyodide o el JS compilado de cada programa) solo se descarga al abrirla. */
+const LiveTerminalDialog = lazy(() => import("@/components/LiveTerminalDialog"));
 
 const FEATURED_TAG = { "--tag-fg": "var(--color-claude-light)", "--tag-bg": "rgb(217 119 87 / 0.14)" } as CSSProperties;
 
@@ -27,9 +30,9 @@ const PALETTE = [
 ] as const;
 
 /**
- * Bento sin huecos para 7 proyectos, sin celdas que crezcan en vacío.
- * lg (3 col): destacado horizontal a todo el ancho y después zigzag 2+1 · 1+2 · 2+1 = 12.
- * md (2 col): destacado · Mym · 2 + 2 · el último a lo ancho = 10.
+ * Bento sin huecos para 10 proyectos, sin celdas que crezcan en vacío.
+ * lg (3 col): destacado horizontal a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 2+1 = 15.
+ * md (2 col): destacado · el segundo a lo ancho · 4 filas de 2 = 12.
  * Una celda ancha lleva una captura más apaisada (16/7) para no estirar la tarjeta.
  */
 const LAYOUT: readonly { span: string; media: string }[] = [
@@ -38,8 +41,11 @@ const LAYOUT: readonly { span: string; media: string }[] = [
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
   { span: "lg:col-span-2", media: "aspect-[16/9] lg:aspect-[16/7]" },
+  { span: "", media: "aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
   { span: "lg:col-span-2", media: "aspect-[16/9] lg:aspect-[16/7]" },
-  { span: "md:col-span-2 lg:col-span-1", media: "aspect-[16/9] md:aspect-[16/7] lg:aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
 ];
 
 /** Vista previa generativa para repos sin captura: decorativa, no simula una UI que no existe. */
@@ -67,6 +73,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
   const featured = index === 0;
 
   const [studyOpen, setStudyOpen] = useState(false);
+  const [liveOpen, setLiveOpen] = useState(false);
 
   const askBuddy = () => {
     setMinimized(false);
@@ -84,7 +91,8 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
               alt={projectsCopy.screenshotAlt(project.title)}
               loading="lazy"
               decoding="async"
-              className="size-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              // En el destacado de escritorio el recuadro es más estrecho que la captura: se recorta por la derecha, no el menú lateral.
+              className={`size-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] ${featured ? "lg:object-left-top" : ""}`}
             />
           ) : project.terminal ? (
             <TerminalPreview session={project.terminal} />
@@ -135,6 +143,17 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
               <BuddyAvatar mood="happy" bare className="size-8" />
               {projectsCopy.whatBuddySays}
             </motion.button>
+            {project.live && (
+              <button
+                type="button"
+                onClick={() => setLiveOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={liveCopy.openAria(project.title)}
+                className="btn btn-ghost !min-h-10 !border-olive/50 !bg-olive/15 !px-3.5 !text-sm hover:!bg-olive/25"
+              >
+                <SquareTerminal className="size-4" aria-hidden="true" /> {liveCopy.open}
+              </button>
+            )}
             {project.caseStudy && (
               <button type="button" onClick={() => setStudyOpen(true)} aria-haspopup="dialog" className="btn btn-ghost !min-h-10 !px-3.5 !text-sm">
                 <BookOpen className="size-4" aria-hidden="true" /> {caseStudyCopy.open}
@@ -152,6 +171,11 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
         </div>
       </TiltCard>
       <CaseStudyDialog project={project} open={studyOpen} onClose={() => setStudyOpen(false)} />
+      {liveOpen && (
+        <Suspense fallback={null}>
+          <LiveTerminalDialog project={project} onClose={() => setLiveOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 });

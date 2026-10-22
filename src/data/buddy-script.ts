@@ -62,7 +62,7 @@ const es = {
       mood: "cool",
       lines: [
         "¡Mi parte favorita! Pulsa \"¿Qué dice Buddy?\" en cualquier tarjeta y te explico el reto técnico.",
-        "Empieza por la Preselección con IA: es el proyecto más completo de punta a punta.",
+        "Empieza por CampusControl: full-stack con React, Express, PostgreSQL e IA, liderado por Eidan en una hackatón.",
       ],
     },
     contacto: {
@@ -87,7 +87,7 @@ const es = {
     {
       section: "stack",
       mood: "coding",
-      text: "Cinco frentes: Frontend, Backend en Python, Bases de Datos, Automatización con IA y Herramientas de flujo.",
+      text: "Cinco frentes: Frontend con React, Backend con Node.js y Python, Bases de Datos, Automatización con IA y Herramientas de flujo.",
     },
     {
       section: "proyectos",
@@ -116,18 +116,18 @@ const es = {
     },
     {
       q: "¿Trabaja en equipo?",
-      a: 'En el reto "Si yo fuera el CEO" fue mano derecha del líder: coordinó a 5 personas en un dossier y un pitch de 8 minutos.',
+      a: 'En la hackatón de Campuslands fue líder técnico del grupo Los Bots (4 personas), y en el reto "Si yo fuera el CEO" fue mano derecha del líder: coordinó a 5 personas en un dossier y un pitch de 8 minutos.',
     },
   ] as readonly FaqEntry[],
 
   skillsSummary:
-    "En corto: JavaScript y Python como lenguajes base, Java para programación orientada a objetos, PostgreSQL y SQL para datos, n8n + Gemini para automatizar, y Git con Conventional Commits para que todo quede trazable.",
+    "En corto: JavaScript y Python como lenguajes base, React y Node.js con Express para aplicaciones completas, Java para POO, patrones de diseño y concurrencia, PostgreSQL y SQL para datos, n8n + Gemini para automatizar, y Git con Conventional Commits para que todo quede trazable.",
 
   /** Frases para cuando el visitante hace clic en Buddy repetidamente o se queda quieto. */
   idleQuips: [
     "Sigo aquí. Haz clic en mí si necesitas algo.",
     "¿Sabías que este portafolio respeta prefers-reduced-motion? Eidan cuida esos detalles.",
-    "Psst… el proyecto de Mym Designsx tiene demo en vivo.",
+    "Psst… varios proyectos se pueden probar desde su tarjeta: terminales en vivo y demos, sin salir del portafolio.",
   ] as readonly string[],
 
   /** Al completar las 5 paradas de la ruta. */
@@ -137,13 +137,20 @@ const es = {
     text: "Recorriste el portafolio de punta a punta. Si Eidan encaja con tu equipo, está a un mensaje de distancia.",
   },
 
-  /** "Sorpréndeme" del menú: datos curiosos sacados de profile.ts y projects.ts. */
+  /**
+   * "Sorpréndeme" del menú: solo datos curiosos, sacados de profile.ts, projects.ts y los README de
+   * cada repo. Nunca la explicación de un proyecto: esa vive en "Proyectos" y en las tarjetas.
+   */
   surprises: [
     "CampusTech v2.0 nació de reescribir su propia v1 monolítica en 5 módulos de responsabilidad única.",
     "La preselección con IA guarda 13 datos por candidato… y la decisión final siempre la toma una persona.",
     "El buscador de videojuegos pesa 9,7 KB en total. Sin librerías.",
     "Su taller de Java mete 25 ejercicios en un solo menú de consola: de un cajero con PIN a una agenda que se guarda en un archivo.",
-    "Mym Designsx tiene demo en vivo: una tienda completa en JavaScript vanilla con n8n de backend.",
+    "Sin sincronizar, 5 hilos que depositan 100.000 veces cada uno pierden más de la mitad: en una prueba de Eidan, de 500.000 solo llegaron 137.552.",
+    "En la hackatón, las 7 reglas de negocio de CampusControl se podían cambiar en vivo frente al jurado en menos de 3 minutos.",
+    "En su cafetería en Java, un café con shot, canela y leche es un objeto envuelto en 3 decoradores: 3000 + 1500 + 300 + 500 = 5300.",
+    "La tienda de Mym Designsx deja escribir hasta 50 caracteres en la prenda, con 6 tipografías, y calcula el IVA del 19 % en el carrito.",
+    "Este portafolio no se publica si falla una sola de sus pruebas: cada despliegue las corre antes en un navegador real.",
     "En el reto \"Si yo fuera el CEO\" coordinó a 5 personas y defendió un pitch de 8 minutos.",
     "Aprobó 4 de 4 módulos de Campuslands al 100 %, cada uno con su repo y su historial de commits.",
   ] as readonly string[],

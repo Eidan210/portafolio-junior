@@ -1,0 +1,24 @@
+[
+    {
+        "fecha_reporte": "2026-03-27",
+        "gastos_detallados": [
+            {
+                "Moneda": "USD",
+                "monto original": 200,
+                "monto Transformado a COP": 760000,
+                "categoria": "Comida",
+                "descripcion": "N/A",
+                "fecha": "2026-03-27"
+            },
+            {
+                "Moneda": "USD",
+                "monto original": 100,
+                "monto Transformado a COP": 380000,
+                "categoria": "Transporte",
+                "descripcion": "N/A",
+                "fecha": "2026-03-27"
+            }
+        ],
+        "total_gastado": 1140000
+    }
+]

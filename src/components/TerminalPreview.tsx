@@ -50,15 +50,17 @@ export function TerminalPreview({ session }: { session: TerminalSession }) {
     <div ref={ref} className="flex h-full flex-col bg-[#161514] font-mono text-[0.66rem] leading-[1.45] text-sand sm:text-[0.7rem]" aria-hidden="true">
       {/* Barra de ventana: título a la derecha, el badge de la tarjeta ocupa la esquina izquierda. */}
       <p className="shrink-0 border-b border-white/8 px-3 py-1.5 text-right text-[0.62rem] text-subtle">{session.title}</p>
+      {/* Las líneas no encogen: una línea larga que se parte en dos ocupa dos renglones en vez de montarse
+          sobre la siguiente, y lo que no cabe se corta por arriba, como en una terminal real. */}
       <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden px-3 pb-2.5">
         {done.map((l, i) => (
-          <p key={i} className="min-h-[1.45em] whitespace-pre-wrap">
+          <p key={i} className="min-h-[1.45em] shrink-0 whitespace-pre-wrap">
             {l.out}
             {l.input && <span className="text-sky-light">{l.input}</span>}
           </p>
         ))}
         {current && (
-          <p className="min-h-[1.45em] whitespace-pre-wrap">
+          <p className="min-h-[1.45em] shrink-0 whitespace-pre-wrap">
             {current.out}
             <span className="text-sky-light">{(current.input ?? "").slice(0, typed)}</span>
             <span className="typing-caret" />

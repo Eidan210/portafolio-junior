@@ -27,7 +27,11 @@ import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { Typewriter } from "@/buddy/Typewriter";
 import { SECTION_IDS, useBuddy, useBuddyActions, useBuddyMotion } from "@/buddy/BuddyProvider";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
+import { createDeck } from "@/lib/deck";
 import type { BuddyView } from "@/buddy/BuddyProvider";
+
+/** Una baraja por carga de página: "Otra" recorre todos los datos antes de repetir y nunca da el mismo dos veces seguidas. */
+const factDeck = createDeck(surprises);
 
 const itemBtn =
   "flex w-full items-center gap-3 rounded-xl border border-white/8 bg-white/[0.04] px-3 py-2.5 text-left text-sm text-fg transition-colors hover:border-white/20 hover:bg-white/[0.09]";
@@ -110,16 +114,9 @@ function MenuView() {
   const { say, startTour, scrollTo, close, visited, muted, setMuted, mood } = useBuddy();
   const reduce = useReducedMotionConfig();
 
+  // Siempre un dato curioso: explicar un proyecto es cosa de la ficha "Proyectos", no de "Sorpréndeme".
   const surprise = () => {
-    if (Math.random() < 0.35) {
-      const p = projects[Math.floor(Math.random() * projects.length)];
-      if (p) {
-        scrollTo(`proyecto-${p.id}`);
-        say({ type: "project", projectId: p.id });
-        return;
-      }
-    }
-    const fact = surprises[Math.floor(Math.random() * surprises.length)] ?? surprises[0] ?? "";
+    const fact = factDeck.next() ?? "";
     say({ type: "text", title: buddyUiCopy.surpriseTitle, text: fact, mood: "happy", actions: [{ label: buddyUiCopy.surpriseAnother, run: surprise }] });
   };
 
@@ -451,6 +448,21 @@ export function BuddyPanel({ view }: { view: BuddyView }) {
       return <TourView index={view.index} />;
     case "text":
       return <TextView view={view} />;
+  }
+}
+
+/**
+ * Identidad de la vista para animar el relevo de contenido: otro proyecto u otro texto cuentan como
+ * vista nueva. El tour conserva la suya entre pasos: sus puntos de progreso ya animan el avance.
+ */
+export function viewKey(view: BuddyView): string {
+  switch (view.type) {
+    case "project":
+      return `project:${view.projectId}`;
+    case "text":
+      return `text:${view.title ?? ""}:${view.text}`;
+    default:
+      return view.type;
   }
 }
 

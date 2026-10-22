@@ -45,7 +45,7 @@ export const en: BuddyScriptCopy = {
       mood: "cool",
       lines: [
         "My favorite part! Click \"What does Buddy say?\" on any card and I'll break down the technical challenge.",
-        "Start with AI Candidate Screening: it's the most complete end-to-end project.",
+        "Start with CampusControl: full-stack with React, Express, PostgreSQL, and AI, led by Eidan at a hackathon.",
       ],
     },
     contacto: {
@@ -70,7 +70,7 @@ export const en: BuddyScriptCopy = {
     {
       section: "stack",
       mood: "coding",
-      text: "Five areas: Frontend, Backend in Python, Databases, AI Automation, and Workflow tools.",
+      text: "Five areas: Frontend with React, Backend with Node.js and Python, Databases, AI Automation, and Workflow tools.",
     },
     {
       section: "proyectos",
@@ -99,17 +99,17 @@ export const en: BuddyScriptCopy = {
     },
     {
       q: "Does he work well in teams?",
-      a: 'In the "If I Were CEO" challenge he served as the leader\'s right hand: coordinated 5 teammates for a proposal dossier and an 8-minute pitch.',
+      a: 'At the Campuslands hackathon he was tech lead of the Los Bots team (4 people), and in the "If I Were CEO" challenge he served as the leader\'s right hand: coordinated 5 teammates for a proposal dossier and an 8-minute pitch.',
     },
   ],
 
   skillsSummary:
-    "In short: JavaScript and Python as core languages, Java for object-oriented programming, PostgreSQL and SQL for data, n8n + Gemini for automation, and Git with Conventional Commits for complete traceability.",
+    "In short: JavaScript and Python as core languages, React and Node.js with Express for full apps, Java for object-oriented programming, design patterns, and concurrency, PostgreSQL and SQL for data, n8n + Gemini for automation, and Git with Conventional Commits for complete traceability.",
 
   idleQuips: [
     "Still here. Click me if you need anything.",
     "Did you know this portfolio respects prefers-reduced-motion? Eidan cares about those details.",
-    "Psst… Mym Designsx has a live demo.",
+    "Psst… several projects can be tried from their card: live terminals and demos, without leaving the portfolio.",
   ],
 
   completion: {
@@ -123,7 +123,11 @@ export const en: BuddyScriptCopy = {
     "The AI screening workflow saves 13 data points per candidate… and the final decision is always made by a human.",
     "The video game search app is just 9.7 KB in total. Zero libraries.",
     "His Java workshop packs 25 exercises into a single console menu: from an ATM with PIN to an address book saved to a file.",
-    "Mym Designsx has a live demo: a complete store in vanilla JavaScript backed by n8n.",
+    "Without synchronization, 5 threads depositing 100,000 times each lose more than half: in one of Eidan's tests, only 137,552 of 500,000 made it.",
+    "At the hackathon, CampusControl's 7 business rules could be changed live in front of the jury in under 3 minutes.",
+    "In his Java coffee shop, a coffee with an extra shot, cinnamon, and milk is one object wrapped in 3 decorators: 3000 + 1500 + 300 + 500 = 5300.",
+    "The Mym Designsx store lets you write up to 50 characters on a garment, in 6 typefaces, and adds the 19% VAT in the cart.",
+    "This portfolio isn't published if a single test fails: every deployment runs them first in a real browser.",
     'In the "If I Were CEO" challenge, he coordinated 5 people and delivered an 8-minute pitch.',
     "He passed 4 out of 4 Campuslands modules at 100%, each with its repo and commit history.",
   ],

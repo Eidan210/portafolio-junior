@@ -7,7 +7,7 @@ import { AnimatePresence, animate, motion, useReducedMotionConfig } from "motion
 import { MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buddyUiCopy } from "@/data/ui";
-import { BuddyPanel } from "@/buddy/BuddyPanel";
+import { BuddyPanel, viewKey } from "@/buddy/BuddyPanel";
 import { useBuddy } from "@/buddy/BuddyProvider";
 
 const iconBtn =
@@ -43,6 +43,8 @@ export function BuddyBubble({ className = "", origin }: Props) {
     if (!reduce && ref.current) void animate(ref.current, { opacity: [0, 1] }, { duration: 0.24, ease: "easeOut" });
   }, [origin, reduce]);
 
+  const contentKey = view ? viewKey(view) : "";
+
   return (
     <AnimatePresence>
       {view && !minimized && (
@@ -61,7 +63,7 @@ export function BuddyBubble({ className = "", origin }: Props) {
           onBlur={(e) => {
             if (!ref.current?.contains(e.relatedTarget as Node | null)) setHolding(false);
           }}
-          className={`glass buddy-bubble pointer-events-auto overflow-y-auto overscroll-contain rounded-3xl p-4 pt-3 ${className}`}
+          className={`glass buddy-bubble pointer-events-auto overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl p-4 pt-3 ${className}`}
         >
           <header className="mb-1 flex items-center gap-1">
             <span className="mr-auto text-[0.7rem] font-semibold tracking-wider text-subtle uppercase">Buddy</span>
@@ -82,7 +84,19 @@ export function BuddyBubble({ className = "", origin }: Props) {
               <X className="size-4" aria-hidden="true" />
             </button>
           </header>
-          <BuddyPanel view={view} />
+          {/* Relevo del contenido: sin él, pedir otro proyecto cambiaba el texto de golpe y no se notaba el cambio.
+              Cuando el anterior termina de salir, la burbuja vuelve arriba: lo nuevo no empieza a media lectura. */}
+          <AnimatePresence mode="wait" initial={false} onExitComplete={() => ref.current?.scrollTo({ top: 0 })}>
+            <motion.div
+              key={contentKey}
+              initial={{ opacity: 0, x: reduce ? 0 : 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: reduce ? 0 : -16 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+            >
+              <BuddyPanel view={view} />
+            </motion.div>
+          </AnimatePresence>
         </motion.section>
       )}
     </AnimatePresence>

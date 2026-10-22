@@ -7,7 +7,8 @@
  * Las cifras de GitHub salen de `github-stats.json`, que el CI actualiza con
  * su API en cada build (repos públicos y contribuciones del último año). Los 8 repos de sitios
  * HTML/CSS salen del snapshot `Portafolio v3/data/github.json` (2026-09-23).
- * Java tiene su evidencia en el taller `Cajero` (`projects.ts`).
+ * Java tiene su evidencia en el taller `Cajero`, la cafetería con patrones y la
+ * condición de carrera; React y Node.js, en CampusControl (`projects.ts`).
  */
 import githubStats from "@/data/github-stats.json" with { type: "json" };
 import { projects } from "@/data/projects";
@@ -41,18 +42,34 @@ const es = {
       category: "lenguajes",
       role: "Interactividad, DOM y consumo de APIs",
       brand: "#F0DB4F",
-      match: ["JavaScript", "JavaScript ES6+"],
+      match: ["JavaScript", "JavaScript ES6+", "React", "Node.js"],
       capacities: ["Módulos ES6+ y async/await", "Render dinámico del DOM sin frameworks"],
+    },
+    {
+      id: "react",
+      name: "React",
+      icon: "react",
+      category: "lenguajes",
+      role: "Interfaces por componentes, con hooks y rutas",
+      brand: "#61DAFB",
+      match: ["React"],
+      note: "+ este portafolio",
+      capacities: ["Componentes y hooks de React 19", "Rutas con React Router"],
     },
     {
       id: "java",
       name: "Java",
       icon: "java",
       category: "lenguajes",
-      role: "Programación orientada a objetos",
+      role: "POO, patrones de diseño y concurrencia",
       brand: "#E8544A",
       match: ["Java"],
-      capacities: ["Herencia y clases abstractas", "Excepciones con try-catch y colecciones con ArrayList"],
+      capacities: [
+        "Herencia y clases abstractas",
+        "Patrones Decorator, Strategy y Observer",
+        "Hilos con synchronized y AtomicInteger",
+        "Excepciones con try-catch y colecciones con ArrayList",
+      ],
     },
     {
       id: "html5",
@@ -89,18 +106,28 @@ const es = {
       name: "PostgreSQL",
       icon: "postgresql",
       category: "datos",
-      role: "Base de datos relacional detrás de flujos n8n",
+      role: "Base de datos relacional de una API en Express y de flujos n8n",
       brand: "#7FA9DB",
       match: ["PostgreSQL"],
+    },
+    {
+      id: "nodejs",
+      name: "Node.js",
+      icon: "nodejs",
+      category: "datos",
+      role: "APIs REST con Express, validación y permisos por rol",
+      brand: "#8CC84B",
+      match: ["Node.js", "Express"],
+      capacities: ["Validación de entrada con Zod", "Pruebas con node:test"],
     },
     {
       id: "api",
       name: "APIs REST",
       icon: "api",
       category: "datos",
-      role: "Integración vía Fetch con control de errores",
+      role: "Consumo con Fetch y APIs propias en Express, con control de errores",
       brand: "#9ECE6A",
-      match: ["APIs REST"],
+      match: ["APIs REST", "Express"],
       capacities: ["Validar el estado HTTP, no solo la petición"],
     },
     {
@@ -169,6 +196,7 @@ const es = {
     "Validación y manejo de errores",
     "Algoritmia",
     "Arquitectura modular",
+    "Patrones de diseño",
   ] as readonly string[],
 
   /** En consolidación: se declara aparte para no venderlo como dominio. */

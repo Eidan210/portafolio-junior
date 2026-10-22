@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#141413" />
+    <title>Demo · Plataforma de Exámenes · Eidan Carreño</title>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+    <link rel="stylesheet" href="../demo.css" />
+  </head>
+  <body>
+    <main lang="es">
+      <a class="back" href="../../#proyecto-examenes">← Volver al portafolio</a>
+      <p class="eyebrow">Demo · código del repo</p>
+      <h1>Plataforma de Exámenes</h1>
+      <p>
+        Es la app del repo <strong>examen</strong> sin cambios: HTML, CSS y JavaScript que corren en tu navegador. Usuarios,
+        exámenes y notas se guardan en el localStorage de tu navegador; nada sale de tu equipo.
+      </p>
+      <h2>Cómo probarla</h2>
+      <ol>
+        <li>Entra con el administrador que crea la app: <code>admin@acme.edu</code> y <code>admin123</code>.</li>
+        <li>Crea un examen en el portal (preguntas, respuesta correcta, tiempo y porcentaje para aprobar) o carga el de ejemplo con el botón de abajo.</li>
+        <li>En «Resolver examen», preséntalo con la cuenta atrás y mira la calificación con el desglose de respuestas.</li>
+      </ol>
+      <div class="actions">
+        <a class="btn" href="app/login%20oc/index.html">Abrir la demo</a>
+        <button class="btn btn-ghost" type="button" data-sample>Cargar un examen de ejemplo</button>
+      </div>
+      <p class="status" role="status" data-status></p>
+      <p class="source">
+        Copia de <a href="https://github.com/Eidan210/examen/tree/712cc63f1a476e5895e8072b7a2e71afb2cf110b">Eidan210/examen@712cc63</a>.
+        El examen de ejemplo se creó con el propio portal de la app.
+      </p>
+    </main>
+
+    <main lang="en" hidden data-title="Demo · Exam Platform · Eidan Carreño">
+      <a class="back" href="../../?lang=en#proyecto-examenes">← Back to the portfolio</a>
+      <p class="eyebrow">Demo · code from the repo</p>
+      <h1>Exam Platform</h1>
+      <p>
+        This is the app from the <strong>examen</strong> repo, unchanged: HTML, CSS and JavaScript running in your browser. Users,
+        exams and grades are saved in your browser's localStorage; nothing leaves your device. The app itself is in Spanish.
+      </p>
+      <h2>How to try it</h2>
+      <ol>
+        <li>Sign in with the admin account the app creates: <code>admin@acme.edu</code> and <code>admin123</code>.</li>
+        <li>Create an exam in the portal (questions, correct answer, time limit and passing percentage) or load the sample one with the button below.</li>
+        <li>Under «Resolver examen», take it with the countdown and see the grade with the answer breakdown.</li>
+      </ol>
+      <div class="actions">
+        <a class="btn" href="app/login%20oc/index.html">Open the demo</a>
+        <button class="btn btn-ghost" type="button" data-sample>Load a sample exam</button>
+      </div>
+      <p class="status" role="status" data-status></p>
+      <p class="source">
+        Copy of <a href="https://github.com/Eidan210/examen/tree/712cc63f1a476e5895e8072b7a2e71afb2cf110b">Eidan210/examen@712cc63</a>.
+        The sample exam was created with the app's own portal.
+      </p>
+    </main>
+
+    <script src="../demo.js"></script>
+    <script>
+      // Examen de ejemplo con el formato que guarda el portal (`examenes_data`); el código sigue su misma regla (EX-00N).
+      (function () {
+        var KEY = "examenes_data";
+        var SAMPLE = {
+          titulo: "JavaScript básico",
+          tiempo: 10,
+          porcentaje: 60,
+          descripcion: "Cinco preguntas de ejemplo sobre variables, tipos, arreglos y almacenamiento en el navegador.",
+          preguntas: [
+            { id: 0, texto: "¿Qué palabra clave declara una variable que no se puede reasignar?", respuestas: [{ id: 0, texto: "let" }, { id: 1, texto: "const" }, { id: 2, texto: "var" }], respuestaCorrecta: 1 },
+            { id: 1, texto: "¿Qué devuelve typeof []?", respuestas: [{ id: 0, texto: '"array"' }, { id: 1, texto: '"object"' }, { id: 2, texto: '"list"' }], respuestaCorrecta: 1 },
+            { id: 2, texto: "¿Qué método agrega un elemento al final de un arreglo?", respuestas: [{ id: 0, texto: "push()" }, { id: 1, texto: "pop()" }, { id: 2, texto: "shift()" }], respuestaCorrecta: 0 },
+            { id: 3, texto: "¿Qué operador compara valor y tipo a la vez?", respuestas: [{ id: 0, texto: "==" }, { id: 1, texto: "===" }, { id: 2, texto: "=" }], respuestaCorrecta: 1 },
+            { id: 4, texto: "¿Dónde siguen los datos después de cerrar la pestaña?", respuestas: [{ id: 0, texto: "sessionStorage" }, { id: 1, texto: "Una variable global" }, { id: 2, texto: "localStorage" }], respuestaCorrecta: 2 }
+          ]
+        };
+        var en = document.documentElement.lang === "en";
+        var main = document.querySelector('main[lang="' + (en ? "en" : "es") + '"]');
+        var status = main.querySelector("[data-status]");
+        main.querySelector("[data-sample]").addEventListener("click", function () {
+          try {
+            var exams = JSON.parse(localStorage.getItem(KEY) || "[]");
+            if (exams.some(function (e) { return e.titulo === SAMPLE.titulo; })) {
+              status.textContent = en ? "The sample exam is already loaded." : "El examen de ejemplo ya estaba cargado.";
+              return;
+            }
+            var exam = JSON.parse(JSON.stringify(SAMPLE));
+            exam.id = Date.now();
+            exam.codigo = "EX-" + String(exams.length + 1).padStart(3, "0");
+            exam.fechaCreacion = new Date().toISOString();
+            exam.fechaActualizacion = null;
+            exams.push(exam);
+            localStorage.setItem(KEY, JSON.stringify(exams));
+            status.textContent = en
+              ? "Done: «JavaScript básico» (" + exam.codigo + ") is now in the exam list. Open the demo and sign in."
+              : "Listo: «JavaScript básico» (" + exam.codigo + ") ya está en la lista de exámenes. Abre la demo e inicia sesión.";
+          } catch (e) {
+            status.textContent = en
+              ? "Your browser isn't letting this page use localStorage, so the demo can't save data either."
+              : "Tu navegador no deja usar localStorage en esta página, así que la demo tampoco podrá guardar datos.";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
