@@ -57,7 +57,8 @@ const TechSlot = memo(function TechSlot({ tech, onSelect }: { tech: Tech; onSele
         <TechIcon id={tech.icon} className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-start justify-between gap-2">
+        {/* Si el nombre y la etiqueta no caben en una línea, la etiqueta baja en vez de salirse de la tarjeta. */}
+        <span className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <span className="font-display font-bold text-fg">{tech.name}</span>
           <span className="pixel-tag shrink-0" style={TAG[tech.category]}>
             {tagLabel(tech.category)}
