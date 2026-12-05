@@ -2,8 +2,13 @@ import { expect, test } from "@playwright/test";
 import { projects } from "../src/data/projects";
 import { caseStudyCopy } from "../src/data/ui";
 
-test("todos los proyectos traen su caso de estudio", () => {
-  expect(projects.filter((p) => !p.caseStudy).map((p) => p.id)).toEqual([]);
+// Sin caso de estudio a propósito: campus-libreria no tiene README que lo cite, y el README de frescura-total (un
+// proyecto de equipo; la parte de Eidan es el módulo de inventario) no documenta proceso ni aprendizajes.
+// Cualquier otro debe traerlo.
+const SIN_CASO_DE_ESTUDIO = ["campus-libreria", "frescura-total-proyecto-java"];
+
+test("todos los proyectos traen su caso de estudio, salvo los que no tienen README que lo sostenga", () => {
+  expect(projects.filter((p) => !p.caseStudy).map((p) => p.id)).toEqual(SIN_CASO_DE_ESTUDIO);
 });
 
 test("el caso de estudio se abre desde su tarjeta, muestra sus secciones y Esc lo cierra", async ({ page }) => {

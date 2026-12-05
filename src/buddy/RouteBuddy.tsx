@@ -30,6 +30,7 @@ import { SECTION_IDS, useBuddy } from "@/buddy/BuddyProvider";
 import { buddyUiCopy } from "@/data/ui";
 import { FxLayer } from "@/buddy/fx";
 import { PixelFlag, PixelSpark } from "@/buddy/pixel-props";
+import { XmasRouteForest } from "@/components/XmasRouteForest";
 import { anchorYAt, buildRoute, effortAt, lengthAtEffort, lengthAtY, sampleAt } from "@/buddy/route-geometry";
 import type { Route, RouteSample, SectionBox, Side } from "@/buddy/route-geometry";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
@@ -491,6 +492,8 @@ export function RouteLayer() {
                 <stop offset="1" stopColor="#6a9bcc" />
               </linearGradient>
             </defs>
+            {/* Temporada: el bosque nevado sigue la curva de la ruta, por debajo del trazo y de Clawd. */}
+            <XmasRouteForest route={geo.route} />
             <path d={geo.route.d} fill="none" stroke="rgb(232 230 220 / 0.2)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 10" className="route-dash" />
             {/* Tramo recorrido: halo ancho y tenue + trazo nítido, ambos recortados con pathLength=1. */}
             <path ref={glowRef} d={geo.route.d} fill="none" stroke="url(#route-grad)" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" opacity="0.16" pathLength={1} strokeDasharray="1 1" strokeDashoffset="1" />

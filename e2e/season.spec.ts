@@ -1,0 +1,192 @@
+import { expect, test } from "@playwright/test";
+
+// La temporada (1 nov – 31 dic, hora local) decide el gorro, el atributo de <html> y el favicon.
+// El reloj se fija antes de cargar: así la fecha del navegador es la que necesita cada prueba.
+test.describe("Temporada navideña", () => {
+  test("en junio no hay gorro, ni atributo de temporada, y el favicon es el neutro", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./");
+
+    await expect(page.locator("img.clawd-img").first()).toHaveCSS("background-image", "none");
+    await expect(page.locator("html")).not.toHaveAttribute("data-season");
+    await expect(page.locator("#favicon")).toHaveAttribute("href", "./favicon.svg");
+  });
+
+  test("en diciembre hay gorro, atributo de temporada y favicon navideño", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+
+    await expect(page.locator("img.clawd-img").first()).toHaveCSS("background-image", /santa-hat\.png/);
+    await expect(page.locator("html")).toHaveAttribute("data-season", "xmas");
+    await expect(page.locator("#favicon")).toHaveAttribute("href", "./favicon-xmas.svg");
+  });
+
+  test("en diciembre cada sección lleva su adorno", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+
+    const bg = (id: string, pseudo: string) => page.locator(`#${id}`).evaluate((el, p) => getComputedStyle(el, p).backgroundImage, pseudo);
+    for (const id of ["sobre-mi", "stack", "proyectos", "contacto"]) {
+      await expect.poll(() => bg(id, "::before")).toMatch(/data:image\/svg\+xml/);
+    }
+    await expect.poll(() => bg("contacto", "::after")).toMatch(/data:image\/svg\+xml/);
+  });
+
+  test("en junio las secciones no llevan adornos", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./");
+
+    const bg = (id: string, pseudo: string) => page.locator(`#${id}`).evaluate((el, p) => getComputedStyle(el, p).backgroundImage, pseudo);
+    for (const id of ["sobre-mi", "stack", "proyectos", "contacto"]) {
+      await expect.poll(() => bg(id, "::before")).toBe("none");
+    }
+    await expect.poll(() => bg("contacto", "::after")).toBe("none");
+  });
+});
+
+test.describe("Árbol y carnet en temporada", () => {
+  test("en diciembre Proyectos lleva el árbol de fondo con luces y copos, Contacto el muñeco, y el carnet su acebo", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+
+    await expect(page.locator("#proyectos .xmas-tree")).toBeAttached();
+    // De fondo: detrás de las tarjetas y sin interceptar clics.
+    await expect(page.locator("#proyectos .xmas-tree")).toHaveCSS("z-index", "-1");
+    await expect(page.locator("#proyectos .xmas-tree")).toHaveCSS("pointer-events", "none");
+    // Las luces parpadean en cuatro grupos desfasados.
+    for (const group of ["a", "b", "c", "d"]) {
+      await expect(page.locator(`#proyectos .xmas-light.l-${group}`)).toHaveCSS("animation-name", "xmas-twinkle");
+    }
+    // Nieve cayendo sobre el árbol y muñeco de nieve en Contacto.
+    expect(await page.locator("#proyectos .xmas-flake").count()).toBeGreaterThan(5);
+    await expect(page.locator("#proyectos .xmas-flake").first()).toHaveCSS("animation-name", "xmas-flake-fall");
+    await expect(page.locator("#contacto .xmas-snowman")).toBeAttached();
+    // Contacto: árbol grande y difuminado de fondo, sin nada animado dentro (el filtro es estático) y sin copos.
+    const backdrop = page.locator("#contacto .xmas-tree-backdrop");
+    await expect(backdrop).toBeAttached();
+    await expect(backdrop).toHaveCSS("z-index", "-1");
+    await expect(backdrop).toHaveCSS("pointer-events", "none");
+    expect(await backdrop.evaluate((el) => getComputedStyle(el).filter)).toMatch(/blur/);
+    await expect(backdrop.locator(".xmas-flake")).toHaveCount(0);
+    expect(await backdrop.evaluate((el) => [el, ...el.querySelectorAll("*")].filter((n) => getComputedStyle(n).animationName !== "none").length)).toBe(0);
+    // Los dos árboles no comparten el id del degradado.
+    const ids = await page.locator(".xmas-tree radialGradient").evaluateAll((els) => els.map((e) => e.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    const holly = await page.locator(".idcard-top").first().evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
+    expect(holly).toMatch(/data:image\/svg\+xml/);
+  });
+
+  test("en junio no hay árbol ni muñeco y el carnet no lleva adornos", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./");
+
+    await expect(page.locator(".xmas-tree")).toHaveCount(0);
+    await expect(page.locator(".xmas-snowman")).toHaveCount(0);
+    const holly = await page.locator(".idcard-top").first().evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
+    expect(holly).toBe("none");
+    // El carnet sí existe todo el año.
+    await expect(page.locator(".idcard")).toBeAttached();
+  });
+});
+
+test.describe("Bosque sobre la ruta de Clawd", () => {
+  const display = (page: import("@playwright/test").Page, id: string) =>
+    page.locator(`#${id}`).evaluate((el) => getComputedStyle(el, "::before").display);
+
+  test("en escritorio ancho, el bosque y los adornos van sobre la curva de la ruta y la franja plana se oculta", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    await expect(page.locator("html.route-lanes")).toBeAttached();
+
+    // La capa de la ruta se monta con el scroll: se baja hasta el hueco entre «Sobre mí» y Stack.
+    await page.evaluate(() => scrollTo(0, document.getElementById("sobre-mi")!.getBoundingClientRect().bottom + scrollY - 450));
+    await expect(page.locator(".xmas-route-forest")).toBeAttached();
+    expect(await page.locator(".xmas-route-forest > g").count()).toBeGreaterThan(10);
+    expect(await display(page, "sobre-mi")).toBe("none");
+    expect(await display(page, "stack")).toBe("none");
+  });
+
+  test("sin ruta (menos de 1280 px) queda la franja plana y no hay bosque en la ruta", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+
+    await expect(page.locator("html.route-lanes")).toHaveCount(0);
+    expect(await display(page, "sobre-mi")).toBe("block");
+    expect(await display(page, "stack")).toBe("block");
+    await expect(page.locator(".xmas-route-forest")).toHaveCount(0);
+  });
+
+  test("en junio no hay bosque en la ruta", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./");
+    await page.evaluate(() => scrollTo(0, document.getElementById("sobre-mi")!.getBoundingClientRect().bottom + scrollY - 450));
+    await page.waitForTimeout(500);
+    await expect(page.locator(".xmas-route-forest")).toHaveCount(0);
+  });
+});
+
+test.describe("Detalle navideño de cada proyecto", () => {
+  const kindsOf = (page: import("@playwright/test").Page) =>
+    page.locator("#proyectos li[id^=proyecto-]").evaluateAll((items) =>
+      items.map((li) => [...li.querySelectorAll(".xmas-deco")].map((el) => [...el.classList].find((c) => /^xmas-deco-(?!a$|b$)/.test(c)) ?? "")),
+    );
+
+  test("en diciembre cada tarjeta lleva su propia decoración, sin tapar botones ni enlaces", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    await page.locator("#proyectos").scrollIntoViewIfNeeded();
+
+    const kinds = await kindsOf(page);
+    expect(kinds.length).toBeGreaterThanOrEqual(13);
+    // Cada tarjeta tiene al menos una pieza y no hay dos tarjetas con la misma decoración.
+    for (const k of kinds) expect(k.length).toBeGreaterThan(0);
+    const unique = new Set(kinds.map((k) => k[0]));
+    expect(unique.size).toBe(kinds.length);
+
+    // La decoración no recibe clics y no se solapa con ningún botón, enlace ni rótulo interactivo de su tarjeta.
+    const clashes = await page.locator("#proyectos li[id^=proyecto-]").evaluateAll((items) => {
+      const out: string[] = [];
+      for (const li of items) {
+        const decos = [...li.querySelectorAll(".xmas-deco")];
+        for (const d of decos) {
+          if (getComputedStyle(d).pointerEvents !== "none") out.push(`${li.id}: recibe clics`);
+          const r = d.getBoundingClientRect();
+          for (const el of li.querySelectorAll("a, button")) {
+            const b = el.getBoundingClientRect();
+            if (b.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top) out.push(`${li.id}: tapa ${el.textContent?.trim().slice(0, 20)}`);
+          }
+        }
+      }
+      return out;
+    });
+    expect(clashes).toEqual([]);
+  });
+
+  test("en junio las tarjetas no llevan decoración", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./");
+    await expect(page.locator("#proyectos li[id^=proyecto-]").first()).toBeAttached();
+    await expect(page.locator(".xmas-deco")).toHaveCount(0);
+  });
+});
+
+test.describe("Página 404 en temporada", () => {
+  test("en junio, sin gorro y con el favicon neutro", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./404.html");
+
+    await expect(page.locator("#clawd-left")).toHaveCSS("background-image", "none");
+    await expect(page.locator("#favicon")).toHaveAttribute("href", /favicon\.svg$/);
+  });
+
+  test("en diciembre, con gorro y favicon navideño", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./404.html");
+
+    await expect(page.locator("#clawd-left")).toHaveCSS("background-image", /santa-hat\.png/);
+    await expect(page.locator("#favicon")).toHaveAttribute("href", /favicon-xmas\.svg$/);
+  });
+});

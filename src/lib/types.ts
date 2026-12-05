@@ -27,6 +27,8 @@ export type Project = {
   live?: LiveKind;
   /** Etiqueta corta del badge. */
   category: string;
+  /** Solo en proyectos de equipo: la parte que hizo Eidan, en una línea. Sin ella la tarjeta no muestra el rol. */
+  role?: string;
   /** Lo que Buddy cuenta al pulsar "¿Qué dice Buddy?". */
   buddy: ProjectBreakdown;
   /** Caso de estudio verificable contra el README del repo; sin él, la tarjeta no ofrece ese botón. */
@@ -70,7 +72,11 @@ export type TechIconId =
   | "gemini"
   | "git"
   | "github"
-  | "vscode";
+  | "vscode"
+  | "intellij"
+  | "claude"
+  | "go"
+  | "typescript";
 
 export type TechCategory = "lenguajes" | "datos" | "automatizacion" | "workflow";
 
@@ -89,6 +95,8 @@ export type Tech = {
   note?: string;
   /** Capacidades concretas que acompañan a la tecnología. */
   capacities?: readonly string[];
+  /** `next`: todavía sin proyectos, es de lo próximo por aprender. No cuenta como stack en uso ni tiene evidencia. */
+  status?: "next";
 };
 
 export type Principle = { area: string; claim: string; detail: string };

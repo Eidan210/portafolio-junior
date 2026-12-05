@@ -1,0 +1,229 @@
+/**
+ * Decoración navideña de cada tarjeta de «Proyectos»: un detalle distinto por proyecto (nieve, luces, acebo, lazo…),
+ * en pixel-art como cuadrículas de letras (`.` es transparente; las letras salen de `DECO_PALETTE`).
+ *
+ * Hay dos formas: `strip` es una franja que se repite a lo ancho del borde superior de la tarjeta (un `<pattern>` SVG)
+ * y `piece` es una pieza suelta en una esquina. Todo queda en el borde superior y en las esquinas, nunca sobre el texto
+ * ni sobre los botones. `XmasCardDecor` las dibuja (solo en temporada) y `@/styles/xmas.css` las coloca y las anima.
+ */
+import { buildPine } from "../lib/pixel-pine.ts";
+import { PINE_PALETTE } from "../lib/pixel-pine.ts";
+
+export const DECO_PALETTE: Record<string, string> = {
+  ...PINE_PALETTE,
+  S: "#cfd9e6", // sombra de la nieve
+  K: "#55524b", // cable de las luces
+  N: "#7bb368", // bombilla verde
+  Y: "#e8c25a", // estrella dorada
+  y: "#b08a2e",
+  d: "#e04a4a", // brillo del rojo
+  e: "#e2ded4", // sombra del blanco
+};
+
+export type DecoKind = "snowcap" | "lights" | "holly" | "bow" | "cane" | "branch" | "stars" | "icicles" | "hat" | "pine" | "ornaments" | "flakes" | "gift";
+
+export type DecoLayer = { grid: readonly string[]; /** Clase extra, p. ej. para desfasar un parpadeo. */ cls?: string };
+export type Deco = { mode: "strip" | "piece"; layers: readonly DecoLayer[] };
+
+const rows = (...r: string[]) => r;
+
+function canvas(w: number, h: number): string[][] {
+  return Array.from({ length: h }, () => Array<string>(w).fill("."));
+}
+
+function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
+  sprite.forEach((row, dy) => {
+    [...row].forEach((ch, dx) => {
+      if (ch !== "." && c[y + dy]?.[x + dx] !== undefined) c[y + dy]![x + dx] = ch;
+    });
+  });
+}
+
+const join = (c: string[][]) => c.map((r) => r.join(""));
+
+/** Adorno de 4×4 celdas con su tapa gris: `base` y `dark` son letras de la paleta. */
+const bauble = (base: string, dark: string) => rows(".ss.", `${base}W${base}${dark}`, `${base}${base}${base}${dark}`, `.${dark}${dark}.`);
+
+/** Tres adornos apoyados sobre una línea de nieve, en el borde de la tarjeta (30×5). */
+function ornamentsTile(): string[] {
+  const c = canvas(30, 5);
+  put(c, 2, 0, bauble("R", "r"));
+  put(c, 12, 0, bauble("A", "a"));
+  put(c, 22, 0, bauble("B", "b"));
+  c[4] = Array<string>(30).fill("W");
+  return join(c);
+}
+
+/** Copos de nieve de dos tamaños (14×8). */
+function flakes(): string[] {
+  const c = canvas(14, 8);
+  put(c, 0, 2, rows("..W..", "W.W.W", ".WWW.", "W.W.W", "..W.."));
+  put(c, 8, 0, rows("..B..", "B.B.B", ".BBB.", "B.B.B", "..B.."));
+  put(c, 11, 6, rows(".W.", "WWW"));
+  return join(c);
+}
+
+export const DECOS: Record<DecoKind, Deco> = {
+  // Capa gruesa de nieve que reposa sobre el borde de la tarjeta (20×5).
+  snowcap: {
+    mode: "strip",
+    layers: [
+      {
+        grid: rows(
+          "...WWWW.......WW....",
+          ".WWWWWWWW..WWWWWWWW.",
+          "WWWWWWWWWWWWWWWWWWWW",
+          "WWWWWWWWWWWWWWWWWWWW",
+          "SWWWSWWWWWSWWWWSWWWS",
+        ),
+      },
+    ],
+  },
+  // Cable con bombillas en dos tandas que parpadean a destiempo (16×4).
+  lights: {
+    mode: "strip",
+    layers: [
+      { grid: rows("KKKKKKKKKKKKKKKK", "...K.......K....", "..RR......BB....", "..RR......BB...."), cls: "xmas-deco-a" },
+      { grid: rows("................", "......K.......K.", "......AA......NN", "......AA......NN"), cls: "xmas-deco-b" },
+    ],
+  },
+  holly: {
+    mode: "piece",
+    layers: [
+      {
+        grid: rows(
+          ".gg........gg.",
+          "gGGg......gGGg",
+          "GGGGg....gGGGG",
+          ".GGGGDRRDGGGG.",
+          "..GGGRRRRGGG..",
+          "...DDRrRrDD...",
+          ".....RrRr.....",
+        ),
+      },
+    ],
+  },
+  bow: {
+    mode: "piece",
+    layers: [
+      {
+        grid: rows(
+          "..RRRR..RRRR..",
+          ".RRRRRRRRRRRR.",
+          "RRRRrRRRRrRRRR",
+          "RRRrrRRRRrrRRR",
+          "RRRRRRrrRRRRRR",
+          ".RRRRrRRrRRRR.",
+          "..RRR.rr.RRR..",
+          "....RR..RR....",
+          "...RR....RR...",
+        ),
+      },
+    ],
+  },
+  cane: {
+    mode: "piece",
+    layers: [
+      {
+        grid: rows("..RRR", ".R..R", ".R..R", ".RW..", ".WR..", ".RW..", ".WR..", ".RW..", ".WR..", ".RW..", ".WR..", ".RW.."),
+      },
+    ],
+  },
+  // Rama de pino con nieve y una piña (24×6).
+  branch: {
+    mode: "strip",
+    layers: [
+      {
+        grid: rows(
+          ".W.G.g.W.g.G.g.W.g.G.W.G",
+          "gGgGGgGGgGGGgGGgGGgGGgGG",
+          "DGDDGDDGDDGDDGDDGDDGDDGD",
+          ".G..G..G..G..G..G..G..G.",
+          "..........aAa...........",
+          "...........a............",
+        ),
+      },
+    ],
+  },
+  // Estrellas doradas sobre un cable que reposa en el borde de la tarjeta (18×7).
+  stars: {
+    mode: "strip",
+    layers: [
+      {
+        grid: rows(
+          "....Y.............",
+          "...YYY.......Y....",
+          "..YYYYY.....YYY...",
+          "...YYY.......Y....",
+          "...Y.Y.......K....",
+          "....K........K....",
+          "KKKKKKKKKKKKKKKKKK",
+        ),
+      },
+    ],
+  },
+  // Nieve sobre el borde de la que cuelgan carámbanos cortos (12×5).
+  icicles: {
+    mode: "strip",
+    layers: [{ grid: rows("WWWWWWWWWWWW", "WWWWWWWWWWWW", "WBWWBWWWBWBW", ".B..B...B.B.", ".b......b...") }],
+  },
+  // El gorro de Buddy, en la esquina.
+  hat: {
+    mode: "piece",
+    layers: [{ grid: rows("..........WW", ".......RRrWW", "......dRRrr.", "...RdRRRrrr.", ".RdRRRRrrrr.", "WeWWeWWeWWeW") }],
+  },
+  // Un pinito nevado que se apoya en el borde.
+  pine: {
+    mode: "piece",
+    layers: [{ grid: buildPine([2, 3, 3], 2, [[3, 4, "R"], [2, 6, "A"], [4, 6, "B"]]).map((r) => r.join("")) }],
+  },
+  ornaments: { mode: "strip", layers: [{ grid: ornamentsTile() }] },
+  flakes: { mode: "piece", layers: [{ grid: flakes() }] },
+  gift: {
+    mode: "piece",
+    layers: [{ grid: rows("..WWW..", ".WW.WW.", "RRRWRRR", "RRRWRRR", "rrrWrrr", "rrrWrrr", "rrrrrrr") }],
+  },
+};
+
+/** Una decoración distinta por proyecto, según su tema. Un proyecto nuevo (sin entrada) toma una por su posición. */
+export const DECO_FOR: Record<string, DecoKind> = {
+  campuscontrol: "snowcap",
+  preseleccion: "lights",
+  "campus-libreria": "holly",
+  mym: "bow",
+  cafeteria: "cane",
+  "frescura-total-proyecto-java": "branch",
+  examenes: "stars",
+  carrera: "icicles",
+  videojuegos: "hat",
+  "taller-java": "pine",
+  "libreria-jdbc-mvc": "ornaments",
+  campustech: "flakes",
+  gastos: "gift",
+};
+
+export const DECO_KINDS = Object.keys(DECOS) as DecoKind[];
+
+/**
+ * Lado (px) de cada celda. Por defecto, 5 px en las piezas sueltas y 4 px en las franjas (el de «Sobre mí»). Las franjas
+ * que se apoyan sobre el borde (nieve, rama, estrellas, adornos) también suben a 5 px para que se noten; las que cuelgan
+ * hacia dentro de la tarjeta (luces, carámbanos) se quedan en 4 para no tapar más contenido. El bastón y el pino, ya
+ * altos, también en 4 para no invadir la fila de arriba; el gorro, en 6.
+ */
+const CELL_OVERRIDE: Partial<Record<DecoKind, number>> = {
+  hat: 6,
+  cane: 4,
+  pine: 4,
+  snowcap: 5,
+  branch: 5,
+  stars: 5,
+  ornaments: 5,
+};
+
+export function cellFor(kind: DecoKind): number {
+  return CELL_OVERRIDE[kind] ?? (DECOS[kind].mode === "piece" ? 5 : 4);
+}
+
+export function decoFor(id: string, index: number): DecoKind {
+  return DECO_FOR[id] ?? DECO_KINDS[index % DECO_KINDS.length]!;
+}

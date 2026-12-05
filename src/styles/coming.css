@@ -1,0 +1,269 @@
+/* ---- Anuncio «proyecto propio en camino» (ComingSoon) ---- */
+
+/*
+ * La maqueta del fondo se difumina con un `filter` ESTÁTICO: nada dentro de esa capa se anima, así que el navegador lo
+ * rasteriza una sola vez. Las viñetas son hermanas de esa capa, no hijas. El degradado de la izquierda asegura el
+ * contraste del texto sobre la maqueta.
+ */
+.coming {
+  min-height: 15rem;
+}
+
+.coming-mock {
+  filter: blur(14px);
+  opacity: 0.75;
+}
+
+.coming::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgb(20 20 19 / 0.88), rgb(20 20 19 / 0.55) 55%, transparent);
+  pointer-events: none;
+}
+
+/*
+ * Viñetas: cada una es un contenedor de tamaño (`cqw` = 1 % de su propio ancho), así todo escala junto, del móvil al
+ * escritorio. Solo se animan `transform` y `opacity`.
+ */
+.coming-scene {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: rgb(20 20 19 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.cs-sprite {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  bottom: calc(var(--b) * 1cqw);
+  width: calc(var(--w) * 1cqw);
+  max-width: none;
+  height: auto;
+}
+
+.cs-desk {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 7cqw;
+  background: rgb(255 255 255 / 0.1);
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+}
+
+/* Vaivén de Clawd: lento al pensar o mirar, rápido al teclear. */
+.cs-bob {
+  animation: cs-bob 1.3s ease-in-out infinite alternate;
+}
+.cs-bob-fast {
+  animation: cs-bob 0.28s steps(2, jump-none) infinite alternate;
+}
+@keyframes cs-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2cqw); }
+}
+
+/* --- Programando: monitor con líneas que se teclean y símbolos que suben --- */
+.cs-monitor {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: 14cqw;
+  width: calc(var(--w) * 1cqw);
+  height: 26cqw;
+  padding: 3cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  border-radius: 1.6cqw;
+  background: #141413;
+  border: 0.6cqw solid rgb(255 255 255 / 0.25);
+}
+.cs-stand {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  bottom: 7cqw;
+  width: calc(var(--w) * 1cqw);
+  height: 15.6cqw;
+  background: rgb(255 255 255 / 0.18);
+}
+.cs-line {
+  display: block;
+  height: 2cqw;
+  border-radius: 1cqw;
+  transform-origin: left center;
+  animation: cs-type 5s ease-out infinite;
+}
+@keyframes cs-type {
+  0% { transform: scaleX(0); }
+  30%, 100% { transform: scaleX(1); }
+}
+.cs-glyph {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--g-top) * 1cqw);
+  z-index: 3;
+  font: 700 5cqw/1 ui-monospace, monospace;
+  color: var(--color-claude-light);
+  opacity: 0;
+  animation: cs-rise 3.2s ease-out infinite;
+}
+@keyframes cs-rise {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10cqw); }
+}
+
+/* --- Tablero: dos notas viajan de columna en columna --- */
+.cs-board {
+  position: absolute;
+  left: 6cqw;
+  top: 6cqw;
+  width: 88cqw;
+  height: 34cqw;
+  padding: 2cqw;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2cqw;
+  border-radius: 2cqw;
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.15);
+}
+.cs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8cqw;
+  padding: 1.5cqw;
+  border-radius: 1cqw;
+  background: rgb(0 0 0 / 0.22);
+}
+.cs-col-head {
+  display: block;
+  height: 1.4cqw;
+  width: 60%;
+  border-radius: 1cqw;
+  opacity: 0.9;
+}
+.cs-note {
+  display: block;
+  height: 5.5cqw;
+  border-radius: 0.8cqw;
+  opacity: 0.9;
+}
+/* Paso entre columnas: ancho de columna (26,67) + hueco (2). */
+.cs-note-move { animation: cs-move-a 8s ease-in-out infinite; }
+.cs-note-move2 { animation: cs-move-b 8s ease-in-out infinite; }
+@keyframes cs-move-a {
+  0%, 10% { transform: translateX(0); opacity: 0.9; }
+  25%, 40% { transform: translateX(28.67cqw); }
+  55%, 76% { transform: translateX(57.34cqw); opacity: 0.9; }
+  86% { transform: translateX(57.34cqw); opacity: 0; }
+  87% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 0.9; }
+}
+@keyframes cs-move-b {
+  0%, 35% { transform: translateX(0); opacity: 0.9; }
+  50%, 80% { transform: translateX(28.67cqw); opacity: 0.9; }
+  90% { transform: translateX(28.67cqw); opacity: 0; }
+  91% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 0.9; }
+}
+
+/* --- Café: la taza se acerca a Clawd, el vapor sube --- */
+.cs-mug {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  bottom: calc(var(--b) * 1cqw);
+  width: calc(var(--w) * 1cqw);
+  z-index: 3;
+  transform-origin: 50% 100%;
+  animation: cs-sip 6s ease-in-out infinite;
+}
+@keyframes cs-sip {
+  0%, 50% { transform: none; }
+  60%, 72% { transform: translate(-14cqw, -3cqw) rotate(-14deg); }
+  84%, 100% { transform: none; }
+}
+.cs-steam {
+  position: absolute;
+  width: 2.4cqw;
+  height: 4cqw;
+  border-radius: 1.2cqw;
+  background: rgb(250 249 245 / 0.55);
+  opacity: 0;
+  animation: cs-steam 2.6s ease-out infinite;
+}
+@keyframes cs-steam {
+  0% { opacity: 0; transform: translateY(3cqw); }
+  35% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-4cqw); }
+}
+
+/* --- Pruebas: las marcas verdes aparecen una a una --- */
+.cs-term {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: 14cqw;
+  width: calc(var(--w) * 1cqw);
+  padding: 3cqw;
+  display: grid;
+  gap: 2.6cqw;
+  border-radius: 1.6cqw;
+  background: #141413;
+  border: 0.6cqw solid rgb(255 255 255 / 0.25);
+}
+.cs-term-row {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+.cs-term-bar {
+  display: block;
+  height: 2cqw;
+  border-radius: 1cqw;
+  background: rgb(255 255 255 / 0.25);
+}
+.cs-check {
+  width: 4cqw;
+  height: 4cqw;
+  flex: none;
+  opacity: 0;
+  animation: cs-check 4s ease-out infinite;
+}
+@keyframes cs-check {
+  0% { opacity: 0; transform: scale(0.4); }
+  10%, 90% { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(0.4); }
+}
+
+/* Indicador de «en obra»: seis bloques que se encienden en cadena (indeterminado). */
+.coming-led {
+  animation: coming-led 1.4s ease-in-out infinite both;
+}
+@keyframes coming-led {
+  0%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+
+/*
+ * Movimiento reducido: cada viñeta queda en su estado final y quieta (líneas escritas, marcas puestas, notas en su
+ * sitio). Sin esta regla cada animación correría una vez en 0.001 ms y se congelaría en su último fotograma, que en
+ * varias es «invisible». Mismo criterio que globals.css: con `html.motion-ok` (movimiento completo desde Buddy) se anima.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) .cs-anim,
+  html:not(.motion-ok) .cs-bob,
+  html:not(.motion-ok) .cs-bob-fast,
+  html:not(.motion-ok) .cs-mug,
+  html:not(.motion-ok) .coming-led {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  html:not(.motion-ok) .cs-note { opacity: 0.9; }
+  html:not(.motion-ok) .cs-glyph { opacity: 0.7; }
+  html:not(.motion-ok) .cs-steam { opacity: 0.45; }
+}

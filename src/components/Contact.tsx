@@ -23,6 +23,8 @@ import { copyEmail } from "@/buddy/BuddyPanel";
 import { useBuddyActions } from "@/buddy/BuddyProvider";
 import { PixelBurst } from "@/buddy/pixel-props";
 import { GitHubIcon } from "@/components/icons";
+import { XmasSnowman } from "@/components/XmasSnowman";
+import { XmasTree } from "@/components/XmasTree";
 import { GlowPanel, Magnetic, Reveal } from "@/components/interactive";
 import { SectionHeading } from "@/components/SectionHeading";
 import { MESSAGE_MAX, gmailComposeUrl, isPhone, launchApp, mailtoUrl, openInNewTab, sendViaScript, validateContact } from "@/lib/contact";
@@ -435,6 +437,10 @@ export function Contact() {
           </div>
         </Reveal>
       </div>
+      {/* Solo en noviembre y diciembre: ocupa el hueco bajo las tarjetas de contacto y no tapa nada. */}
+      {/* De fondo, grande y difuminado, con el muñeco de nieve nítido delante; solo en temporada. */}
+      <XmasTree backdrop />
+      <XmasSnowman />
     </section>
   );
 }

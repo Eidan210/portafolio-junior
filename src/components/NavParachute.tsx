@@ -10,6 +10,7 @@ import { useAnimate } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PixelParachute } from "@/buddy/pixel-props";
+import { SANTA_HAT_STYLE } from "@/buddy/santa-hat";
 import { buddyUiCopy, navCopy } from "@/data/ui";
 
 const HANDS_UP_SRC = `${import.meta.env.BASE_URL}clawd/clawd-hands-up.png`;
@@ -302,6 +303,7 @@ export function NavParachute({ from, onDone }: NavParachuteProps) {
               alt=""
               draggable={false}
               className="nav-rider block size-full select-none"
+              style={SANTA_HAT_STYLE}
             />
           </div>
         </div>

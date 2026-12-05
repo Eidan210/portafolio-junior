@@ -18,11 +18,12 @@ import {
   useTransform,
   useVelocity,
 } from "motion/react";
-import { Check, Download, FolderGit2, Layers, Mail, Menu, UserRound, X } from "lucide-react";
+import { Check, Download, FolderGit2, Layers, Mail, Menu, Route, UserRound, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
-import { useBuddyNav } from "@/buddy/BuddyProvider";
+import { useBuddyActions, useBuddyNav } from "@/buddy/BuddyProvider";
+import { SANTA_HAT_STYLE } from "@/buddy/santa-hat";
 import { langSwitch, navCopy, stationLabels } from "@/data/ui";
 import { lang, switchLang } from "@/i18n/lang";
 import { stationNumber } from "@/buddy/stations";
@@ -43,6 +44,7 @@ const RIDER_SRC = `${import.meta.env.BASE_URL}clawd/clawd-hands-up.png`;
 
 export function Nav() {
   const { activeSection, visited } = useBuddyNav();
+  const { startTour } = useBuddyActions();
   const reduce = useReducedMotionConfig();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<SectionId | null>(null);
@@ -158,6 +160,26 @@ export function Nav() {
           })}
         </ul>
 
+        {/* En móvil el centro quedaba vacío: dos accesos a lo que más busca quien visita, siempre a la vista. */}
+        <div className="mx-auto hidden items-center gap-1 min-[360px]:flex md:hidden">
+          <button
+            type="button"
+            onClick={startTour}
+            className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-fg"
+            aria-label={navCopy.tourAria}
+            title={navCopy.tourAria}
+          >
+            <Route className="size-[1.125rem]" aria-hidden="true" />
+          </button>
+          <a
+            href="#contacto"
+            className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-fg"
+            aria-label={stationLabels.contacto}
+            title={stationLabels.contacto}
+          >
+            <Mail className="size-[1.125rem]" aria-hidden="true" />
+          </a>
+        </div>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           {/* Recarga en la misma sección con ?lang=: el enlace en el otro idioma se puede compartir. */}
           <button
@@ -213,7 +235,7 @@ export function Nav() {
                 alt=""
                 draggable={false}
                 className="nav-rider block size-full max-w-none select-none"
-                style={{ rotate: reduce ? 0 : swing, transformOrigin: "50% 12%" }}
+                style={{ ...SANTA_HAT_STYLE, rotate: reduce ? 0 : swing, transformOrigin: "50% 12%" }}
               />
             </motion.div>
           </motion.div>

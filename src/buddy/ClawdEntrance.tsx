@@ -23,6 +23,7 @@ import type { CSSProperties } from "react";
 import { rotate } from "@/lib/storage";
 import type { BuddyMood } from "@/lib/types";
 import { BuddyAvatar } from "@/buddy/BuddyAvatar";
+import { SANTA_HAT_SRC } from "@/buddy/santa-hat";
 import { PixelAssemble } from "@/buddy/PixelAssemble";
 import { PixelMeteorTrail, PixelParachute, PixelUfo } from "@/buddy/pixel-props";
 
@@ -437,7 +438,7 @@ export function ClawdEntrance({ kind, screen = false, mood, finish = false, onLa
         </>
       )}
       {pixels && !landed && size > 0 && (!screen || origin) && (
-        <PixelAssemble src={FRAME} size={size} mode={kind === "rain" ? "rain" : "scatter"} fullscreen={origin} onDone={land} />
+        <PixelAssemble src={FRAME} behind={SANTA_HAT_SRC} size={size} mode={kind === "rain" ? "rain" : "scatter"} fullscreen={origin} onDone={land} />
       )}
       {warpAt && !landed && <WarpField cx={warpAt.x} cy={warpAt.y} />}
 

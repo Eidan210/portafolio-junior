@@ -26,7 +26,17 @@
     <meta name="twitter:description" content="Automatización con IA, Python y JavaScript. Recorre el portafolio con Buddy, su guía interactivo." />
     <meta name="twitter:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
 
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link id="favicon" rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- Temporada navideña (1 nov – 31 dic, hora local): la misma regla que src/lib/season.ts. Va justo después del
+         favicon, para cambiarlo antes de que el navegador lo pida, y el atributo queda listo en el primer pintado. -->
+    <script>
+      (function () {
+        var month = new Date().getMonth(); // 0 = enero
+        if (month !== 10 && month !== 11) return;
+        document.documentElement.setAttribute("data-season", "xmas");
+        document.getElementById("favicon").setAttribute("href", "./favicon-xmas.svg");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

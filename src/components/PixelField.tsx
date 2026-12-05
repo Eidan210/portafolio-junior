@@ -7,14 +7,19 @@
  *  - una cuadrícula que se enciende bajo el cursor y se apaga con inercia.
  *
  * Todo en la paleta de Anthropic. El scroll desplaza las brasas con parallax.
- * Coste: ~200 fillRect por frame; se pausa con la pestaña oculta y con
- * movimiento reducido pinta un único frame estático.
+ * Coste: ~200 fillRect por cuadro, a FPS_CAP como mucho y sin repintar mientras
+ * hay scroll (PAUSE_ON_SCROLL). Se pausa con la pestaña oculta; con movimiento
+ * reducido, en pantallas táctiles o con 4 núcleos o menos pinta un único cuadro estático.
  */
 import { useEffect, useRef } from "react";
 
 const COLORS = ["#d97757", "#d97757", "#eba487", "#e8e6dc", "#6a9bcc", "#788c5d"] as const;
 const CELL = 22;
 const DPR_CAP = 1.5;
+/** Cuadros por segundo a los que se repinta el lienzo: el resto de la página ya cuesta bastante. */
+const FPS_CAP = 30;
+/** Milisegundos sin scroll tras los que el lienzo se reanuda; mientras la página se desplaza, queda congelado. */
+const PAUSE_ON_SCROLL = 150;
 
 type Ember = { x: number; y: number; s: number; speed: number; sway: number; phase: number; color: string; alpha: number; depth: number };
 type Star = { x: number; y: number; phase: number; period: number; color: string; unit: number };
@@ -44,6 +49,10 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     let raf = 0;
     let last = performance.now();
     let pointer: { x: number; y: number } | null = null;
+    // Sin animación: movimiento reducido, pantalla táctil o 2 núcleos o menos. Un cuadro estático basta.
+    const estatico = reduced || window.matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 2;
+    let pausado = false;
+    let fin = 0;
 
     const resize = () => {
       const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
@@ -186,20 +195,25 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     };
 
     const loop = (now: number) => {
-      draw(now, true);
+      if (pausado) {
+        raf = 0;
+        return;
+      }
+      // Tope de FPS_CAP: solo se repinta cuando ha pasado el intervalo (`last` lo fija `draw`).
+      if (now - last >= 1000 / FPS_CAP - 1) draw(now, true);
       raf = requestAnimationFrame(loop);
     };
 
     const start = () => {
       cancelAnimationFrame(raf);
       last = performance.now();
-      if (reduced) draw(last, false);
-      else raf = requestAnimationFrame(loop);
+      if (estatico) draw(last, false);
+      else if (!pausado) raf = requestAnimationFrame(loop);
     };
 
     const onResize = () => {
       resize();
-      if (reduced) draw(performance.now(), false);
+      if (estatico) draw(performance.now(), false);
     };
     const onPointer = (e: PointerEvent) => {
       pointer = { x: e.clientX, y: e.clientY };
@@ -212,8 +226,23 @@ export function PixelField({ reduced }: { reduced: boolean }) {
       else start();
     };
     // Con movimiento reducido el frame estático solo se repinta si cambia el scroll (parallax).
+    // Con movimiento completo el lienzo se congela mientras la página se desplaza: repintarlo a cada
+    // cuadro compite con el repintado de las tarjetas de vidrio que están encima.
     const onScroll = () => {
-      if (reduced) draw(performance.now(), false);
+      if (reduced) {
+        draw(performance.now(), false);
+        return;
+      }
+      if (estatico) return;
+      if (!pausado) {
+        pausado = true;
+        cancelAnimationFrame(raf);
+      }
+      window.clearTimeout(fin);
+      fin = window.setTimeout(() => {
+        pausado = false;
+        if (!document.hidden) start();
+      }, PAUSE_ON_SCROLL);
     };
 
     resize();
@@ -225,6 +254,7 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(fin);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("pointerleave", onLeave);

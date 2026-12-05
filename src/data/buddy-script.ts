@@ -4,8 +4,9 @@
  * `profile.ts`, `projects.ts` y `skills.ts`; no añaden hechos nuevos.
  */
 import { projects } from "@/data/projects";
-import { techs } from "@/data/skills";
+import { techsInUse } from "@/data/skills";
 import { pick } from "@/i18n/lang";
+import { isChristmasSeason } from "@/lib/season";
 import { en } from "@/data/en/buddy-script";
 import type { BuddyMood, FaqEntry, SectionId } from "@/lib/types";
 
@@ -54,7 +55,7 @@ const es = {
     stack: {
       mood: "coding",
       lines: [
-        `Su inventario: ${techs.length} tecnologías. Pulsa cualquiera y te digo para qué la usa y en qué proyecto se ve.`,
+        `Su inventario: ${techsInUse.length} tecnologías. Pulsa cualquiera y te digo para qué la usa y en qué proyecto se ve.`,
         "Su fuerte es la automatización: n8n + Gemini orquestando Sheets, Gmail y Telegram.",
       ],
     },
@@ -128,6 +129,14 @@ const es = {
     "Sigo aquí. Haz clic en mí si necesitas algo.",
     "¿Sabías que este portafolio respeta prefers-reduced-motion? Eidan cuida esos detalles.",
     "Psst… varios proyectos se pueden probar desde su tarjeta: terminales en vivo y demos, sin salir del portafolio.",
+    // Solo en temporada (noviembre y diciembre): tres frases navideñas más. Fuera de ella, la lista queda igual.
+    ...(isChristmasSeason()
+      ? [
+          "¡Feliz temporada! Mi gorro de Papá Noel ya está en modo fiesta. 🎅",
+          "Luces, nieve y un portafolio listo para la temporada. ¡Felices fiestas! 🎄",
+          "Que estas fiestas te traigan buen código y mejores descansos. 🎁",
+        ]
+      : []),
   ] as readonly string[],
 
   /** Al completar las 5 paradas de la ruta. */
