@@ -88,6 +88,29 @@ export const en: ProjectsCopy = {
       },
     },
     {
+      id: "campus-libreria",
+      title: "Campus Library API",
+      repo: "Campus-Libreria",
+      summary:
+        "Spring Boot REST API to manage books and loans to members, with late fees and two notice channels: email and SMS.",
+      stack: ["Java", "APIs REST", "Spring Boot", "Spring Data JPA", "MySQL", "Lombok", "springdoc OpenAPI"],
+      metrics: [
+        { value: "10", label: "REST endpoints" },
+        { value: "14", label: "loan days" },
+        { value: "32", label: "Java files" },
+      ],
+      repoUrl: "https://github.com/Eidan210/Campus-Libreria",
+      category: "Backend · Java",
+      buddy: {
+        challenge:
+          "Lending books to members means keeping three things in check at once: whether the book is available, when the loan is due, and how much to charge for a late return, which changes depending on whether the member is a student.",
+        architecture:
+          "With Java 25 and Spring Boot 4.1.2: two REST controllers, for books and loans, each with its own service, JPA repositories, and DTOs as records; the input ones are validated with Bean Validation. Late fees (CalculadoraMulta: MultaEstandar and MultaEstudiante) and notices (Notificador: EmailNotificador and SmsNotificador) are strategies behind their interfaces that today only return the text with the channel prefix. springdoc OpenAPI generates the documentation, and the Postman collection is in docs/.",
+        takeaway:
+          "Late fees and notices are rules that change by case: each one sits behind its interface with two implementations, and Spring picks which one to use with @Primary or @Qualifier.",
+      },
+    },
+    {
       id: "mym",
       title: "Mym Designsx",
       repo: "Proyecto-Automatizacion-mym",
@@ -204,6 +227,30 @@ export const en: ProjectsCopy = {
           "I confirmed that Decorator, Strategy, and Observer rest on the same idea: programming against interfaces instead of concrete classes.",
           "I learned that adding a new discount rule means creating a class, without modifying Pedido.",
         ],
+      },
+    },
+    {
+      id: "frescura-total-proyecto-java",
+      title: "Frescura Total ERP",
+      repo: "Frescura-Total-Proyecto-Java",
+      summary:
+        "Console ERP in Java 21 and MySQL for a food warehouse, built by a three-person team: FEFO lots, sales, suppliers, and logistics.",
+      stack: ["Java", "MySQL", "JDBC", "Maven", "ZXing"],
+      role: "Inventory module: FEFO lots, quarantine, quality inspection, waste, and traceability.",
+      metrics: [
+        { value: "9", label: "inventory options" },
+        { value: "4", label: "lot states" },
+        { value: "7", label: "days of expiry warning" },
+      ],
+      repoUrl: "https://github.com/Eidan210/Frescura-Total-Proyecto-Java",
+      category: "Backend · Java · Team",
+      buddy: {
+        challenge:
+          "In a food warehouse, a lot that expires unsold is lost money: the lot that expires first has to go out first, lots with quality problems must be isolated, and it has to be possible to trace which customers received each lot.",
+        architecture:
+          "A console menu with four modules (inventory, sales, suppliers, and logistics) following MVC with DAO over MySQL through JDBC. Only inventory and sales have a service layer for business rules; the other modules call the DAO directly.",
+        takeaway:
+          "Eidan built the inventory module: a lot's state comes from its date alone (available, near expiry at 7 days or fewer, expired), quarantine is a separate state with inspection and waste records, and traceability reaches the customers.",
       },
     },
     {
@@ -418,6 +465,64 @@ export const en: ProjectsCopy = {
         learnings: [
           "I practiced applying abstraction and polymorphism to model differentiated banking behaviors.",
           "I reinforced dynamic in-memory collection management using ArrayList for records and contacts without predefined size limits.",
+        ],
+      },
+    },
+    {
+      id: "libreria-jdbc-mvc",
+      title: "JDBC Bookstore",
+      repo: "libreria-jdbc-mvc",
+      summary:
+        "Console CRUD for books with Java 21, plain JDBC, and MySQL, organized as MVC with DAO: the SQL lives in a single class and data is validated before it touches the database.",
+      stack: ["Java", "JDBC", "MySQL", "Maven"],
+      metrics: [
+        { value: "5", label: "Java classes" },
+        { value: "5", label: "DAO operations" },
+        { value: "4", label: "layers" },
+      ],
+      repoUrl: "https://github.com/Eidan210/libreria-jdbc-mvc",
+      category: "Java · JDBC",
+      // Same output as the repo README (and its docs/capturas/consola.png screenshot). The program prints in Spanish.
+      terminal: {
+        title: "libreria-jdbc-mvc — Main",
+        lines: [
+          { out: "Libro registrado exitosamente: Noches Blancas" },
+          { out: "Libro registrado exitosamente: Habitos Atomicos" },
+          { out: "Libro actualizado exitosamente: Noches Blancas" },
+          { out: "No existe un libro con id 99" },
+          { out: "Debes ingresar un Autor" },
+          { out: "Libro eliminado exitosamente: 2" },
+          { out: "No existe el libro con id 99" },
+          { out: "Debes ingresar un ID" },
+          { out: "--- Libros ---" },
+          { out: "1. Noches Blancas - Fiódor Dostoyevski - $25,00" },
+          { out: "--- Libros ---" },
+          { out: "1. Noches Blancas - Fiódor Dostoyevski - $25,00" },
+        ],
+      },
+      buddy: {
+        challenge:
+          "Talking to a database from Java without mixing the SQL with the logic or with what gets printed, and without letting invalid data reach MySQL.",
+        architecture:
+          "Four layers: Libro is an immutable record; LibroDao is the only class with SQL and JDBC (insertar, listar, buscarPorAutor, actualizar, and eliminar) and declares SQLException with throws; LibroView only prints; LibroController validates, calls the DAO, and turns errors into messages. Every query uses PreparedStatement and the password comes from the DB_PASS environment variable.",
+        takeaway:
+          "executeUpdate() returns the affected rows: that's how the controller knows whether an id existed and reports \"it doesn't exist\" instead of failing silently.",
+      },
+      caseStudy: {
+        problem: "I wanted to learn how to connect Java to MySQL with plain JDBC and how to separate responsibilities, using a console application that manages a bookstore's books.",
+        solution: "I built a complete CRUD with MVC and DAO: register, list, search by author, update, and delete books.",
+        decisions: [
+          "I concentrated all the SQL and JDBC in LibroDao, which prints nothing and propagates the SQLException; only the controller turns it into a message for the user.",
+          "I used PreparedStatement with ? in every query to prevent SQL injection, and try-with-resources to close Connection, PreparedStatement, and ResultSet.",
+          "I validated in the controller with reusable private methods (datosValidos and idValido): register and update validate the same things and invalid data never reaches MySQL.",
+        ],
+        results: [
+          "The result is a complete CRUD over MySQL in 5 Java classes organized in 4 layers.",
+          "Updating or deleting an id that doesn't exist raises no error: executeUpdate() returns 0 rows and the controller reports that it doesn't exist.",
+        ],
+        learnings: [
+          "I learned the difference between executeUpdate() (INSERT, UPDATE, and DELETE) and executeQuery() (SELECT), and that JDBC parameters start at 1.",
+          "I learned to separate responsibilities with MVC + DAO: the DAO declares the exception with throws and the controller catches it with try/catch.",
         ],
       },
     },

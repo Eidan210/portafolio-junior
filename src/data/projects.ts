@@ -11,7 +11,14 @@
  * y el acceso de demostración), Exámenes (la demo de `public/demos/`) y
  * Preselección (el portal del repo, en su modo oscuro). El orden del array es
  * el de relevancia: el primero es el destacado. Las métricas son cifras del
- * propio repo o del flujo, nunca estimaciones.
+ * propio repo o del flujo, nunca estimaciones. `Campus-Libreria` no tiene
+ * README: sus cifras salen de su código y de `build.gradle`, contrastadas el
+ * 2026-11-27. `Frescura-Total-Proyecto-Java` (proyecto de equipo de tres personas)
+ * se contrastó con su README y su código ese día; no lleva `caseStudy` porque el
+ * README no documenta el proceso ni los aprendizajes del equipo. El 2026-12-05 Eidan
+ * confirmó su parte —el módulo de inventario— y las cifras de la tarjeta pasaron a ser
+ * las de ese módulo (`role`). `libreria-jdbc-mvc` se contrastó ese día con su README y su
+ * código: 5 clases Java; su sesión de consola es la salida documentada del propio README.
  *
  * El bloque `buddy` es lo que cuenta la mascota en el explicador: reformula
  * problema → arquitectura → aprendizaje sin añadir datos nuevos.
@@ -107,6 +114,29 @@ const es = {
         "Aprendí a estructurar prompts para exigir JSON estricto a un LLM y a limpiar el markdown antes de procesarlo.",
         "Reforcé la integración de frontends con automatizaciones mediante webhooks, gestión de CORS y estados de carga.",
       ],
+    },
+  },
+  {
+    id: "campus-libreria",
+    title: "Librería Campus API",
+    repo: "Campus-Libreria",
+    summary:
+      "API REST en Spring Boot para gestionar libros y préstamos a socios, con multas por retraso y dos canales de aviso: correo y SMS.",
+    stack: ["Java", "APIs REST", "Spring Boot", "Spring Data JPA", "MySQL", "Lombok", "springdoc OpenAPI"],
+    metrics: [
+      { value: "10", label: "endpoints REST" },
+      { value: "14", label: "días de préstamo" },
+      { value: "32", label: "archivos Java" },
+    ],
+    repoUrl: "https://github.com/Eidan210/Campus-Libreria",
+    category: "Backend · Java",
+    buddy: {
+      challenge:
+        "Prestar libros a socios exige controlar tres cosas a la vez: si el libro está disponible, cuándo vence el préstamo y cuánto cobrar por el retraso, que cambia según el socio sea estudiante o no.",
+      architecture:
+        "Con Java 25 y Spring Boot 4.1.2: dos controladores REST, de libros y de préstamos, cada uno con su servicio, repositorios JPA y DTOs como records; los de entrada se validan con Bean Validation. Las multas (CalculadoraMulta: MultaEstandar y MultaEstudiante) y los avisos (Notificador: EmailNotificador y SmsNotificador) son estrategias detrás de su interfaz que hoy solo devuelven el texto con el prefijo del canal. La documentación la genera springdoc OpenAPI y la colección de Postman está en docs/.",
+      takeaway:
+        "La multa y el aviso son reglas que cambian según el caso: cada una vive tras su interfaz con dos implementaciones, y Spring elige cuál usar con @Primary o @Qualifier.",
     },
   },
   {
@@ -226,6 +256,32 @@ const es = {
         "Comprobé que Decorator, Strategy y Observer se apoyan en lo mismo: programar contra interfaces en vez de clases concretas.",
         "Aprendí que agregar una regla de descuento nueva es crear una clase, sin modificar Pedido.",
       ],
+    },
+  },
+  {
+    id: "frescura-total-proyecto-java",
+    title: "ERP Frescura Total",
+    repo: "Frescura-Total-Proyecto-Java",
+    summary:
+      "ERP de consola en Java 21 y MySQL para una bodega de alimentos, desarrollado por un equipo de tres personas: lotes FEFO, ventas, proveedores y logística.",
+    stack: ["Java", "MySQL", "JDBC", "Maven", "ZXing"],
+    // Las cifras son las del módulo de Eidan (inventario): salen del README (9 opciones, 4 estados de lote) y de
+    // `LotStatus.forExpiration`, que marca «por vencer» a 7 días o menos.
+    role: "Módulo de inventario: lotes FEFO, cuarentena, inspección de calidad, mermas y trazabilidad.",
+    metrics: [
+      { value: "9", label: "opciones de inventario" },
+      { value: "4", label: "estados de lote" },
+      { value: "7", label: "días de alerta de vencimiento" },
+    ],
+    repoUrl: "https://github.com/Eidan210/Frescura-Total-Proyecto-Java",
+    category: "Backend · Java · Equipo",
+    buddy: {
+      challenge:
+        "En una bodega de alimentos, un lote que vence sin venderse es dinero perdido: hay que sacar primero el que vence antes, aislar los lotes con problemas de calidad y saber a qué clientes llegó cada uno.",
+      architecture:
+        "Menú de consola con cuatro módulos (inventario, ventas, proveedores y logística) en patrón MVC con DAO sobre MySQL por JDBC. Solo inventario y ventas tienen capa de servicio con las reglas de negocio; los demás módulos llaman directamente al DAO.",
+      takeaway:
+        "Eidan hizo el módulo de inventario: el estado de un lote sale solo de su fecha (disponible, por vencer a 7 días o menos, vencido), la cuarentena es un estado aparte con inspección y mermas, y la trazabilidad llega hasta los clientes.",
     },
   },
   {
@@ -440,6 +496,64 @@ const es = {
       learnings: [
         "Practiqué la aplicación de abstracción y polimorfismo para modelar comportamientos bancarios diferenciados.",
         "Reforcé la gestión dinámica de colecciones en memoria empleando ArrayList para registros y contactos sin límite prefijado.",
+      ],
+    },
+  },
+  {
+    id: "libreria-jdbc-mvc",
+    title: "Librería JDBC",
+    repo: "libreria-jdbc-mvc",
+    summary:
+      "CRUD de libros en consola con Java 21, JDBC puro y MySQL, organizado en MVC con DAO: el SQL vive en una sola clase y los datos se validan antes de tocar la base.",
+    stack: ["Java", "JDBC", "MySQL", "Maven"],
+    metrics: [
+      { value: "5", label: "clases Java" },
+      { value: "5", label: "operaciones del DAO" },
+      { value: "4", label: "capas" },
+    ],
+    repoUrl: "https://github.com/Eidan210/libreria-jdbc-mvc",
+    category: "Java · JDBC",
+    // Salida del README del repo (la misma de su captura en docs/capturas/consola.png), contrastada el 2026-12-05.
+    terminal: {
+      title: "libreria-jdbc-mvc — Main",
+      lines: [
+        { out: "Libro registrado exitosamente: Noches Blancas" },
+        { out: "Libro registrado exitosamente: Habitos Atomicos" },
+        { out: "Libro actualizado exitosamente: Noches Blancas" },
+        { out: "No existe un libro con id 99" },
+        { out: "Debes ingresar un Autor" },
+        { out: "Libro eliminado exitosamente: 2" },
+        { out: "No existe el libro con id 99" },
+        { out: "Debes ingresar un ID" },
+        { out: "--- Libros ---" },
+        { out: "1. Noches Blancas - Fiódor Dostoyevski - $25,00" },
+        { out: "--- Libros ---" },
+        { out: "1. Noches Blancas - Fiódor Dostoyevski - $25,00" },
+      ],
+    },
+    buddy: {
+      challenge:
+        "Hablar con una base de datos desde Java sin mezclar el SQL con la lógica ni con lo que se imprime, y sin que un dato inválido llegue a MySQL.",
+      architecture:
+        "Cuatro capas: Libro es un record inmutable; LibroDao es la única clase con SQL y JDBC (insertar, listar, buscarPorAutor, actualizar y eliminar) y declara la SQLException con throws; LibroView solo imprime; LibroController valida, llama al DAO y convierte los errores en mensajes. Todas las consultas usan PreparedStatement y la contraseña sale de la variable de entorno DB_PASS.",
+      takeaway:
+        "executeUpdate() devuelve las filas afectadas: así el controlador sabe si un id existía y avisa «no existe» en lugar de fallar en silencio.",
+    },
+    caseStudy: {
+      problem: "Quise aprender a conectar Java con MySQL mediante JDBC puro y a separar responsabilidades, con una aplicación de consola que gestiona los libros de una librería.",
+      solution: "Construí un CRUD completo con MVC y DAO: registrar, listar, buscar por autor, actualizar y eliminar libros.",
+      decisions: [
+        "Concentré todo el SQL y el JDBC en LibroDao, que no imprime nada y propaga la SQLException; solo el controlador la convierte en un mensaje para el usuario.",
+        "Usé PreparedStatement con ? en todas las consultas para evitar la inyección SQL, y try-with-resources para cerrar Connection, PreparedStatement y ResultSet.",
+        "Validé en el controlador con métodos privados reutilizables (datosValidos e idValido): registrar y actualizar validan lo mismo y los datos inválidos nunca llegan a MySQL.",
+      ],
+      results: [
+        "Quedó un CRUD completo sobre MySQL en 5 clases Java organizadas en 4 capas.",
+        "Actualizar o eliminar un id que no existe no da error: executeUpdate() devuelve 0 filas y el controlador avisa que no existe.",
+      ],
+      learnings: [
+        "Aprendí la diferencia entre executeUpdate() (INSERT, UPDATE y DELETE) y executeQuery() (SELECT), y que los parámetros de JDBC empiezan en 1.",
+        "Aprendí a separar responsabilidades con MVC + DAO: el DAO declara la excepción con throws y el controlador la atrapa con try/catch.",
       ],
     },
   },

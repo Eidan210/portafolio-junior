@@ -7,11 +7,14 @@
  *
  * Los acentos del set (puntos, "zz", "?") son negros sobre transparente: el
  * contorno claro de `.clawd-img` los hace legibles sobre el fondo oscuro.
+ *
+ * En temporada (noviembre y diciembre) lleva un gorro de Navidad superpuesto como fondo (`santa-hat.ts`), detrás del dibujo.
  */
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { useReducedMotionConfig } from "motion/react";
+import { useInView, useReducedMotionConfig } from "motion/react";
 import type { BuddyMood } from "@/lib/types";
+import { SANTA_HAT_SRC, SANTA_HAT_STYLE } from "@/buddy/santa-hat";
 
 const FRAMES = [
   "clawd",
@@ -91,6 +94,11 @@ function preload() {
     const img = new Image();
     img.src = src(f);
   }
+  // Solo en temporada (fuera de ella no hay gorro). Sin precargarlo, el primer fotograma podría salir un instante sin él.
+  if (SANTA_HAT_SRC) {
+    const hat = new Image();
+    hat.src = SANTA_HAT_SRC;
+  }
 }
 
 export type Direction = "left" | "right" | "up" | "down";
@@ -108,6 +116,9 @@ type Props = {
 
 export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", walking = null, look = null, bare = false }: Props) {
   const reduce = useReducedMotionConfig();
+  const ref = useRef<HTMLSpanElement>(null);
+  // Fuera de pantalla no avanza el fotograma: cada instancia hacía un setState por tick aunque nadie la viera.
+  const inView = useInView(ref);
   const [tick, setTick] = useState(0);
   const seq = SEQUENCES[mood];
 
@@ -115,16 +126,16 @@ export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", wal
 
   useEffect(() => {
     setTick(0);
-    if (reduce || seq.frames.length < 2 || walking || look) return;
+    if (reduce || seq.frames.length < 2 || walking || look || !inView) return;
     const id = window.setInterval(() => setTick((t) => t + 1), seq.ms);
     return () => window.clearInterval(id);
-  }, [seq, reduce, walking, look]);
+  }, [seq, reduce, walking, look, inView]);
 
   const facing = walking ?? look;
   const frame: Frame = facing ? WALK_FRAME[facing] : (seq.frames[tick % seq.frames.length] ?? "clawd");
 
   return (
-    <span className={`relative inline-grid place-items-center ${className}`} aria-hidden="true">
+    <span ref={ref} className={`relative inline-grid place-items-center ${className}`} aria-hidden="true">
       {!bare && (
         <>
           <span className="clawd-aura absolute inset-[-12%] rounded-full" style={{ "--aura": AURA[mood] } as CSSProperties} />
@@ -132,7 +143,7 @@ export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", wal
         </>
       )}
       <span className={`relative size-full ${walking ? "clawd-walk" : mood === "sleep" ? "clawd-breathe" : "clawd-bob"}`}>
-        <img src={src(frame)} alt="" draggable={false} className="clawd-img size-full select-none" />
+        <img src={src(frame)} alt="" draggable={false} className="clawd-img size-full select-none" style={SANTA_HAT_STYLE} />
       </span>
     </span>
   );

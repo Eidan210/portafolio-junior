@@ -1,7 +1,8 @@
 /** Guion de Buddy en inglés: mismas claves que `../buddy-script.ts`. */
 import { projects } from "@/data/projects";
-import { techs } from "@/data/skills";
+import { techsInUse } from "@/data/skills";
 import type { BuddyScriptCopy } from "@/data/buddy-script";
+import { isChristmasSeason } from "@/lib/season";
 
 export const en: BuddyScriptCopy = {
   intro: {
@@ -37,7 +38,7 @@ export const en: BuddyScriptCopy = {
     stack: {
       mood: "coding",
       lines: [
-        `His inventory: ${techs.length} technologies. Click any of them and I'll tell you how he uses it and where to see it.`,
+        `His inventory: ${techsInUse.length} technologies. Click any of them and I'll tell you how he uses it and where to see it.`,
         "His strong suit is automation: n8n + Gemini orchestrating Sheets, Gmail, and Telegram.",
       ],
     },
@@ -110,6 +111,14 @@ export const en: BuddyScriptCopy = {
     "Still here. Click me if you need anything.",
     "Did you know this portfolio respects prefers-reduced-motion? Eidan cares about those details.",
     "Psst… several projects can be tried from their card: live terminals and demos, without leaving the portfolio.",
+    // Solo en temporada (noviembre y diciembre): tres frases navideñas más. Fuera de ella, la lista queda igual.
+    ...(isChristmasSeason()
+      ? [
+          "Happy holidays! My Santa hat is officially in festive mode. 🎅",
+          "Lights, snow, and a portfolio ready for the season. Happy holidays! 🎄",
+          "Wishing you good code and even better holidays. 🎁",
+        ]
+      : []),
   ],
 
   completion: {

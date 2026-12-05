@@ -1,6 +1,6 @@
 import { lazy, memo, Suspense, useState } from "react";
 import { motion, useReducedMotionConfig } from "motion/react";
-import { ArrowUpRight, BookOpen, SquareTerminal } from "lucide-react";
+import { ArrowUpRight, BookOpen, SquareTerminal, UserRound } from "lucide-react";
 import { projects } from "@/data/projects";
 import { caseStudyCopy, liveCopy, projectsCopy } from "@/data/ui";
 import { BuddyAvatar } from "@/buddy/BuddyAvatar";
@@ -11,6 +11,9 @@ import { CountUp } from "@/components/CountUp";
 import { Reveal, TiltCard } from "@/components/interactive";
 import { TerminalPreview } from "@/components/TerminalPreview";
 import { SectionHeading } from "@/components/SectionHeading";
+import { ComingSoon } from "@/components/ComingSoon";
+import { XmasCardDecor } from "@/components/XmasCardDecor";
+import { XmasTree } from "@/components/XmasTree";
 import type { CSSProperties } from "react";
 import type { Project } from "@/lib/types";
 
@@ -30,17 +33,22 @@ const PALETTE = [
 ] as const;
 
 /**
- * Bento sin huecos para 10 proyectos, sin celdas que crezcan en vacío.
- * lg (3 col): destacado horizontal a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 2+1 = 15.
- * md (2 col): destacado · el segundo a lo ancho · 4 filas de 2 = 12.
+ * Bento sin huecos para 13 proyectos, sin celdas que crezcan en vacío.
+ * lg (3 col): destacado a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 1+1+1 · 2+1 = 15 celdas.
+ * md (2 col): destacado · el segundo y el quinto a lo ancho (cada uno tras un número par de tarjetas sueltas) ·
+ * y 8 tarjetas sueltas al final, 4 filas de 2.
  * Una celda ancha lleva una captura más apaisada (16/7) para no estirar la tarjeta.
+ * Al añadir o quitar un proyecto hay que rehacer esta tabla: cada span de md también cuenta en lg.
  */
 const LAYOUT: readonly { span: string; media: string }[] = [
   { span: "md:col-span-2 lg:col-span-3", media: "aspect-[16/9] lg:aspect-auto lg:w-[54%] lg:shrink-0 lg:border-r lg:border-b-0" },
   { span: "md:col-span-2", media: "aspect-[16/7]" },
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
-  { span: "lg:col-span-2", media: "aspect-[16/9] lg:aspect-[16/7]" },
+  { span: "md:col-span-2", media: "aspect-[16/7]" },
+  { span: "", media: "aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
@@ -109,6 +117,14 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
           {featured && <p className="pixel-tag mb-3 self-start" style={FEATURED_TAG}>{projectsCopy.featuredTag}</p>}
           <h3 className={`font-display font-bold ${featured ? "text-2xl" : "text-xl"}`}>{project.title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted">{project.summary}</p>
+          {project.role && (
+            <p className="mt-3 flex items-start gap-2 rounded-xl border border-olive/30 bg-olive/10 px-3 py-2 text-xs leading-relaxed text-muted">
+              <UserRound className="mt-0.5 size-3.5 shrink-0 text-olive-light" aria-hidden="true" />
+              <span>
+                <strong className="font-semibold text-olive-light">{projectsCopy.roleLabel}:</strong> {project.role}
+              </span>
+            </p>
+          )}
 
           <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
             {project.metrics.map((m) => (
@@ -183,6 +199,8 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
 export function Projects() {
   return (
     <section id="proyectos" aria-labelledby="projects-title" className="shell px-4 py-24 sm:px-6">
+      {/* De fondo, detrás de las tarjetas (z-index negativo dentro de la sección); solo en noviembre y diciembre. */}
+      <XmasTree />
       <SectionHeading
         id="projects-title"
         eyebrow={projectsCopy.eyebrow}
@@ -197,11 +215,18 @@ export function Projects() {
         {projectsCopy.description(projects.length)}
       </SectionHeading>
 
+      {/* Lo primero de la sección: un proyecto propio, grande, en camino. Sin nombre ni datos inventados. */}
+      <Reveal>
+        <ComingSoon />
+      </Reveal>
+
       <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, i) => (
           <li key={project.id} id={`proyecto-${project.id}`} className={`scroll-mt-28 ${LAYOUT[i]?.span ?? ""}`}>
-            <Reveal delay={(i % 3) * 0.08} className="h-full">
+            <Reveal delay={(i % 3) * 0.08} className="relative h-full">
               <ProjectCard project={project} index={i} />
+              {/* Detalle navideño propio de cada proyecto, en el borde de la tarjeta; solo en temporada. */}
+              <XmasCardDecor id={project.id} index={i} />
             </Reveal>
           </li>
         ))}

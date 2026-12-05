@@ -44,12 +44,13 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 - **Ruta que sigue el scroll:** en escritorio, Clawd camina por carriles entre secciones, recoge chispas y celebra en la meta con confeti; en móvil, una barra de paradas inferior.
 - **Tour guiado:** Clawd camina a su ritmo y la cámara le sigue con un muelle amortiguado.
 - **Menú de Buddy** (clic en Clawd): progreso de la ruta, tour, FAQ, skills, proyectos, contacto, "Sorpréndeme" (datos curiosos que no se repiten hasta verlos todos) y preferencias.
-- **Proyectos con evidencia real:** 10 repositorios ordenados por relevancia, con CampusControl (app full-stack con IA hecha en una hackatón) como destacado. Capturas de los `docs/` de cada repositorio o de la app real corriendo en local, consolas que reproducen sesiones reales de los proyectos de consola (Java y Python) y métricas que cuentan al aparecer. Cada tarjeta tiene *"¿Qué dice Buddy?"* con el reto técnico, la arquitectura y su opinión; al pedir otro proyecto, la burbuja releva el contenido con una transición.
+- **Proyectos con evidencia real:** 13 repositorios ordenados por relevancia (el de equipo, Frescura Total, dice cuál fue mi parte: el módulo de inventario), con CampusControl (app full-stack con IA hecha en una hackatón) como destacado. Capturas de los `docs/` de cada repositorio o de la app real corriendo en local, consolas que reproducen sesiones reales de los proyectos de consola (Java y Python) y métricas que cuentan al aparecer. Cada tarjeta tiene *"¿Qué dice Buddy?"* con el reto técnico, la arquitectura y su opinión; al pedir otro proyecto, la burbuja releva el contenido con una transición.
 - **Probar en vivo:** seis proyectos abren una terminal en su propia tarjeta. Los de Java (taller de POO y cafetería) corren su código real compilado a JavaScript con TeaVM, y los de Python (CampusTech y control de gastos), con Pyodide: responden igual que en la JVM o en CPython. La condición de carrera y el flujo de n8n de Preselección son simulaciones, y la terminal lo dice.
 - **Demos dentro del portafolio:** Exámenes y Videojuegos se abren en `demos/`, copiados tal cual de su repo a un commit fijo, con una página de entrada que explica cómo probarlos (credenciales, examen de ejemplo o la API key de RAWG).
 - **Casos de estudio:** cada proyecto abre su problema, solución, decisiones técnicas, resultados y aprendizajes, redactados desde el README del repo y con cada afirmación contrastada con una cita literal.
+- **Carnet de desarrollador:** en «Sobre mí», un carnet con mi foto que cuelga de un clavo y oscila; al entrar en pantalla cae con rebote, un brillo lo cruza y, al pulsarlo (o con su botón, para teclado y lectores), gira para enseñar la ficha técnica. Todo es `transform` u `opacity`.
 - **Ficha `eidan.ts`:** el perfil como un archivo TypeScript en un editor, con resaltado y tecleo animado.
-- **Stack con evidencia:** 16 tecnologías filtrables, cada una con su papel y los proyectos donde se ve.
+- **Stack con evidencia:** 18 tecnologías en uso, filtrables, cada una con su papel y los proyectos donde se ve; Go y TypeScript van aparte como «próximo a aprender» (sin evidencia ni contar como stack).
 - **Nav con tirolesa:** el progreso de lectura es el borde del menú y un mini Clawd cuelga de él; al llegar al final se suelta, baja en paracaídas, aterriza sobre el footer, saluda y se va caminando.
 - **Contacto que no miente:** con el Apps Script desplegado, el mensaje se envía solo y el éxito llega con la confirmación del servidor. Sin él (o si falla), abre Gmail con el mensaje escrito (en el teléfono, la app de correo). Solo anuncia lo comprobable y el texto nunca se pierde.
 - **Guiños:** el código Konami (↑↑↓↓←→←→BA) le pone gafas de sol a Clawd y suelta confeti; los enlaces rotos llevan a una 404 con Clawd perdido.
@@ -117,10 +118,11 @@ src/
   data/                   ← único sitio donde se edita contenido
     profile.ts            Perfil, filosofía, trayectoria y `contactEndpoint` (fuente: CV + Portafolio v3)
     projects.ts           Proyectos por relevancia + bloque `buddy` (reto / arquitectura / opinión) y sesiones reales de consola
-    skills.ts             16 tecnologías (14 del portafolio original, más React y Node.js) con papel, evidencia y capacidades
+    skills.ts             18 tecnologías en uso (14 del portafolio original, más React, Node.js, Claude e IntelliJ) y 2 «próximo a aprender» (`status: "next"`), con papel, evidencia y capacidades
     buddy-script.ts       Todo lo que dice Buddy: bienvenida, saludos de la intro, tour, FAQ, secciones, "Sorpréndeme", meta
     contact-copy.ts       Textos del formulario de contacto (validación, envío automático, plan B)
     ui.ts                 Textos de interfaz: menú, botones, diálogos y metadatos
+    xmas-deco.ts          Pixel-art de la decoración navideña de cada proyecto (una distinta por tarjeta) y su asignación por id
     en/                   Versión inglesa de cada módulo, con exactamente las mismas claves
     github-stats.json     Repos y contribuciones de GitHub (el CI los actualiza en cada build)
   i18n/lang.ts            Idioma (es/en) elegido al cargar: `?lang=`, preferencia guardada o navegador; `pick` elige cada texto
@@ -144,11 +146,17 @@ src/
     PixelField.tsx        Fondo animado en canvas: brasas, estrellas, cometas, cuadrícula reactiva al cursor
     Skills.tsx            Stack como inventario con filtros y evidencia
     ProfileCode.tsx       Ficha `eidan.ts`: el perfil como archivo TypeScript en un editor
-    Projects.tsx          Bento de 10 proyectos sin huecos (lg y md)
+    Projects.tsx          Bento de 13 proyectos sin huecos (lg y md)
     TerminalPreview.tsx   Sesión real de consola tecleándose (proyectos de consola)
     LiveTerminalDialog.tsx  Terminal en vivo: el programa del repo (o su simulación) con lo que escribe el visitante
     CountUp.tsx           Métricas que cuentan al aparecer (valor final si el observador no se dispara)
     NavParachute.tsx      Paracaídas del mini Clawd: caída, aterrizaje en el footer, saludo y salida caminando
+    IdCard.tsx            Carnet con foto: cordón en V que oscila, caída con muelle, brillo y giro 3D accesible
+    XmasTree.tsx          Árbol de Navidad pixel-art: de fondo en Proyectos (luces y nieve cayendo) y grande y difuminado en Contacto (`backdrop`, todo estático) — SVG en línea, solo en temporada
+    XmasSnowman.tsx       Muñeco de nieve pixel-art de Contacto (SVG en línea, solo en temporada)
+    ComingSoon.tsx        Anuncio de un proyecto propio en camino: maqueta difuminada y varios Clawd con casco levantando un muro (sin nombre ni datos inventados)
+    XmasCardDecor.tsx     Detalle navideño propio de cada tarjeta de Proyectos: nieve, luces, acebo, lazo… (pixel-art SVG, solo en temporada)
+    XmasRouteForest.tsx   Bosque nevado y adornos colgados sobre la curva de la ruta de Clawd en escritorio ancho (solo en temporada)
     Contact.tsx           Contacto honesto: envío automático confirmado o Gmail con el mensaje escrito
     KonamiEgg.tsx         Guiño del código Konami: gafas de sol y confeti pixel
     QuickView.tsx         "Resumen en 30 s": lo esencial para quien evalúa con prisa
@@ -166,7 +174,10 @@ src/
     race.ts               Simulador de la condición de carrera: hilos intercalados, lock (synchronized) y CAS (AtomicInteger)
     n8n.ts                Ejecución simulada del flujo de Preselección con los nodos, validaciones y umbrales de su n8n.json
   styles/globals.css      Tokens (paleta Anthropic), vidrio, pixel-corners, reduced-motion
-tests/                    61 tests de la lógica pura con node:test (sin red; dobles para fetch, window.open y el documento)
+  styles/idcard.css       Carnet de «Sobre mí»: cordón, giro 3D, brillo
+  styles/coming.css       Anuncio «proyecto propio en camino»: maqueta difuminada (estática), obreras, muro y movimiento reducido
+  styles/xmas.css         Toda la decoración navideña, bajo `[data-season="xmas"]`
+tests/                    66 tests de la lógica pura con node:test (sin red; dobles para fetch, window.open y el documento)
 e2e/                      Pruebas E2E con Playwright: flujos clave en escritorio y móvil, sobre el build
 scripts/github-stats.mjs  Cifras de GitHub con la API GraphQL (si falla, conserva las últimas)
 apps-script/              contacto.gs (envío automático a tu Gmail) y su guía de despliegue
@@ -174,7 +185,8 @@ tools/
   live/build.sh           Compila con TeaVM los programas Java y copia el código Python de sus repos (commits fijos)
   demos/sync.sh           Copia a public/demos/ las apps web de Exámenes y Videojuegos (commits fijos)
 public/
-  clawd/                  20 fotogramas de Clawd (Icons8)
+  clawd/                  20 fotogramas de Clawd (Icons8) y el gorro de Navidad superpuesto (`santa-hat.png`, solo en temporada)
+  img/                    Imagen social y el retrato del carnet (`eidan.webp`, recortado y sin metadatos)
   proyectos/              Capturas de los proyectos (de los `docs/` de cada repo o de la app real en local)
   demos/                  Apps de Exámenes y Videojuegos tal cual, cada una con su página de entrada
   404.html                Página 404 con Clawd perdido (GitHub Pages la sirve en cualquier ruta rota)
@@ -207,6 +219,8 @@ public/
 | Pyodide servido desde el propio sitio | Sin CDN de terceros: un plugin de Vite copia su núcleo (≈13 MB) a `dist/pyodide/` y solo se descarga al abrir una terminal de Python. `input()` espera al visitante con JSPI (`run_sync`) sin congelar la página; sin JSPI, pregunta con `window.prompt`. |
 | Simulaciones declaradas | El navegador no tiene hilos que corran a la vez y el flujo de n8n necesita Gemini y Google Sheets. La carrera (lock y CAS) y Preselección (nodos, validaciones y umbrales de su `n8n.json`) se simulan con sus reglas reales, y la terminal lo dice con una etiqueta y un párrafo. |
 | Demos copiadas a un commit fijo | Exámenes y Videojuegos se sirven desde el portafolio sin modificarlas: `tools/demos/sync.sh` las copia de su repo a un commit fijo, así que lo que se prueba es exactamente ese código. El examen de ejemplo se creó con el propio portal de la app. |
+| Temporada navideña con una sola regla (1 nov – 31 dic, hora local) | El gorro, el favicon y las decoraciones dependen de `isChristmasSeason` (`src/lib/season.ts`). La misma regla va escrita a mano en `index.html` y en `public/404.html`, que no usan módulos; por eso el atributo `data-season` se pone en el primer pintado y las decoraciones de CSS no necesitan JavaScript. Fuera de temporada no se descarga ni se pinta nada de la capa. |
+| Rendimiento del scroll medido, no supuesto | `tools/perf/scroll.mjs` mide fotogramas con la CPU a 4× en escritorio y móvil. Los ajustes (tope de 30 fps y pausa durante el scroll en el canvas, animaciones de Clawd solo en pantalla, menos blur en las tarjetas) mejoran poco: 8,4 fps en escritorio y 13,2 en móvil frente a 8,5 y 15,1 de la línea base, dentro del ruido entre pasadas. El cuello de botella es el compositor, con unas 140 capas, y eso requiere rediseñar capas, no ajustar valores. |
 
 ### Diseño
 
@@ -231,7 +245,7 @@ cd portafolio-junior
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + build estático en dist/
-npm test           # 61 tests de la lógica pura (node --test, sin red)
+npm test           # 66 tests de la lógica pura (node --test, sin red)
 npm run test:e2e   # pruebas E2E con Playwright sobre el build (usa tu Chrome)
 npm run preview    # sirve dist/
 ```
@@ -266,4 +280,4 @@ Se conservan las URL públicas del sitio anterior: `cv/CV-Eidan-Carreno.pdf` y `
 
 ## Créditos
 
-Ilustraciones de Clawd: [Icons by Icons8](https://icons8.com/icons/set/anthropic-claude-icon); la licencia gratuita exige este enlace, que está en el footer. Clawd es la mascota de Claude (Anthropic). Logos de tecnologías: Simple Icons y Devicon.
+Ilustraciones de Clawd: [Icons by Icons8](https://icons8.com/icons/set/anthropic-claude-icon); la licencia gratuita exige este enlace, que está en el footer. Clawd es la mascota de Claude (Anthropic). El gorro de Navidad es un añadido propio: se superpone como fondo (`public/clawd/santa-hat.png`) y no modifica los PNG de Icons8. Logos de tecnologías: Simple Icons y Devicon.

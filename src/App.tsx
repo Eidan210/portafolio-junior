@@ -11,6 +11,7 @@ import { KonamiEgg } from "@/components/KonamiEgg";
 import { Nav } from "@/components/Nav";
 import { Projects } from "@/components/Projects";
 import { Skills } from "@/components/Skills";
+import { XmasDecor } from "@/components/XmasDecor";
 import { useHashLanding } from "@/lib/useHashLanding";
 
 export function App() {
@@ -23,6 +24,7 @@ export function App() {
         </a>
         <Background />
         <Nav />
+        <XmasDecor />
         {/* `relative`: RouteBuddy dibuja la ruta en coordenadas de <main>. */}
         <main id="main" className="relative overflow-x-clip">
           <Hero />

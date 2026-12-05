@@ -33,13 +33,23 @@ type Props = {
   size: number;
   onDone: () => void;
   mode?: AssembleMode;
+  /** Imagen que va detrás de `src`, como el gorro de Buddy: se dibuja antes y sus píxeles también forman partículas. */
+  behind?: string;
   /** Lienzo a pantalla completa; `x`/`y` es la esquina superior izquierda de Clawd en el viewport. */
   fullscreen?: { x: number; y: number };
 };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-export function PixelAssemble({ src, size, onDone, mode = "scatter", fullscreen }: Props) {
+const loadImage = (url: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image();
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error(url));
+    el.src = url;
+  });
+
+export function PixelAssemble({ src, behind, size, onDone, mode = "scatter", fullscreen }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const screen = fullscreen !== undefined;
   const atX = fullscreen?.x ?? 0;
@@ -67,15 +77,16 @@ export function PixelAssemble({ src, size, onDone, mode = "scatter", fullscreen 
 
     let raf = 0;
     let cancelled = false;
-    const img = new Image();
-    img.onerror = () => !cancelled && onDone();
-    img.onload = () => {
+    // La capa de atrás es opcional: si el gorro no carga, Clawd sale sin él.
+    const under: Promise<HTMLImageElement | null> = behind ? loadImage(behind).catch(() => null) : Promise.resolve(null);
+    Promise.all([under, loadImage(src)]).then(([back, img]) => {
       if (cancelled) return;
       const off = document.createElement("canvas");
       off.width = off.height = GRID;
       const octx = off.getContext("2d");
       if (!octx) return onDone();
       octx.imageSmoothingEnabled = false;
+      if (back) octx.drawImage(back, 0, 0, GRID, GRID);
       octx.drawImage(img, 0, 0, GRID, GRID);
       const data = octx.getImageData(0, 0, GRID, GRID).data;
       const cell = size / GRID;
@@ -138,13 +149,14 @@ export function PixelAssemble({ src, size, onDone, mode = "scatter", fullscreen 
         raf = requestAnimationFrame(frame);
       };
       raf = requestAnimationFrame(frame);
-    };
-    img.src = src;
+    }).catch(() => {
+      if (!cancelled) onDone();
+    });
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, [src, size, onDone, mode, screen, atX, atY]);
+  }, [src, behind, size, onDone, mode, screen, atX, atY]);
 
   return (
     <canvas

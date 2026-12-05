@@ -78,6 +78,25 @@ export const en: SkillsCopy = {
       note: "+8 HTML/CSS sites on GitHub",
       capacities: ["Mobile-first responsive design", "Animations with transform and opacity"],
     },
+    // Next to learn: no `match`, no evidence, and not counted as stack in use.
+    {
+      id: "go",
+      name: "Go",
+      icon: "go",
+      category: "lenguajes",
+      status: "next",
+      role: "No projects yet: it's next on my learning list",
+      brand: "#00ADD8",
+    },
+    {
+      id: "typescript",
+      name: "TypeScript",
+      icon: "typescript",
+      category: "lenguajes",
+      status: "next",
+      role: "No projects of my own yet: it's next on my learning list",
+      brand: "#5B9BE6",
+    },
     {
       id: "sql",
       name: "SQL",
@@ -146,6 +165,15 @@ export const en: SkillsCopy = {
       capacities: ["Human-in-the-loop: AI proposes, human decides"],
     },
     {
+      id: "claude",
+      name: "Claude",
+      icon: "claude",
+      category: "automatizacion",
+      role: "AI assistant for coding, debugging, and documenting; I review and decide",
+      brand: "#D97757",
+      note: "AI proposes, I verify",
+    },
+    {
       id: "git",
       name: "Git",
       icon: "git",
@@ -171,6 +199,15 @@ export const en: SkillsCopy = {
       role: "Daily development environment",
       brand: "#3B9EEA",
       note: "Everyday tool",
+    },
+    {
+      id: "intellij",
+      name: "IntelliJ IDEA",
+      icon: "intellij",
+      category: "workflow",
+      role: "IDE for my Java projects: running and debugging with Maven",
+      brand: "#FE315D",
+      note: "My IDE for Java",
     },
   ],
 

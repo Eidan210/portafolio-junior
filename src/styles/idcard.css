@@ -1,0 +1,233 @@
+/*
+ * Carnet de desarrollador (IdCard, sección «Sobre mí»). Solo se animan `transform` y `opacity`; la tarjeta no usa
+ * vidrio (`backdrop-filter` aplana el 3D del giro) sino un degradado opaco. Con movimiento reducido, la regla global
+ * de globals.css corta el balanceo y el brillo, y el giro pasa a ser instantáneo.
+ */
+
+.idcard-scene {
+  width: min(100%, 19rem);
+  margin-inline: auto;
+  perspective: 1200px;
+}
+
+/* El clavo está en el centro del borde superior del conjunto: de ahí cuelga y alrededor de él gira. */
+.idcard-swing {
+  transform-origin: 50% 7px;
+  animation: idcard-swing 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Quieto mientras se apunta o se enfoca: se pulsa mejor y quien navega con teclado no persigue el botón. */
+.idcard-scene:hover .idcard-swing,
+.idcard-scene:focus-within .idcard-swing {
+  animation-play-state: paused;
+}
+
+@keyframes idcard-swing {
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(1.8deg); }
+}
+
+.idcard-cord {
+  display: block;
+  width: 100%;
+  height: 4rem;
+  overflow: visible;
+}
+
+.idcard-cord path {
+  fill: none;
+  stroke: var(--color-claude);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.idcard-clip {
+  fill: var(--color-stone);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+
+.idcard-pin {
+  fill: var(--color-sand);
+  stroke: var(--color-ink);
+  stroke-width: 1.5;
+}
+
+.idcard {
+  position: relative;
+  width: 100%;
+  height: 31rem;
+  cursor: pointer;
+}
+
+.idcard-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.idcard[data-flipped="true"] .idcard-flip {
+  transform: rotateY(180deg);
+}
+
+.idcard-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  background: linear-gradient(165deg, #2c2a27, #1c1b19 55%, #161513);
+  border: 1px solid rgb(250 249 245 / 0.14);
+  box-shadow: 0 26px 50px -24px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(250 249 245 / 0.08);
+}
+
+.idcard-back {
+  transform: rotateY(180deg);
+}
+
+/* Franja superior: ranura para el cordón y el rótulo. */
+.idcard-top {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 1rem 0.6rem;
+  background: linear-gradient(90deg, rgb(217 119 87 / 0.22), rgb(106 155 204 / 0.12));
+  border-bottom: 1px solid rgb(250 249 245 / 0.1);
+}
+
+.idcard-slot {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  width: 2.8rem;
+  height: 0.5rem;
+  margin-left: -1.4rem;
+  border-radius: 999px;
+  background: #0f0e0d;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(250 249 245 / 0.14);
+}
+
+.idcard-photo {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0.85rem 0.85rem 0;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: var(--color-ink-3);
+  box-shadow: 0 0 0 1px rgb(250 249 245 / 0.14);
+}
+
+/* Barrido de luz: cruza la foto en el primer 18 % del ciclo y descansa el resto. */
+.idcard-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.idcard-sheen::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 55%;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / 0.24) 50%, transparent 100%);
+  transform: translateX(-130%) skewX(-14deg);
+  animation: idcard-sheen 7s ease-in-out 1.4s infinite;
+}
+
+@keyframes idcard-sheen {
+  0% { transform: translateX(-130%) skewX(-14deg); }
+  18%, 100% { transform: translateX(260%) skewX(-14deg); }
+}
+
+/* Esquinas de visor, como las de una foto de credencial. */
+.idcard-corner {
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--color-claude-light);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.idcard-corner.tl { top: 0.4rem; left: 0.4rem; border-right: 0; border-bottom: 0; }
+.idcard-corner.tr { top: 0.4rem; right: 0.4rem; border-left: 0; border-bottom: 0; }
+.idcard-corner.bl { bottom: 0.4rem; left: 0.4rem; border-right: 0; border-top: 0; }
+.idcard-corner.br { right: 0.4rem; bottom: 0.4rem; border-left: 0; border-top: 0; }
+
+.idcard-info {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1.1rem 1rem;
+}
+
+.idcard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+}
+
+.idcard-barcode {
+  flex: 1;
+  max-width: 8.5rem;
+  height: 1.1rem;
+  fill: rgb(250 249 245 / 0.7);
+}
+
+.idcard-sheet {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 0.7rem;
+  padding: 1.1rem 1.2rem 0;
+}
+
+.idcard-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1.2rem 1.2rem;
+}
+
+/* Botón de giro: fuera del bloque 3D, así queda fijo en la esquina por las dos caras. */
+.idcard-flipbtn {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--color-fg);
+  cursor: pointer;
+  background: rgb(20 20 19 / 0.78);
+  border: 1px solid rgb(250 249 245 / 0.22);
+  transition: transform 0.3s var(--ease-spring, ease), background-color 0.2s ease;
+}
+
+.idcard-flipbtn:hover {
+  background: rgb(217 119 87 / 0.5);
+  transform: rotate(180deg);
+}
+
+.idcard-hint {
+  margin-top: 1rem;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-subtle);
+}

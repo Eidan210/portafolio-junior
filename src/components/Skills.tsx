@@ -8,7 +8,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotionConfig } from "mo
 import { FileCheckCorner, Sparkles } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { categories, capacities, learning, projectsFor, techs } from "@/data/skills";
+import { categories, capacities, learning, projectsFor, techs, techsInUse, techsNext } from "@/data/skills";
 import { skillsCopy } from "@/data/ui";
 import { useBuddyActions } from "@/buddy/BuddyProvider";
 import { Reveal, trackGlow } from "@/components/interactive";
@@ -42,6 +42,7 @@ const EvidenceMeter = memo(function EvidenceMeter({ count }: { count: number }) 
 const TechSlot = memo(function TechSlot({ tech, onSelect }: { tech: Tech; onSelect: (t: Tech) => void }) {
   const used = projectsFor(tech);
   const n = used.length;
+  const next = tech.status === "next";
   const evidence = n > 0 ? `${n} ${skillsCopy.evidenceProjects(n)}${tech.note ? ` · ${tech.note}` : ""}` : (tech.note ?? "");
 
   return (
@@ -51,6 +52,7 @@ const TechSlot = memo(function TechSlot({ tech, onSelect }: { tech: Tech; onSele
       onPointerMove={(e) => trackGlow(e.currentTarget, e)}
       onPointerLeave={(e) => e.currentTarget.style.setProperty("--glow", "0")}
       style={{ "--brand": tech.brand } as CSSProperties}
+      data-next={next || undefined}
       className="tech-slot glass glow-border group flex h-full w-full items-start gap-4 rounded-2xl p-4 text-left transition-transform duration-300 hover:-translate-y-1"
     >
       <span className="tech-logo pixel-corners grid size-12 shrink-0 place-items-center bg-ink-3">
@@ -61,16 +63,19 @@ const TechSlot = memo(function TechSlot({ tech, onSelect }: { tech: Tech; onSele
         <span className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <span className="font-display font-bold text-fg">{tech.name}</span>
           <span className="pixel-tag shrink-0" style={TAG[tech.category]}>
-            {tagLabel(tech.category)}
+            {next ? skillsCopy.nextTag : tagLabel(tech.category)}
           </span>
         </span>
         <span className="mt-0.5 block text-sm leading-snug text-subtle">{tech.role}</span>
-        <span className="mt-2.5 flex items-start gap-2 text-xs leading-snug text-muted">
-          <span className="mt-0.5 shrink-0">
-            {n > 0 ? <EvidenceMeter count={n} /> : <FileCheckCorner className="size-3.5 text-stone" aria-hidden="true" />}
+        {/* Lo próximo por aprender no lleva evidencia: su etiqueta y su frase ya dicen que aún no hay proyectos. */}
+        {!next && (
+          <span className="mt-2.5 flex items-start gap-2 text-xs leading-snug text-muted">
+            <span className="mt-0.5 shrink-0">
+              {n > 0 ? <EvidenceMeter count={n} /> : <FileCheckCorner className="size-3.5 text-stone" aria-hidden="true" />}
+            </span>
+            <span>{evidence}</span>
           </span>
-          <span>{evidence}</span>
-        </span>
+        )}
       </span>
       {/* El nombre accesible es el contenido visible más esta pista: contiene siempre lo que se ve. */}
       <span className="sr-only"> {skillsCopy.askBuddy}</span>
@@ -127,7 +132,7 @@ export function Skills() {
           </>
         }
       >
-        {skillsCopy.description(techs.length)}
+        {skillsCopy.description(techsInUse.length, techsNext.length)}
       </SectionHeading>
 
       <Reveal>

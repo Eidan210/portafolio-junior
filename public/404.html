@@ -162,14 +162,27 @@
           var seg = location.pathname.split("/").filter(Boolean)[0];
           base = seg ? "/" + seg + "/" : "/";
         }
+        // Temporada navideña: la misma regla que index.html y src/lib/season.ts (noviembre y diciembre, hora local).
+        var month = new Date().getMonth(); // 0 = enero
+        var xmas = month === 10 || month === 11;
+
         var favicon = document.getElementById("favicon");
-        if (favicon) favicon.href = base + "favicon.svg";
+        if (favicon) favicon.href = base + (xmas ? "favicon-xmas.svg" : "favicon.svg");
+
+        // Gorro de Navidad como fondo: queda detrás del dibujo, igual que en la app. Fuera de temporada, sin fondo.
+        var hat = xmas ? 'url("' + base + 'clawd/santa-hat.png") center / contain no-repeat' : "";
 
         var leftImg = document.getElementById("clawd-left");
-        if (leftImg) leftImg.src = base + "clawd/clawd-looking-left.png";
+        if (leftImg) {
+          leftImg.src = base + "clawd/clawd-looking-left.png";
+          leftImg.style.background = hat;
+        }
 
         var rightImg = document.getElementById("clawd-right");
-        if (rightImg) rightImg.src = base + "clawd/clawd-looking-right.png";
+        if (rightImg) {
+          rightImg.src = base + "clawd/clawd-looking-right.png";
+          rightImg.style.background = hat;
+        }
 
         var homeBtn = document.getElementById("home-btn");
         if (homeBtn) homeBtn.href = base;

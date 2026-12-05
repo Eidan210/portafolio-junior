@@ -92,6 +92,25 @@ const es = {
       note: "+8 sitios HTML/CSS en GitHub",
       capacities: ["Diseño responsive mobile-first", "Animaciones con transform y opacity"],
     },
+    // Lo próximo por aprender: sin `match`, sin evidencia y sin contar como stack en uso.
+    {
+      id: "go",
+      name: "Go",
+      icon: "go",
+      category: "lenguajes",
+      status: "next",
+      role: "Aún sin proyectos: es de lo próximo que voy a aprender",
+      brand: "#00ADD8",
+    },
+    {
+      id: "typescript",
+      name: "TypeScript",
+      icon: "typescript",
+      category: "lenguajes",
+      status: "next",
+      role: "Aún sin proyectos propios: es de lo próximo que voy a aprender",
+      brand: "#5B9BE6",
+    },
     {
       id: "sql",
       name: "SQL",
@@ -160,6 +179,15 @@ const es = {
       capacities: ["Human-in-the-loop: la IA propone, la persona decide"],
     },
     {
+      id: "claude",
+      name: "Claude",
+      icon: "claude",
+      category: "automatizacion",
+      role: "Asistente de IA para programar, depurar y documentar; yo reviso y decido",
+      brand: "#D97757",
+      note: "La IA propone, yo verifico",
+    },
+    {
       id: "git",
       name: "Git",
       icon: "git",
@@ -186,6 +214,15 @@ const es = {
       brand: "#3B9EEA",
       note: "Herramienta de cada día",
     },
+    {
+      id: "intellij",
+      name: "IntelliJ IDEA",
+      icon: "intellij",
+      category: "workflow",
+      role: "IDE de mis proyectos en Java: ejecución y depuración con Maven",
+      brand: "#FE315D",
+      note: "Mi IDE para Java",
+    },
   ] as readonly Tech[],
 
   /** Capacidades transversales (antes repartidas en tarjetas sueltas del portafolio original). */
@@ -207,6 +244,11 @@ const es = {
 export type SkillsCopy = typeof es;
 
 export const { categories, techs, capacities, learning } = pick({ es, en });
+
+/** Tecnologías en uso (las que están «próximas a aprender» no cuentan como stack). */
+export const techsInUse = techs.filter((t) => t.status !== "next");
+/** Las que quedan por aprender, aparte del stack en uso. */
+export const techsNext = techs.filter((t) => t.status === "next");
 
 /** Proyectos destacados donde se usó la tecnología: es su evidencia. */
 export function projectsFor(tech: Tech): Project[] {

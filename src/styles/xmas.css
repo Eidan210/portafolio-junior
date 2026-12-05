@@ -1,0 +1,570 @@
+/*
+ * Decoración navideña (1 nov – 31 dic). Todo cuelga de `[data-season="xmas"]`, que index.html pone en <html>
+ * con la misma regla que `isChristmasSeason`: fuera de temporada no se pinta nada. Solo se animan `transform`
+ * y `opacity`; no hay filtros ni blur, y todo es `pointer-events: none`.
+ */
+
+/* ---- Guirnalda de luces (XmasDecor) ---- */
+
+/*
+ * Fija bajo la barra de navegación (z-40) y por debajo de ella. El ancho mínimo de 90rem mantiene el mismo
+ * tamaño de bombilla en todos los anchos hasta 1440 px: en móvil se ve el tramo central de la guirnalda.
+ */
+[data-season="xmas"] .xmas-garland {
+  position: fixed;
+  top: 4.5rem;
+  left: 50%;
+  z-index: 39;
+  width: max(100%, 90rem);
+  height: auto;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-season="xmas"] .xmas-cable {
+  fill: none;
+  stroke: rgb(250 249 245 / 0.3);
+  stroke-width: 1.5;
+}
+
+/* Las bombillas heredan el color con `currentColor`. */
+[data-season="xmas"] .xmas-red { color: var(--color-danger); }
+[data-season="xmas"] .xmas-green { color: var(--color-olive-light); }
+[data-season="xmas"] .xmas-blue { color: var(--color-sky-light); }
+[data-season="xmas"] .xmas-amber { color: var(--color-amber); }
+
+/* Halo tenue: da brillo sin `filter`, que sobre una capa tan ancha costaría caro. */
+[data-season="xmas"] .xmas-halo {
+  fill: currentColor;
+  opacity: 0.22;
+  /* Late con la bombilla: crece cuando está encendida y se encoge cuando se apaga. Hereda su fase (`animation-delay`). */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-halo 2.6s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+@keyframes xmas-halo {
+  0%, 100% { transform: scale(1.45); }
+  50% { transform: scale(0.8); }
+}
+
+[data-season="xmas"] .xmas-lamp {
+  fill: currentColor;
+}
+
+/* El parpadeo es la opacidad del grupo entero; la fase llega en `animation-delay` por bombilla. */
+[data-season="xmas"] .xmas-bulb {
+  animation: xmas-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* ---- Nieve del hero ---- */
+
+/*
+ * `overflow-y: clip` recorta la nieve a la caja del hero: sin él, la capa del 200 % bajaría a la sección
+ * siguiente y alargaría la página. Solo es vertical: la entrada de Clawd sale por los lados.
+ */
+[data-season="xmas"] #inicio {
+  overflow-y: clip;
+}
+
+/*
+ * Una capa con dos clases de copo: cristales de seis brazos con ramitas (detalle) y puntos de distintos tamaños
+ * (profundidad). La tesela de 600 px se repite. Cae con `transform`, exactamente una tesela por bucle, y se
+ * balancea con `translate` (otra propiedad y otra animación; el compositor las combina sin repintar).
+ * Sobran 20 px a cada lado para que el balanceo no deje un hueco en el borde.
+ */
+[data-season="xmas"] #inicio::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(100vw + 40px);
+  margin-left: calc(-50vw - 20px);
+  height: 200%;
+  z-index: -1;
+  pointer-events: none;
+  contain: paint;
+  will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cdefs%3E%3Cg%20id%3D%27s%27%20fill%3D%27none%27%20stroke%3D%27%23faf9f5%27%20stroke-width%3D%271%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%2860%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28120%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28180%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28240%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28300%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20fill%3D%27%23faf9f5%27%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%27300%27%20r%3D%272.2%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27236%27%20cy%3D%27330%27%20r%3D%271.8%27%20opacity%3D%270.75%27%2F%3E%3Ccircle%20cx%3D%27372%27%20cy%3D%27530%27%20r%3D%272.0%27%20opacity%3D%270.8%27%2F%3E%3Ccircle%20cx%3D%27420%27%20cy%3D%2758%27%20r%3D%271.7%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27560%27%20cy%3D%27300%27%20r%3D%272.3%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27470%27%20r%3D%271.6%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2730%27%20r%3D%271.0%27%20opacity%3D%270.55%27%2F%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27250%27%20r%3D%271.1%27%20opacity%3D%270.5%27%2F%3E%3Ccircle%20cx%3D%27520%27%20cy%3D%27540%27%20r%3D%271.0%27%20opacity%3D%270.6%27%2F%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%27180%27%20r%3D%270.9%27%20opacity%3D%270.45%27%2F%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27200%27%20r%3D%271.1%27%20opacity%3D%270.55%27%2F%3E%3Ccircle%20cx%3D%27580%27%20cy%3D%2760%27%20r%3D%270.9%27%20opacity%3D%270.5%27%2F%3E%3C%2Fg%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28170%20210%29%20rotate%280%29%20scale%281.0%29%27%20opacity%3D%270.92%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28470%20420%29%20rotate%2822%29%20scale%280.85%29%27%20opacity%3D%270.85%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28300%2096%29%20rotate%2840%29%20scale%280.72%29%27%20opacity%3D%270.78%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28526%2092%29%20rotate%2815%29%20scale%280.6%29%27%20opacity%3D%270.7%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%2888%20500%29%20rotate%2830%29%20scale%280.95%29%27%20opacity%3D%270.82%27%2F%3E%3C%2Fsvg%3E");
+  background-size: 600px 600px;
+  animation: xmas-fall 36s linear infinite, xmas-sway 8s ease-in-out infinite alternate;
+}
+
+@keyframes xmas-fall {
+  from { transform: translate3d(0, -600px, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes xmas-sway {
+  from { translate: -8px 0; }
+  to { translate: 8px 0; }
+}
+
+/* ---- Acebo pixel-art en el título de cada sección ---- */
+
+/*
+ * `section > div > .eyebrow + h2` es exactamente el título de SectionHeading. El diálogo de caso de estudio
+ * también tiene un h2 tras un .eyebrow, pero va dentro de un <dialog> y no entra en este selector.
+ */
+[data-season="xmas"] section > div > .eyebrow + h2 {
+  position: relative;
+}
+
+/* Estático, en la esquina superior derecha: sobre el título, sin tapar su primera línea. */
+[data-season="xmas"] section > div > .eyebrow + h2::before {
+  content: "";
+  position: absolute;
+  top: -2.1rem;
+  right: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23788c5d' d='M5 0h1v1h-1zM5 1h2v1h-2zM5 2h3v1h-3zM2 3h1v1h-1zM5 3h2v1h-2zM2 4h2v1h-2zM5 4h3v1h-3zM10 4h1v1h-1zM2 5h5v1h-5zM10 5h2v1h-2zM2 6h2v1h-2zM5 6h1v1h-1zM10 6h1v1h-1zM2 7h3v1h-3zM10 7h2v1h-2zM2 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1z'/%3E%3Cpath fill='%23a9bd8b' d='M4 1h1v1h-1zM3 2h2v1h-2zM4 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM4 4h1v1h-1zM8 4h2v1h-2zM0 5h2v1h-2zM7 5h3v1h-3zM1 6h1v1h-1zM8 6h2v1h-2zM0 7h2v1h-2zM7 7h3v1h-3zM1 8h1v1h-1zM9 8h1v1h-1zM9 9h1v1h-1z'/%3E%3Cpath fill='%23e8877e' d='M3 8h2v1h-2zM7 8h2v1h-2zM3 9h2v1h-2zM7 9h2v1h-2zM5 10h2v1h-2zM5 11h2v1h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ---- Estrella tras el título de Contacto ---- */
+
+/* Pixel-art de 11 × 11 en ámbar, al final del título y con un brillo lento de opacidad. */
+[data-season="xmas"] #contact-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23d4a27f' d='M5 0h1v1h-1zM5 1h1v1h-1zM4 2h3v1h-3zM4 3h3v1h-3zM1 4h9v1h-9zM2 5h7v1h-7zM3 6h5v1h-5zM3 7h5v1h-5zM3 8h2v1h-2zM6 8h2v1h-2zM2 9h1v1h-1zM8 9h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  animation: xmas-star 4.8s ease-in-out infinite;
+}
+
+@keyframes xmas-star {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ---- Adornos por sección (inicio) ---- */
+
+/*
+ * Un adorno por sección, en el margen del padding (py-24), donde no hay texto: no tapa contenido.
+ * Son pixel-art estáticos con la paleta del gorro y del acebo. Las secciones pasan a `relative` para
+ * anclar sus adornos; sus capas absolutas ya cuelgan de elementos con `relative`, así que no cambian de sitio.
+ */
+[data-season="xmas"] #sobre-mi,
+[data-season="xmas"] #stack,
+[data-season="xmas"] #proyectos,
+[data-season="xmas"] #contacto {
+  position: relative;
+}
+
+/* Sobre mí: bosque nevado, a lo ancho de la sección, al pie (96 celdas de 4 px = 24rem por repetición). */
+[data-season="xmas"] #sobre-mi::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.75rem;
+  height: 4rem;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23faf9f5%22%20d%3D%22M5%201h1v1h-1zM44%201h1v1h-1zM81%201h1v1h-1zM4%202h1v1h-1zM6%202h1v1h-1zM43%202h1v1h-1zM45%202h1v1h-1zM80%202h1v1h-1zM82%202h1v1h-1zM5%203h1v1h-1zM44%203h1v1h-1zM81%203h1v1h-1zM26%204h1v1h-1zM62%204h1v1h-1zM3%205h1v1h-1zM7%205h1v1h-1zM25%205h1v1h-1zM27%205h1v1h-1zM42%205h1v1h-1zM46%205h1v1h-1zM61%205h1v1h-1zM63%205h1v1h-1zM79%205h1v1h-1zM83%205h1v1h-1zM4%206h3v1h-3zM26%206h1v1h-1zM43%206h3v1h-3zM62%206h1v1h-1zM80%206h3v1h-3zM2%208h1v1h-1zM8%208h1v1h-1zM16%208h1v1h-1zM24%208h1v1h-1zM28%208h1v1h-1zM41%208h1v1h-1zM47%208h1v1h-1zM60%208h1v1h-1zM64%208h1v1h-1zM71%208h1v1h-1zM78%208h1v1h-1zM84%208h1v1h-1zM3%209h5v1h-5zM15%209h1v1h-1zM17%209h1v1h-1zM25%209h3v1h-3zM34%209h1v1h-1zM42%209h5v1h-5zM54%209h1v1h-1zM61%209h3v1h-3zM70%209h1v1h-1zM72%209h1v1h-1zM79%209h5v1h-5zM90%209h1v1h-1zM16%2010h1v1h-1zM33%2010h1v1h-1zM35%2010h1v1h-1zM53%2010h1v1h-1zM55%2010h1v1h-1zM71%2010h1v1h-1zM89%2010h1v1h-1zM91%2010h1v1h-1zM1%2011h1v1h-1zM9%2011h1v1h-1zM23%2011h1v1h-1zM29%2011h1v1h-1zM34%2011h1v1h-1zM40%2011h1v1h-1zM48%2011h1v1h-1zM54%2011h1v1h-1zM59%2011h1v1h-1zM65%2011h1v1h-1zM77%2011h1v1h-1zM85%2011h1v1h-1zM90%2011h1v1h-1zM14%2012h1v1h-1zM18%2012h1v1h-1zM33%2012h1v1h-1zM35%2012h1v1h-1zM53%2012h1v1h-1zM55%2012h1v1h-1zM69%2012h1v1h-1zM73%2012h1v1h-1zM89%2012h1v1h-1zM91%2012h1v1h-1zM0%2013h1v1h-1zM13%2013h1v1h-1zM91%2013h1v1h-1zM0%2014h1v1h-1zM2%2014h4v1h-4zM7%2014h1v1h-1zM9%2014h1v1h-1zM11%2014h1v1h-1zM13%2014h4v1h-4zM18%2014h1v1h-1zM20%2014h1v1h-1zM22%2014h1v1h-1zM24%2014h4v1h-4zM29%2014h1v1h-1zM31%2014h1v1h-1zM33%2014h1v1h-1zM35%2014h4v1h-4zM40%2014h1v1h-1zM42%2014h1v1h-1zM44%2014h1v1h-1zM46%2014h4v1h-4zM51%2014h1v1h-1zM53%2014h1v1h-1zM55%2014h1v1h-1zM57%2014h4v1h-4zM62%2014h1v1h-1zM64%2014h1v1h-1zM66%2014h1v1h-1zM68%2014h4v1h-4zM73%2014h1v1h-1zM75%2014h1v1h-1zM77%2014h1v1h-1zM79%2014h4v1h-4zM84%2014h1v1h-1zM86%2014h1v1h-1zM88%2014h1v1h-1zM90%2014h4v1h-4zM95%2014h1v1h-1zM0%2015h3v1h-3zM5%2015h5v1h-5zM12%2015h5v1h-5zM19%2015h5v1h-5zM26%2015h5v1h-5zM33%2015h5v1h-5zM40%2015h5v1h-5zM47%2015h5v1h-5zM54%2015h5v1h-5zM61%2015h5v1h-5zM68%2015h5v1h-5zM75%2015h5v1h-5zM82%2015h5v1h-5zM89%2015h5v1h-5z%22%2F%3E%3Cpath%20fill%3D%22%23788c5d%22%20d%3D%22M5%202h1v1h-1zM44%202h1v1h-1zM81%202h1v1h-1zM5%204h1v1h-1zM44%204h1v1h-1zM81%204h1v1h-1zM5%205h2v1h-2zM26%205h1v1h-1zM44%205h2v1h-2zM62%205h1v1h-1zM81%205h2v1h-2zM5%207h2v1h-2zM26%207h1v1h-1zM44%207h2v1h-2zM62%207h1v1h-1zM81%207h2v1h-2zM5%208h3v1h-3zM26%208h2v1h-2zM44%208h3v1h-3zM62%208h2v1h-2zM81%208h3v1h-3zM16%209h1v1h-1zM71%209h1v1h-1zM4%2010h2v1h-2zM7%2010h1v1h-1zM26%2010h2v1h-2zM34%2010h1v1h-1zM43%2010h2v1h-2zM46%2010h1v1h-1zM54%2010h1v1h-1zM62%2010h2v1h-2zM80%2010h2v1h-2zM83%2010h1v1h-1zM90%2010h1v1h-1zM4%2011h5v1h-5zM26%2011h3v1h-3zM43%2011h5v1h-5zM62%2011h3v1h-3zM80%2011h5v1h-5zM16%2012h2v1h-2zM34%2012h1v1h-1zM54%2012h1v1h-1zM71%2012h2v1h-2zM90%2012h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23a9bd8b%22%20d%3D%22M4%204h1v1h-1zM43%204h1v1h-1zM80%204h1v1h-1zM4%205h1v1h-1zM43%205h1v1h-1zM80%205h1v1h-1zM3%207h2v1h-2zM25%207h1v1h-1zM42%207h2v1h-2zM61%207h1v1h-1zM79%207h2v1h-2zM3%208h1v1h-1zM25%208h1v1h-1zM42%208h1v1h-1zM61%208h1v1h-1zM79%208h1v1h-1zM2%2010h2v1h-2zM24%2010h2v1h-2zM41%2010h2v1h-2zM60%2010h2v1h-2zM78%2010h2v1h-2zM2%2011h1v1h-1zM15%2011h1v1h-1zM24%2011h1v1h-1zM41%2011h1v1h-1zM60%2011h1v1h-1zM70%2011h1v1h-1zM78%2011h1v1h-1zM15%2012h1v1h-1zM70%2012h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%234f6035%22%20d%3D%22M6%204h1v1h-1zM45%204h1v1h-1zM82%204h1v1h-1zM7%207h1v1h-1zM27%207h1v1h-1zM46%207h1v1h-1zM63%207h1v1h-1zM83%207h1v1h-1zM8%2010h1v1h-1zM28%2010h1v1h-1zM47%2010h1v1h-1zM64%2010h1v1h-1zM84%2010h1v1h-1zM17%2011h1v1h-1zM72%2011h1v1h-1zM4%2012h3v1h-3zM26%2012h1v1h-1zM43%2012h3v1h-3zM62%2012h1v1h-1zM80%2012h3v1h-3zM4%2013h3v1h-3zM16%2013h1v1h-1zM26%2013h1v1h-1zM34%2013h1v1h-1zM43%2013h3v1h-3zM54%2013h1v1h-1zM62%2013h1v1h-1zM71%2013h1v1h-1zM80%2013h3v1h-3zM90%2013h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23c62828%22%20d%3D%22M4%208h1v1h-1zM43%208h1v1h-1zM80%208h1v1h-1zM16%2011h1v1h-1zM71%2011h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23d4a27f%22%20d%3D%22M6%2010h1v1h-1zM45%2010h1v1h-1zM82%2010h1v1h-1zM25%2011h1v1h-1zM61%2011h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%239cc0e4%22%20d%3D%22M3%2011h1v1h-1zM42%2011h1v1h-1zM79%2011h1v1h-1zM3%2015h2v1h-2zM10%2015h2v1h-2zM17%2015h2v1h-2zM24%2015h2v1h-2zM31%2015h2v1h-2zM38%2015h2v1h-2zM45%2015h2v1h-2zM52%2015h2v1h-2zM59%2015h2v1h-2zM66%2015h2v1h-2zM73%2015h2v1h-2zM80%2015h2v1h-2zM87%2015h2v1h-2zM94%2015h2v1h-2z%22%2F%3E%3C%2Fsvg%3E");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: auto 100%;
+  pointer-events: none;
+}
+
+/* Stack: una rama de pino con nieve y tres adornos colgados, en la esquina superior derecha, sobre el acebo del título. */
+[data-season="xmas"] #stack::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  width: 10rem;
+  height: 3.5rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2014%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23a9bd8b%22%20d%3D%22M2%200h1v1h-1zM5%200h2v1h-2zM15%200h1v1h-1zM19%200h2v1h-2zM23%200h2v1h-2zM28%200h2v1h-2zM32%200h2v1h-2zM37%200h2v1h-2zM1%201h1v1h-1zM3%201h1v1h-1zM5%201h1v1h-1zM7%201h1v1h-1zM9%201h1v1h-1zM11%201h1v1h-1zM13%201h1v1h-1zM15%201h1v1h-1zM17%201h1v1h-1zM19%201h1v1h-1zM21%201h1v1h-1zM23%201h1v1h-1zM25%201h1v1h-1zM27%201h1v1h-1zM29%201h1v1h-1zM31%201h1v1h-1zM33%201h1v1h-1zM35%201h1v1h-1zM37%201h1v1h-1zM39%201h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23faf9f5%22%20d%3D%22M3%200h2v1h-2zM7%200h8v1h-8zM16%200h3v1h-3zM21%200h2v1h-2zM25%200h3v1h-3zM30%200h2v1h-2zM34%200h3v1h-3zM39%200h1v1h-1zM32%206h1v1h-1zM8%207h1v1h-1zM20%209h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23788c5d%22%20d%3D%22M0%201h1v1h-1zM2%201h1v1h-1zM4%201h1v1h-1zM6%201h1v1h-1zM8%201h1v1h-1zM10%201h1v1h-1zM12%201h1v1h-1zM14%201h1v1h-1zM16%201h1v1h-1zM18%201h1v1h-1zM20%201h1v1h-1zM22%201h1v1h-1zM24%201h1v1h-1zM26%201h1v1h-1zM28%201h1v1h-1zM30%201h1v1h-1zM32%201h1v1h-1zM34%201h1v1h-1zM36%201h1v1h-1zM38%201h1v1h-1zM4%202h1v1h-1zM7%202h1v1h-1zM10%202h1v1h-1zM13%202h1v1h-1zM16%202h1v1h-1zM19%202h1v1h-1zM22%202h1v1h-1zM25%202h1v1h-1zM28%202h1v1h-1zM31%202h1v1h-1zM34%202h1v1h-1zM37%202h1v1h-1zM6%203h1v1h-1zM9%203h1v1h-1zM12%203h1v1h-1zM15%203h1v1h-1zM18%203h1v1h-1zM21%203h1v1h-1zM24%203h1v1h-1zM27%203h1v1h-1zM30%203h1v1h-1zM33%203h1v1h-1zM36%203h1v1h-1zM39%203h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%234f6035%22%20d%3D%22M2%202h2v1h-2zM5%202h2v1h-2zM8%202h2v1h-2zM11%202h2v1h-2zM14%202h2v1h-2zM17%202h2v1h-2zM20%202h2v1h-2zM23%202h2v1h-2zM26%202h2v1h-2zM29%202h2v1h-2zM32%202h2v1h-2zM35%202h2v1h-2zM38%202h2v1h-2z%22%2F%3E%3Cpath%20fill%3D%22%23b0aea5%22%20d%3D%22M8%203h1v1h-1zM20%203h1v1h-1zM32%203h1v1h-1zM8%204h1v1h-1zM20%204h1v1h-1zM32%204h1v1h-1zM8%205h1v1h-1zM20%205h1v1h-1zM32%205h2v1h-2zM8%206h2v1h-2zM20%206h1v1h-1zM20%207h1v1h-1zM20%208h2v1h-2z%22%2F%3E%3Cpath%20fill%3D%22%239cc0e4%22%20d%3D%22M31%206h1v1h-1zM33%206h1v1h-1zM31%207h3v1h-3z%22%2F%3E%3Cpath%20fill%3D%22%236f9cc4%22%20d%3D%22M34%206h1v1h-1zM34%207h1v1h-1zM32%208h2v1h-2z%22%2F%3E%3Cpath%20fill%3D%22%23c62828%22%20d%3D%22M7%207h1v1h-1zM9%207h1v1h-1zM7%208h3v1h-3z%22%2F%3E%3Cpath%20fill%3D%22%238e1b1b%22%20d%3D%22M10%207h1v1h-1zM10%208h1v1h-1zM8%209h2v1h-2z%22%2F%3E%3Cpath%20fill%3D%22%23d4a27f%22%20d%3D%22M19%209h1v1h-1zM21%209h1v1h-1zM19%2010h3v1h-3z%22%2F%3E%3Cpath%20fill%3D%22%23a87a55%22%20d%3D%22M22%209h1v1h-1zM22%2010h1v1h-1zM20%2011h2v1h-2z%22%2F%3E%3C%2Fsvg%3E") no-repeat right top / 100% 100%;
+  pointer-events: none;
+}
+
+/*
+ * Con la ruta de Clawd de escritorio (html.route-lanes: ≥ 1280 px y sin movimiento reducido), el bosque y los
+ * adornos los dibuja XmasRouteForest sobre la propia curva de la ruta: las versiones planas se ocultan.
+ */
+html.route-lanes[data-season="xmas"] #sobre-mi::before,
+html.route-lanes[data-season="xmas"] #stack::before {
+  display: none;
+}
+
+/* Proyectos: dos regalos al pie, en la esquina inferior derecha. */
+[data-season="xmas"] #proyectos::before {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  width: 5.625rem;
+  height: 2.625rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2015%207%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23faf9f5%22%20d%3D%22M2%200h3v1h-3zM1%201h2v1h-2zM4%201h2v1h-2zM3%202h1v1h-1zM3%203h1v1h-1zM3%204h1v1h-1zM3%205h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23788c5d%22%20d%3D%22M9%201h2v1h-2zM13%201h2v1h-2zM9%202h2v1h-2zM13%202h2v1h-2z%22%2F%3E%3Cpath%20fill%3D%22%23d4a27f%22%20d%3D%22M11%201h2v1h-2zM11%202h2v1h-2zM11%203h2v1h-2zM11%204h2v1h-2zM11%205h2v1h-2z%22%2F%3E%3Cpath%20fill%3D%22%23c62828%22%20d%3D%22M0%202h3v1h-3zM4%202h3v1h-3zM0%203h3v1h-3zM4%203h3v1h-3z%22%2F%3E%3Cpath%20fill%3D%22%234f6035%22%20d%3D%22M9%203h2v1h-2zM13%203h2v1h-2zM9%204h2v1h-2zM13%204h2v1h-2zM9%205h2v1h-2zM13%205h2v1h-2zM9%206h6v1h-6z%22%2F%3E%3Cpath%20fill%3D%22%238e1b1b%22%20d%3D%22M0%204h3v1h-3zM4%204h3v1h-3zM0%205h3v1h-3zM4%205h3v1h-3zM0%206h7v1h-7z%22%2F%3E%3C%2Fsvg%3E") no-repeat right bottom / 100% 100%;
+  pointer-events: none;
+}
+
+/* Contacto: un bastón de caramelo en cada esquina superior; el de la derecha va espejado. */
+[data-season="xmas"] #contacto::before,
+[data-season="xmas"] #contacto::after {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  width: 1.875rem;
+  height: 4.5rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%205%2012%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23c62828%22%20d%3D%22M2%200h3v1h-3zM1%201h1v1h-1zM4%201h1v1h-1zM1%202h1v1h-1zM4%202h1v1h-1zM1%203h1v1h-1zM2%204h1v1h-1zM1%205h1v1h-1zM2%206h1v1h-1zM1%207h1v1h-1zM2%208h1v1h-1zM1%209h1v1h-1zM2%2010h1v1h-1zM1%2011h1v1h-1z%22%2F%3E%3Cpath%20fill%3D%22%23faf9f5%22%20d%3D%22M2%203h1v1h-1zM1%204h1v1h-1zM2%205h1v1h-1zM1%206h1v1h-1zM2%207h1v1h-1zM1%208h1v1h-1zM2%209h1v1h-1zM1%2010h1v1h-1zM2%2011h1v1h-1z%22%2F%3E%3C%2Fsvg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
+}
+
+[data-season="xmas"] #contacto::before {
+  left: 1rem;
+}
+
+[data-season="xmas"] #contacto::after {
+  right: 1rem;
+  transform: scaleX(-1);
+}
+
+/* ---- Adornos por sección (fin) ---- */
+
+@keyframes xmas-dangle {
+  from { transform: rotate(-2.4deg); }
+  to { transform: rotate(2.4deg); }
+}
+
+/* Un saltito cada 5 s: los regalos se agitan y vuelven a quedarse quietos. */
+@keyframes xmas-hop {
+  0%, 72%, 100% { transform: translateY(0); }
+  80% { transform: translateY(-5px); }
+  88% { transform: translateY(0); }
+  93% { transform: translateY(-2px); }
+}
+
+/* Adornos que cuelgan de la ruta de Clawd (XmasRouteForest): se mecen desde el punto de donde cuelgan. */
+[data-season="xmas"] .xmas-route-bauble {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: xmas-dangle 2.6s ease-in-out infinite alternate;
+}
+
+/* ---- Árbol de Navidad (XmasTree, de fondo en Proyectos) ---- */
+
+/*
+ * De fondo en la esquina superior derecha de Proyectos, junto al título y por encima de la primera tarjeta, donde no
+ * hay texto en escritorio. `isolation` hace de la sección un contexto de apilado: con `z-index: -1` el árbol queda
+ * detrás de las tarjetas pero por encima del fondo de la página. En pantallas estrechas se aparta del acebo del título
+ * y se atenúa para no competir con él.
+ */
+[data-season="xmas"] #proyectos {
+  isolation: isolate;
+}
+
+[data-season="xmas"] #proyectos .xmas-tree {
+  position: absolute;
+  top: 0.5rem;
+  right: 3.6rem;
+  z-index: -1;
+  width: 6rem;
+  height: auto;
+  overflow: visible;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  [data-season="xmas"] #proyectos .xmas-tree {
+    right: 5.5rem;
+    width: 9rem;
+    opacity: 0.85;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-season="xmas"] #proyectos .xmas-tree {
+    top: 0.5rem;
+    right: 6rem;
+    width: 14rem;
+    opacity: 1;
+  }
+}
+
+/*
+ * Árbol de fondo de Contacto: grande, a la derecha y abajo, detrás del formulario (z-index negativo dentro de la
+ * sección aislada); la punta con su estrella asoma en el hueco de arriba, a la derecha del título, y el muñeco de nieve
+ * queda nítido delante, abajo a la izquierda. El desenfoque es un `filter` ESTÁTICO: por eso aquí se apagan todas las
+ * animaciones internas (luces, estrella, balanceo); si algo dentro se moviera, el navegador tendría que repintar el
+ * desenfoque en cada fotograma. Por debajo de `lg` es más pequeño y más tenue, centrado detrás del formulario.
+ */
+[data-season="xmas"] #contacto {
+  isolation: isolate;
+}
+
+[data-season="xmas"] .xmas-tree-backdrop {
+  position: absolute;
+  right: 50%;
+  bottom: 1rem;
+  z-index: -1;
+  width: 15rem;
+  height: auto;
+  overflow: visible;
+  opacity: 0.35;
+  filter: blur(4px);
+  pointer-events: none;
+  translate: 50% 0;
+}
+
+@media (min-width: 640px) {
+  [data-season="xmas"] .xmas-tree-backdrop {
+    width: 20rem;
+    filter: blur(5px);
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-season="xmas"] .xmas-tree-backdrop {
+    right: 3rem;
+    bottom: 0.5rem;
+    width: 30rem;
+    opacity: 0.55;
+    filter: blur(7px);
+    translate: none;
+  }
+}
+
+/* Más específico que las reglas de las luces, la estrella y el balanceo (que van más abajo): gana por especificidad. */
+[data-season="xmas"] .xmas-tree.xmas-tree-backdrop,
+[data-season="xmas"] .xmas-tree.xmas-tree-backdrop * {
+  animation: none;
+}
+
+/* Los copos caen por delante del árbol y se desvanecen al llegar abajo; la deriva llega en `--drift`. */
+[data-season="xmas"] .xmas-flake {
+  fill: var(--color-fg);
+  opacity: 0;
+  animation: xmas-flake-fall 8s linear infinite;
+}
+
+@keyframes xmas-flake-fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { transform: translate(var(--drift, 0px), 34px); opacity: 0; }
+}
+
+/* ---- Muñeco de nieve (XmasSnowman, en Contacto) ---- */
+
+/* Abajo a la izquierda de Contacto: ahí las tarjetas de contacto acaban antes que el formulario. En móvil cabe en el padding inferior. */
+[data-season="xmas"] .xmas-snowman {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 1rem;
+  width: 3.4rem;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  [data-season="xmas"] .xmas-snowman { left: 1.5rem; }
+}
+
+@media (min-width: 1024px) {
+  [data-season="xmas"] .xmas-snowman {
+    bottom: 1rem;
+    width: 5.5rem;
+  }
+}
+
+[data-season="xmas"] .xmas-snowman-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xmas-tree-sway 5s ease-in-out infinite alternate;
+}
+
+/* El cuerpo (estrella, pisos y luces) se balancea apenas sobre la base; el tronco y los regalos no se mueven. */
+[data-season="xmas"] .xmas-tree-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xmas-tree-sway 6s ease-in-out infinite alternate;
+}
+
+@keyframes xmas-tree-sway {
+  from { transform: rotate(-0.8deg); }
+  to { transform: rotate(0.8deg); }
+}
+
+[data-season="xmas"] .xmas-tree-star,
+[data-season="xmas"] .xmas-tree-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmas-star-pulse 3s ease-in-out infinite;
+}
+
+@keyframes xmas-star-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+/* Cadena de luces: el mismo parpadeo de la guirnalda, con una fase distinta por grupo de color. */
+[data-season="xmas"] .xmas-light {
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+
+[data-season="xmas"] .xmas-light.l-b { animation-delay: -0.6s; }
+[data-season="xmas"] .xmas-light.l-c { animation-delay: -1.2s; }
+[data-season="xmas"] .xmas-light.l-d { animation-delay: -1.8s; }
+
+/* ---- Carnet de Sobre mí (IdCard) ---- */
+
+/* El cordón se vuelve rojo, el clavo un adorno rojo, el clip dorado; acebo en la franja y nieve sobre la foto. */
+[data-season="xmas"] .idcard-cord path {
+  stroke: var(--color-danger);
+}
+
+[data-season="xmas"] .idcard-pin {
+  fill: #c62828;
+}
+
+[data-season="xmas"] .idcard-clip {
+  fill: var(--color-amber);
+}
+
+[data-season="xmas"] .idcard-top::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: 0.85rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23788c5d' d='M5 0h1v1h-1zM5 1h2v1h-2zM5 2h3v1h-3zM2 3h1v1h-1zM5 3h2v1h-2zM2 4h2v1h-2zM5 4h3v1h-3zM10 4h1v1h-1zM2 5h5v1h-5zM10 5h2v1h-2zM2 6h2v1h-2zM5 6h1v1h-1zM10 6h1v1h-1zM2 7h3v1h-3zM10 7h2v1h-2zM2 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1z'/%3E%3Cpath fill='%23a9bd8b' d='M4 1h1v1h-1zM3 2h2v1h-2zM4 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM4 4h1v1h-1zM8 4h2v1h-2zM0 5h2v1h-2zM7 5h3v1h-3zM1 6h1v1h-1zM8 6h2v1h-2zM0 7h2v1h-2zM7 7h3v1h-3zM1 8h1v1h-1zM9 8h1v1h-1zM9 9h1v1h-1z'/%3E%3Cpath fill='%23e8877e' d='M3 8h2v1h-2zM7 8h2v1h-2zM3 9h2v1h-2zM7 9h2v1h-2zM5 10h2v1h-2zM5 11h2v1h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-season="xmas"] .idcard-photo::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 6px;
+  right: 6px;
+  height: 0.85rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23faf9f5' d='M0 3h20v2H0zM2 2h6v1H2zM3 1h3v1H3zM12 1h5v2h-5zM13 0h3v1h-3z'/%3E%3Cpath fill='%23cfd9e6' d='M0 4h20v1H0z'/%3E%3C/svg%3E") left top / auto 100% repeat-x;
+  pointer-events: none;
+}
+
+/* ---- Detalle de cada tarjeta de Proyectos (XmasCardDecor) ---- */
+
+/*
+ * Un detalle distinto por proyecto, en el borde superior o en una esquina de su tarjeta (nunca sobre el texto ni
+ * los botones). El grupo `Reveal` de cada tarjeta es `relative`, así que cuelgan de él sin tapar a las vecinas: el
+ * hueco entre filas es de 1.25 rem y lo más alto que sobresale (el regalo) son 1.5 rem sobre un margen vacío.
+ */
+[data-season="xmas"] .xmas-deco {
+  position: absolute;
+  z-index: 2;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Franjas: a lo ancho del borde, dejando libre la curva de las esquinas (rounded-3xl = 1.5 rem). */
+[data-season="xmas"] .xmas-deco-snowcap,
+[data-season="xmas"] .xmas-deco-lights,
+[data-season="xmas"] .xmas-deco-branch,
+[data-season="xmas"] .xmas-deco-stars,
+[data-season="xmas"] .xmas-deco-icicles,
+[data-season="xmas"] .xmas-deco-ornaments {
+  right: 1.25rem;
+  left: 1.25rem;
+  width: calc(100% - 2.5rem);
+}
+
+[data-season="xmas"] .xmas-deco-snowcap { bottom: calc(100% - 5px); }
+[data-season="xmas"] .xmas-deco-lights { top: -2px; }
+[data-season="xmas"] .xmas-deco-branch { bottom: calc(100% - 10px); }
+[data-season="xmas"] .xmas-deco-stars { bottom: calc(100% - 3px); }
+[data-season="xmas"] .xmas-deco-icicles { top: -10px; }
+[data-season="xmas"] .xmas-deco-ornaments { bottom: calc(100% - 3px); }
+
+/*
+ * Piezas sueltas en las esquinas (las cartas con terminal llevan su rótulo arriba a la derecha: no se tapa). Se anclan
+ * por su base (`bottom`): cada una se apoya en el borde de la tarjeta y se mete unos px dentro, sea cual sea su alto.
+ */
+[data-season="xmas"] .xmas-deco-holly { bottom: calc(100% - 16px); right: 1.1rem; }
+[data-season="xmas"] .xmas-deco-bow { bottom: calc(100% - 24px); right: 1rem; }
+[data-season="xmas"] .xmas-deco-cane { bottom: calc(100% - 18px); left: 42%; }
+[data-season="xmas"] .xmas-deco-flakes { bottom: calc(100% - 8px); right: 0.9rem; }
+[data-season="xmas"] .xmas-deco-pine { bottom: calc(100% - 4px); right: 1.5rem; }
+[data-season="xmas"] .xmas-deco-gift { bottom: calc(100% - 4px); right: 1.5rem; }
+[data-season="xmas"] .xmas-deco-hat { bottom: calc(100% - 10px); left: -0.5rem; rotate: -10deg; }
+
+/* Más aire entre filas de proyectos: lo que sobresale de cada tarjeta (hasta ~2.4 rem) no pisa la de arriba. */
+[data-season="xmas"] #proyectos ul { row-gap: 2.75rem; }
+
+/* Movimiento propio de cada pieza: apoyadas por la base, se mecen o saltan un poco, cada una a su ritmo. */
+[data-season="xmas"] .xmas-deco-pine { transform-origin: 50% 100%; animation: xmas-sway 4.2s ease-in-out infinite; }
+[data-season="xmas"] .xmas-deco-hat { transform-origin: 20% 100%; animation: xmas-sway 3.6s ease-in-out -1s infinite; }
+[data-season="xmas"] .xmas-deco-bow { transform-origin: 50% 100%; animation: xmas-sway 5s ease-in-out -2s infinite; }
+[data-season="xmas"] .xmas-deco-cane { transform-origin: 50% 100%; animation: xmas-sway 4.8s ease-in-out -0.5s infinite; }
+[data-season="xmas"] .xmas-deco-holly { transform-origin: 50% 100%; animation: xmas-breathe 3.4s ease-in-out infinite; }
+[data-season="xmas"] .xmas-deco-gift { transform-origin: 50% 100%; animation: xmas-hop 3.8s ease-in-out infinite; }
+[data-season="xmas"] .xmas-deco-stars { animation: xmas-twinkle 3s ease-in-out infinite; }
+
+@keyframes xmas-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes xmas-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes xmas-hop {
+  0%, 62%, 100% { transform: translateY(0) rotate(0); }
+  72% { transform: translateY(-5px) rotate(-3deg); }
+  82% { transform: translateY(0) rotate(0); }
+  90% { transform: translateY(-2px) rotate(2deg); }
+}
+
+/* Las luces parpadean en dos tandas a destiempo; los copos titilan. */
+[data-season="xmas"] .xmas-deco-lights.xmas-deco-a { animation: xmas-twinkle 2.4s ease-in-out infinite; }
+[data-season="xmas"] .xmas-deco-lights.xmas-deco-b { animation: xmas-twinkle 2.4s ease-in-out -1.2s infinite; }
+[data-season="xmas"] .xmas-deco-flakes { animation: xmas-twinkle 3.2s ease-in-out infinite; }
+
+/* ---- Movimiento reducido ---- */
+
+/*
+ * Sin animación: las bombillas y las luces del árbol quedan encendidas, la estrella fija y la nieve como fondo estático.
+ * `html:not(.motion-ok)` sigue el mismo criterio que globals.css: si el visitante activa el movimiento
+ * completo desde Buddy, la decoración se anima como el resto de la página.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) [data-season="xmas"] .xmas-bulb,
+  html:not(.motion-ok) [data-season="xmas"] #contact-title::after,
+  html:not(.motion-ok) [data-season="xmas"] #inicio::before,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-halo,
+  html:not(.motion-ok) [data-season="xmas"] #stack::before,
+  html:not(.motion-ok) [data-season="xmas"] #proyectos::before,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-tree-body,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-tree-star,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-tree-halo,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-light,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-route-bauble,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-lights,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-flakes,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-pine,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-hat,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-bow,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-cane,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-holly,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-gift,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-stars,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-flake,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-snowman-body {
+    animation: none;
+  }
+}
