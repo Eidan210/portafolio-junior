@@ -11,6 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PixelParachute } from "@/buddy/pixel-props";
 import { SANTA_HAT_STYLE } from "@/buddy/santa-hat";
+import { useHatStyle } from "@/lib/western";
 import { buddyUiCopy, navCopy } from "@/data/ui";
 
 const HANDS_UP_SRC = `${import.meta.env.BASE_URL}clawd/clawd-hands-up.png`;
@@ -26,10 +27,13 @@ type NavParachuteProps = {
 };
 
 export function NavParachute({ from, onDone }: NavParachuteProps) {
+  const hat = useHatStyle(SANTA_HAT_STYLE);
   const [scope, animate] = useAnimate();
   const onDoneRef = useRef(onDone);
   const [riderSrc, setRiderSrc] = useState(HANDS_UP_SRC);
   const [showGreeting, setShowGreeting] = useState(false);
+  /** Cada aterrizaje elige un saludo distinto de la lista (al azar, sin repetir el anterior). */
+  const [greeting, setGreeting] = useState<string>(navCopy.parachuteGreetings[0]!);
 
   useLayoutEffect(() => {
     onDoneRef.current = onDone;
@@ -186,6 +190,10 @@ export function NavParachute({ from, onDone }: NavParachuteProps) {
         if (!mounted) return;
 
         // (e) Saludo: durante ~1.2 s alterna la imagen cada ~300 ms con globo "¡Hola!"
+        setGreeting((prev) => {
+          const options = navCopy.parachuteGreetings.filter((g) => g !== prev);
+          return options[Math.floor(Math.random() * options.length)] ?? prev;
+        });
         setShowGreeting(true);
         await new Promise<void>((resolve) => {
           let isHandsUp = false;
@@ -295,7 +303,7 @@ export function NavParachute({ from, onDone }: NavParachuteProps) {
               <span
                 className="pixel-corners font-pixel pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#e8e6dc] px-1.5 py-0.5 text-[9px] text-[#141413] shadow-sm select-none"
               >
-                {navCopy.parachuteGreeting}
+                {greeting}
               </span>
             )}
             <img
@@ -303,7 +311,7 @@ export function NavParachute({ from, onDone }: NavParachuteProps) {
               alt=""
               draggable={false}
               className="nav-rider block size-full select-none"
-              style={SANTA_HAT_STYLE}
+              style={hat}
             />
           </div>
         </div>

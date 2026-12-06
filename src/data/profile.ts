@@ -58,10 +58,10 @@ const es = {
   /** Filosofía de trabajo: qué hago, no qué adjetivo soy. */
   principles: [
     {
-      area: "Resolución sistemática",
-      claim: "Diagnóstico antes que parche",
+      area: "Cómo resuelvo errores",
+      claim: "Primero lo entiendo, luego lo arreglo",
       detail:
-        "No toco una línea hasta reproducir el fallo. Aíslo la causa real, corrijo el origen —no el síntoma— y compruebo que el caso que rompía ahora pasa.",
+        "Cuando algo falla, lo primero que hago es hacerlo fallar yo: si no lo veo, no sé si lo arreglé. Después busco de dónde viene en realidad, no donde se nota, lo corrijo ahí y vuelvo a correr el caso que rompía para ver que ya pasa.",
     },
     {
       area: "Agile / Scrum",

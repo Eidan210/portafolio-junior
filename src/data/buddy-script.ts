@@ -64,6 +64,7 @@ const es = {
       lines: [
         "¡Mi parte favorita! Pulsa \"¿Qué dice Buddy?\" en cualquier tarjeta y te explico el reto técnico.",
         "Empieza por CampusControl: full-stack con React, Express, PostgreSQL e IA, liderado por Eidan en una hackatón.",
+        "Arriba del todo hay un aviso: Eidan está construyendo un proyecto propio más grande que todos estos.",
       ],
     },
     contacto: {
@@ -109,15 +110,35 @@ const es = {
     },
     {
       q: "¿Cuál es su fuerte?",
-      a: "La automatización con IA: flujos en n8n donde Gemini evalúa documentos y el resultado se reparte entre Sheets, Gmail y Telegram, con un humano decidiendo al final.",
+      a: "Automatizar con IA. Montó flujos en n8n donde Gemini evalúa documentos y el resultado se reparte entre Sheets, Gmail y Telegram, con una persona decidiendo al final.",
     },
     {
-      q: "¿Qué está aprendiendo?",
-      a: "Consolida bases de datos relacionales y testing automatizado, y cursa inglés C1 (ya tiene B2 certificado).",
+      q: "¿Qué quiere ser?",
+      a: "Un desarrollador de software que construye de principio a fin y sabe explicar el porqué de cada decisión. Hoy busca su primer rol junior para aprender dentro de un equipo y crecer desde ahí.",
+    },
+    {
+      q: "¿En qué quiere especializarse?",
+      a: "En backend y automatización con IA: servicios en Python y Node.js, bases de datos bien pensadas y flujos que le quitan trabajo manual a la gente, con una persona decidiendo al final.",
+    },
+    {
+      q: "¿Qué está estudiando?",
+      a: "Bases de datos relacionales y testing automatizado, para que lo que entrega se pueda comprobar. Inglés C1 (ya tiene B2 certificado) y, en la lista de lo próximo, TypeScript y Go.",
     },
     {
       q: "¿Trabaja en equipo?",
       a: 'En la hackatón de Campuslands fue líder técnico del grupo Los Bots (4 personas), y en el reto "Si yo fuera el CEO" fue mano derecha del líder: coordinó a 5 personas en un dossier y un pitch de 8 minutos.',
+    },
+    {
+      q: "¿Qué está construyendo ahora?",
+      a: "Un proyecto propio, grande, de principio a fin. Todavía no hay detalles que contar: cuando esté listo aparece el primero en «Proyectos destacados».",
+    },
+    {
+      q: "¿Cómo le escribo más rápido?",
+      a: "En «Contacto» hay un formulario que abre tu correo con el mensaje ya escrito, o puedes copiar su email desde el menú de Buddy.",
+    },
+    {
+      q: "¿Hay algo escondido en el portafolio?",
+      a: "Sí, un par de guiños. Pulsa «Secretos» en mi menú y te doy la pista.",
     },
   ] as readonly FaqEntry[],
 
@@ -162,6 +183,8 @@ const es = {
     "Este portafolio no se publica si falla una sola de sus pruebas: cada despliegue las corre antes en un navegador real.",
     "En el reto \"Si yo fuera el CEO\" coordinó a 5 personas y defendió un pitch de 8 minutos.",
     "Aprobó 4 de 4 módulos de Campuslands al 100 %, cada uno con su repo y su historial de commits.",
+    "Eidan está construyendo un proyecto propio más grande que cualquiera de los que ves aquí; cuando esté listo aparece el primero de la lista.",
+    "El logo del menú es Clawd, mi misma mascota, y copia mi ánimo: si me ves contento, él también.",
   ] as readonly string[],
 
   contactThanks: "¡Listo! Tu mensaje ya está escrito para Eidan: solo falta que pulses «Enviar» en tu correo.",
@@ -172,6 +195,9 @@ const es = {
 
   /** Guiño oculto: código Konami (↑↑↓↓←→←→BA). */
   konamiLine: "¡Código Konami! 🕶️ Modo leyenda activado. Eidan también cuida los detalles que nadie ve.",
+  /** Guiño oculto: escribir «arthur» (Salvaje Oeste), al activarse y al desactivarse. */
+  westernOnLine: "¡Howdy, forastero! 🤠 Bienvenido al Salvaje Oeste: aquí un buen commit vale más que un caballo rápido.",
+  westernOffLine: "Fin de la cabalgata. 🌵 Vuelves a la civilización (y al modo oscuro de siempre).",
 };
 
 /** Forma común del guion de Buddy: la versión inglesa debe tener exactamente las mismas claves. */
@@ -194,4 +220,6 @@ export const {
   contactFailed,
   copiedEmail,
   konamiLine,
+  westernOnLine,
+  westernOffLine,
 } = pick({ es, en });

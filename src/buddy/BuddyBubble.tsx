@@ -4,9 +4,10 @@
  * se ancla (`className`) y desde qué esquina crece (`origin`).
  */
 import { AnimatePresence, animate, motion, useReducedMotionConfig } from "motion/react";
-import { MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";
+import { ChevronLeft, MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buddyUiCopy } from "@/data/ui";
+import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { BuddyPanel, viewKey } from "@/buddy/BuddyPanel";
 import { useBuddy } from "@/buddy/BuddyProvider";
 
@@ -16,7 +17,7 @@ const iconBtn =
 type Props = { className?: string; origin: string };
 
 export function BuddyBubble({ className = "", origin }: Props) {
-  const { view, muted, minimized, close, setMuted, setMinimized } = useBuddy();
+  const { view, muted, minimized, mood, say, close, setMuted, setMinimized } = useBuddy();
   const reduce = useReducedMotionConfig();
   const [holding, setHolding] = useState(false);
   const ref = useRef<HTMLElement>(null);
@@ -65,8 +66,19 @@ export function BuddyBubble({ className = "", origin }: Props) {
           }}
           className={`glass buddy-bubble pointer-events-auto overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl p-4 pt-3 ${className}`}
         >
-          <header className="mb-1 flex items-center gap-1">
-            <span className="mr-auto text-[0.7rem] font-semibold tracking-wider text-subtle uppercase">Buddy</span>
+          <header className="mb-2 flex items-center gap-1">
+            {/* Atrás a las opciones: solo en las vistas que se piden (no en los comentarios automáticos ni en el propio menú). */}
+            {view.type !== "menu" && !(view.type === "text" && view.auto) && (
+              <button type="button" className={iconBtn} aria-label={buddyUiCopy.backToOptionsAria} title={buddyUiCopy.backToOptionsAria} onClick={() => say({ type: "menu" })}>
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+            )}
+            {/* Quién habla: Clawd con su ánimo del momento, el nombre y de qué es guía. */}
+            <BuddyAvatar mood={mood} bare className="size-7 shrink-0" />
+            <span className="mr-auto ml-1 min-w-0 leading-tight">
+              <span className="block text-[0.7rem] font-semibold tracking-wider text-fg uppercase">Buddy</span>
+              <span className="block truncate text-[0.65rem] text-subtle">{buddyUiCopy.bubbleRole}</span>
+            </span>
             <button
               type="button"
               className={iconBtn}

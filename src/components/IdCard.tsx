@@ -14,6 +14,7 @@ import type { MouseEvent } from "react";
 import { profile, profileCode } from "@/data/profile";
 import { idCardCopy } from "@/data/ui";
 import { GitHubIcon } from "@/components/icons";
+import { cowboySvg, useWestern } from "@/lib/western";
 
 /** Barras del código decorativo: anchos fijos (px de un viewBox de 120), sin significado. */
 const BARS = [2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 1, 3, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 2, 3, 1] as const;
@@ -32,10 +33,29 @@ function Barcode() {
   );
 }
 
+/** Botón de giro: vive dentro de cada cara, así gira con la tarjeta y siempre queda en su esquina. */
+function FlipButton({ flipped, onFlip }: { flipped: boolean; onFlip: () => void }) {
+  return (
+    <button
+      type="button"
+      className="idcard-flipbtn"
+      aria-pressed={flipped}
+      aria-label={flipped ? idCardCopy.flipToFront : idCardCopy.flipToBack}
+      onClick={(e) => {
+        e.stopPropagation();
+        onFlip();
+      }}
+    >
+      <RotateCw className="size-4" aria-hidden="true" />
+    </button>
+  );
+}
+
 const showValue = (value: string | number | boolean) => (typeof value === "boolean" ? (value ? idCardCopy.yes : idCardCopy.no) : String(value));
 
 export function IdCard() {
   const reduce = useReducedMotionConfig();
+  const western = useWestern();
   const [flipped, setFlipped] = useState(false);
   const toggle = () => setFlipped((f) => !f);
   // Los enlaces del reverso no deben girar la tarjeta al pulsarlos.
@@ -59,9 +79,11 @@ export function IdCard() {
             <circle className="idcard-pin" cx="152" cy="7" r="5" />
           </svg>
 
-          {/* Pulsar la tarjeta gira como comodidad con el ratón; el botón `idcard-flipbtn` cubre el teclado y los lectores. */}
+          {/* Pulsar la tarjeta gira como comodidad con el ratón; el botón `idcard-flipbtn` (uno por cara, para que gire con ella) cubre el teclado y los lectores. */}
           <div className="idcard" data-flipped={flipped} onClick={toggle}>
             <div className="idcard-flip">
+              {/* Easter egg «arthur»: sombrero de vaquero en la esquina; gira con el carnet y no se ve por detrás. */}
+              {western && <img className="idcard-cowboy" src={`data:image/svg+xml,${encodeURIComponent(cowboySvg(true))}`} alt="" aria-hidden="true" draggable={false} />}
               <div className="idcard-face idcard-front" aria-hidden={flipped} inert={flipped}>
                 <div className="idcard-top">
                   <span className="idcard-slot" aria-hidden="true" />
@@ -96,6 +118,7 @@ export function IdCard() {
                     <span className="font-mono text-[0.7rem] text-subtle">@{profile.githubUser}</span>
                   </div>
                 </div>
+                <FlipButton flipped={flipped} onFlip={toggle} />
               </div>
 
               <div className="idcard-face idcard-back" aria-hidden={!flipped} inert={!flipped}>
@@ -127,12 +150,10 @@ export function IdCard() {
                     <GitHubIcon className="size-4" /> {idCardCopy.github}
                   </a>
                 </div>
+                <FlipButton flipped={flipped} onFlip={toggle} />
               </div>
             </div>
 
-            <button type="button" className="idcard-flipbtn" aria-pressed={flipped} aria-label={flipped ? idCardCopy.flipToFront : idCardCopy.flipToBack} onClick={(e) => { e.stopPropagation(); toggle(); }}>
-              <RotateCw className="size-4" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </motion.div>

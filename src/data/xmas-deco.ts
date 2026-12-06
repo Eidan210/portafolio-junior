@@ -12,6 +12,7 @@ import { PINE_PALETTE } from "../lib/pixel-pine.ts";
 export const DECO_PALETTE: Record<string, string> = {
   ...PINE_PALETTE,
   S: "#cfd9e6", // sombra de la nieve
+  Q: "#eaf3ff", // destello de la nieve
   K: "#55524b", // cable de las luces
   N: "#7bb368", // bombilla verde
   Y: "#e8c25a", // estrella dorada
@@ -63,20 +64,42 @@ function flakes(): string[] {
   return join(c);
 }
 
+const SNOW_COLS = 40;
+const SNOW_ROWS = 10;
+
+/** Montones de nieve (filas 2–7: cuerpo con sombra abajo) y goterones que cuelgan (filas 8–9). Perfil fijo, sin azar. */
+function snowDrifts(): string[] {
+  const c = canvas(SNOW_COLS, SNOW_ROWS);
+  const heights = [3, 4, 5, 5, 4, 3, 3, 4, 5, 6, 5, 4, 3, 3, 4, 4, 5, 5, 4, 3, 3, 3, 4, 5, 6, 5, 4, 3, 3, 4, 5, 5, 4, 4, 3, 3, 4, 5, 4, 3];
+  heights.forEach((h, x) => {
+    for (let y = 8 - h; y < 8; y++) c[y]![x] = y === 7 ? "S" : "W";
+  });
+  // Goterones: dos celdas de ancho arriba y una abajo, con la punta en sombra.
+  for (const [x, len] of [[3, 2], [11, 1], [20, 2], [27, 1], [34, 2]] as const) {
+    c[8]![x] = "W";
+    c[8]![x + 1] = "W";
+    if (len === 2) c[9]![x] = "S";
+  }
+  return join(c);
+}
+
+/** Destellos en cruz sobre los montones; dos tandas que titilan a destiempo (misma retícula que la nieve). */
+function snowSparkles(set: 0 | 1): string[] {
+  const c = canvas(SNOW_COLS, SNOW_ROWS);
+  const spots = set === 0 ? [6, 21, 36] : [14, 29];
+  const cross = rows(".Q.", "QQQ", ".Q.");
+  spots.forEach((x) => put(c, x, 0, cross));
+  return join(c);
+}
+
 export const DECOS: Record<DecoKind, Deco> = {
-  // Capa gruesa de nieve que reposa sobre el borde de la tarjeta (20×5).
+  // Nieve acumulada sobre el borde: montones irregulares, goterones que cuelgan y destellos que titilan (40×10).
   snowcap: {
     mode: "strip",
     layers: [
-      {
-        grid: rows(
-          "...WWWW.......WW....",
-          ".WWWWWWWW..WWWWWWWW.",
-          "WWWWWWWWWWWWWWWWWWWW",
-          "WWWWWWWWWWWWWWWWWWWW",
-          "SWWWSWWWWWSWWWWSWWWS",
-        ),
-      },
+      { grid: snowDrifts() },
+      { grid: snowSparkles(0), cls: "xmas-deco-a" },
+      { grid: snowSparkles(1), cls: "xmas-deco-b" },
     ],
   },
   // Cable con bombillas en dos tandas que parpadean a destiempo (16×4).

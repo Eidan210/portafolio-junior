@@ -8,13 +8,15 @@
  * Los acentos del set (puntos, "zz", "?") son negros sobre transparente: el
  * contorno claro de `.clawd-img` los hace legibles sobre el fondo oscuro.
  *
- * En temporada (noviembre y diciembre) lleva un gorro de Navidad superpuesto como fondo (`santa-hat.ts`), detrás del dibujo.
+ * En temporada (noviembre y diciembre) lleva un gorro de Navidad superpuesto como fondo (`santa-hat.ts`), detrás del dibujo;
+ * con el easter egg «arthur», un sombrero de vaquero en su lugar (`@/lib/western`).
  */
 import { memo, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useInView, useReducedMotionConfig } from "motion/react";
 import type { BuddyMood } from "@/lib/types";
 import { SANTA_HAT_SRC, SANTA_HAT_STYLE } from "@/buddy/santa-hat";
+import { useHatStyle } from "@/lib/western";
 
 const FRAMES = [
   "clawd",
@@ -116,6 +118,7 @@ type Props = {
 
 export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", walking = null, look = null, bare = false }: Props) {
   const reduce = useReducedMotionConfig();
+  const hat = useHatStyle(SANTA_HAT_STYLE);
   const ref = useRef<HTMLSpanElement>(null);
   // Fuera de pantalla no avanza el fotograma: cada instancia hacía un setState por tick aunque nadie la viera.
   const inView = useInView(ref);
@@ -143,7 +146,7 @@ export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", wal
         </>
       )}
       <span className={`relative size-full ${walking ? "clawd-walk" : mood === "sleep" ? "clawd-breathe" : "clawd-bob"}`}>
-        <img src={src(frame)} alt="" draggable={false} className="clawd-img size-full select-none" style={SANTA_HAT_STYLE} />
+        <img src={src(frame)} alt="" draggable={false} className="clawd-img size-full select-none" style={hat} />
       </span>
     </span>
   );

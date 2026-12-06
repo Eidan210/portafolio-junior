@@ -12,7 +12,7 @@
  * copiar el email. Los textos viven en `@/data/contact-copy`.
  */
 import { AnimatePresence, motion, useAnimate, useReducedMotionConfig } from "motion/react";
-import { Check, Copy, Download, ExternalLink, Send, TriangleAlert } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Mail, Send, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, MouseEvent, ReactNode } from "react";
 import { contactBlocked, contactFailed, contactSent, contactThanks, copiedEmail } from "@/data/buddy-script";
@@ -27,7 +27,7 @@ import { XmasSnowman } from "@/components/XmasSnowman";
 import { XmasTree } from "@/components/XmasTree";
 import { GlowPanel, Magnetic, Reveal } from "@/components/interactive";
 import { SectionHeading } from "@/components/SectionHeading";
-import { MESSAGE_MAX, gmailComposeUrl, isPhone, launchApp, mailtoUrl, openInNewTab, sendViaScript, validateContact } from "@/lib/contact";
+import { MESSAGE_MAX, composeMessage, gmailComposeUrl, isPhone, launchApp, mailtoUrl, openInNewTab, sendViaScript, validateContact } from "@/lib/contact";
 import type { ContactFields, FieldErrors, SendFailure } from "@/lib/contact";
 
 /** `sending`, `sent` y `failed` son del envío automático; `launching`, `opened` y `blocked`, del correo del visitante. */
@@ -149,6 +149,17 @@ export function Contact() {
   const set = (k: keyof ContactFields) => (e: { target: { value: string } }) => {
     setFields((f) => ({ ...f, [k]: e.target.value }));
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
+  };
+
+  /** Plantilla: rellena el mensaje (o lo continúa, si ya hay texto) y deja el cursor al final. Solo cambia el campo. */
+  const applyTemplate = (text: string) => {
+    setFields((f) => ({ ...f, message: f.message.trim() ? `${f.message.trimEnd()}\n\n${text}` : text }));
+    setErrors((er) => ({ ...er, message: undefined }));
+    const el = document.getElementById(`${uid}-message`) as HTMLTextAreaElement | null;
+    window.setTimeout(() => {
+      el?.focus();
+      el?.setSelectionRange(el.value.length, el.value.length);
+    }, 0);
   };
 
   /** Sacudida de "no" del panel. Sin movimiento, el aviso y el foco ya lo dicen. */
@@ -398,11 +409,47 @@ export function Contact() {
                   </DonePanel>
                 ) : (
                   <motion.form key="form" exit={{ opacity: 0 }} noValidate onSubmit={onSubmit} className="relative grid gap-4" aria-label={contactUiCopy.formAria} aria-busy={busy}>
+                    {/* Marco de redactor de correo: a quién va, con qué asunto y por dónde se abre. Solo presentación. */}
+                    <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/20">
+                      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.06] px-4 py-2.5">
+                        <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-fg">
+                          <Mail className="size-3.5 text-claude-light" aria-hidden="true" /> {contactUiCopy.composeTitle}
+                        </p>
+                        <span className="rounded-full border border-olive-light/30 bg-olive/15 px-2.5 py-0.5 text-[0.7rem] font-semibold text-olive-light">
+                          {endpoint ? contactUiCopy.channelAuto : channel === "web" ? contactUiCopy.channelWeb : contactUiCopy.channelApp}
+                        </span>
+                      </div>
+                      <dl className="divide-y divide-white/8 text-sm">
+                        <div className="flex items-center gap-3 px-4 py-2.5">
+                          <dt className="w-14 shrink-0 text-subtle">{contactUiCopy.toLabel}</dt>
+                          <dd className="flex min-w-0 items-center gap-2">
+                            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-claude font-display text-xs font-extrabold text-ink" aria-hidden="true">
+                              {profile.firstName.charAt(0)}
+                            </span>
+                            <span className="min-w-0 truncate text-fg">{profile.email}</span>
+                          </dd>
+                        </div>
+                        <div className="flex items-center gap-3 px-4 py-2.5">
+                          <dt className="w-14 shrink-0 text-subtle">{contactUiCopy.subjectLabel}</dt>
+                          <dd className="min-w-0 truncate text-fg">{fields.name.trim() ? composeMessage(fields).subject : `${composeMessage({ ...fields, name: "…" }).subject}`}</dd>
+                        </div>
+                      </dl>
+                    </div>
+
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {field("name", contactUiCopy.nameLabel, "input", "text", "name")}
                       {field("email", contactUiCopy.emailLabel, "input", "email", "email")}
                     </div>
                     {field("message", contactUiCopy.messageLabel, "textarea")}
+                    {/* Plantillas: solo escriben en el campo de mensaje; el visitante las edita antes de enviar. */}
+                    <div className="-mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={contactUiCopy.templatesLabel}>
+                      <span className="text-xs text-subtle">{contactUiCopy.templatesLabel}:</span>
+                      {contactUiCopy.templates.map((t) => (
+                        <button key={t.label} type="button" disabled={busy} onClick={() => applyTemplate(t.text)} className="rounded-full border border-white/12 bg-white/[0.05] px-3 py-1 text-xs font-semibold text-fg transition-colors hover:border-claude/45 hover:bg-white/[0.1] disabled:opacity-50">
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
                     {/* Trampa para bots del envío automático: fuera de pantalla y del orden de tabulación; una persona nunca la rellena. */}
                     {endpoint && (
                       <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">

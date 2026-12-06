@@ -199,7 +199,7 @@
   padding: 0.75rem 1.2rem 1.2rem;
 }
 
-/* Botón de giro: fuera del bloque 3D, así queda fijo en la esquina por las dos caras. */
+/* Botón de giro: hijo de cada cara (la oculta es `inert`), así gira con la tarjeta y se queda en su esquina. */
 .idcard-flipbtn {
   position: absolute;
   top: 0.55rem;

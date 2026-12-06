@@ -36,6 +36,28 @@ test.describe("Carnet de desarrollador", () => {
     await expect(card.getByRole("button", { name: idCardCopy.flipToBack })).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("el botón de giro vive dentro de cada cara, así gira con la tarjeta y siempre queda dentro de ella", async ({ page }) => {
+    await page.goto("./#sobre-mi");
+    const card = page.locator(".idcard");
+    await card.scrollIntoViewIfNeeded();
+    // Un botón por cara (no uno fijo fuera del bloque 3D, que se quedaba quieto mientras la tarjeta giraba).
+    await expect(card.locator(".idcard-front .idcard-flipbtn")).toHaveCount(1);
+    await expect(card.locator(".idcard-back .idcard-flipbtn")).toHaveCount(1);
+    await expect(card.locator(":scope > .idcard-flipbtn")).toHaveCount(0);
+
+    const inside = async () => {
+      const box = await card.boundingBox();
+      const btn = await card.locator(".idcard-flipbtn:visible").first().boundingBox();
+      expect(box && btn).toBeTruthy();
+      expect(btn!.x).toBeGreaterThanOrEqual(box!.x);
+      expect(btn!.x + btn!.width).toBeLessThanOrEqual(box!.x + box!.width);
+      expect(btn!.y).toBeGreaterThanOrEqual(box!.y);
+    };
+    await inside();
+    await card.getByRole("button", { name: idCardCopy.flipToBack }).click();
+    await inside();
+  });
+
   test("gira con el teclado y también al pulsar la tarjeta", async ({ page }) => {
     await page.goto("./#sobre-mi");
     const card = page.locator(".idcard");

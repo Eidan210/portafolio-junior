@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { navCopy } from "../src/data/ui";
 
 type ParachuteState = {
   feet: number;
@@ -9,7 +10,8 @@ type ParachuteState = {
   on: "burbuja" | "barra" | "footer";
 };
 
-const probeState = (): ParachuteState | null => {
+/** El saludo del aterrizaje es uno cualquiera de la lista: se busca el globo por su texto. */
+const probeState = (greetings: readonly string[]): ParachuteState | null => {
   const g = document.querySelector(".parachute-group");
   if (!g) return null;
   const r = g.getBoundingClientRect();
@@ -42,7 +44,7 @@ const probeState = (): ParachuteState | null => {
     feet: Math.round(r.bottom * 10) / 10,
     ground: ground === null ? null : Math.round(ground * 10) / 10,
     canopy: canopy ? Number(getComputedStyle(canopy).opacity) : 0,
-    hello: Array.from(g.querySelectorAll("span")).some((s) => s.textContent === "¡Hola!"),
+    hello: Array.from(g.querySelectorAll("span")).some((s) => greetings.includes(s.textContent ?? "")),
     on: bubble !== undefined && ground === bubble - 2 ? "burbuja" : track !== undefined && ground === track - 12 ? "barra" : "footer",
   };
 };
@@ -61,7 +63,7 @@ async function jump(page: Page, options: { midScroll?: number } = {}) {
   let seen = false;
 
   while (Date.now() - start < 20000) {
-    const s = await page.evaluate(probeState);
+    const s = await page.evaluate(probeState, navCopy.parachuteGreetings);
     if (!s) {
       if (seen) break;
       // Pequeño intervalo de espera hasta que la animación monta el grupo del paracaídas

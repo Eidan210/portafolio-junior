@@ -43,7 +43,8 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 - **Entrada de Buddy rotativa:** ocho coreografías en escritorio (a pantalla completa) y siete en móvil; cada visita estrena una, y en escritorio el saludo final también rota entre seis poses y frases.
 - **Ruta que sigue el scroll:** en escritorio, Clawd camina por carriles entre secciones, recoge chispas y celebra en la meta con confeti; en móvil, una barra de paradas inferior.
 - **Tour guiado:** Clawd camina a su ritmo y la cámara le sigue con un muelle amortiguado.
-- **Menú de Buddy** (clic en Clawd): progreso de la ruta, tour, FAQ, skills, proyectos, contacto, "Sorpréndeme" (datos curiosos que no se repiten hasta verlos todos) y preferencias.
+- **Menú de Buddy** (clic en Clawd): progreso de la ruta, tour, FAQ, skills, proyectos, el proyecto grande en camino, secretos (pistas de los guiños), contacto, "Sorpréndeme" (datos curiosos que no se repiten hasta verlos todos) y preferencias; más atajos (copiar el email, descargar el CV, GitHub) y un botón para volver a las opciones desde cualquier respuesta.
+- **Contacto como redactor:** el formulario muestra un «Mensaje nuevo» con el destinatario y el asunto que se abrirán, plantillas que solo rellenan el mensaje y el canal de envío (Gmail, tu correo o envío directo).
 - **Proyectos con evidencia real:** 13 repositorios ordenados por relevancia (el de equipo, Frescura Total, dice cuál fue mi parte: el módulo de inventario), con CampusControl (app full-stack con IA hecha en una hackatón) como destacado. Capturas de los `docs/` de cada repositorio o de la app real corriendo en local, consolas que reproducen sesiones reales de los proyectos de consola (Java y Python) y métricas que cuentan al aparecer. Cada tarjeta tiene *"¿Qué dice Buddy?"* con el reto técnico, la arquitectura y su opinión; al pedir otro proyecto, la burbuja releva el contenido con una transición.
 - **Probar en vivo:** seis proyectos abren una terminal en su propia tarjeta. Los de Java (taller de POO y cafetería) corren su código real compilado a JavaScript con TeaVM, y los de Python (CampusTech y control de gastos), con Pyodide: responden igual que en la JVM o en CPython. La condición de carrera y el flujo de n8n de Preselección son simulaciones, y la terminal lo dice.
 - **Demos dentro del portafolio:** Exámenes y Videojuegos se abren en `demos/`, copiados tal cual de su repo a un commit fijo, con una página de entrada que explica cómo probarlos (credenciales, examen de ejemplo o la API key de RAWG).
@@ -53,7 +54,7 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 - **Stack con evidencia:** 18 tecnologías en uso, filtrables, cada una con su papel y los proyectos donde se ve; Go y TypeScript van aparte como «próximo a aprender» (sin evidencia ni contar como stack).
 - **Nav con tirolesa:** el progreso de lectura es el borde del menú y un mini Clawd cuelga de él; al llegar al final se suelta, baja en paracaídas, aterriza sobre el footer, saluda y se va caminando.
 - **Contacto que no miente:** con el Apps Script desplegado, el mensaje se envía solo y el éxito llega con la confirmación del servidor. Sin él (o si falla), abre Gmail con el mensaje escrito (en el teléfono, la app de correo). Solo anuncia lo comprobable y el texto nunca se pierde.
-- **Guiños:** el código Konami (↑↑↓↓←→←→BA) le pone gafas de sol a Clawd y suelta confeti; los enlaces rotos llevan a una 404 con Clawd perdido.
+- **Guiños:** el código Konami (↑↑↓↓←→←→BA) le pone gafas de sol a Clawd y suelta confeti; escribir «arthur» (en cualquier parte, fuera de un campo de formulario) lleva toda la página al Salvaje Oeste: paleta de cuero y polvo, titulares con serif de cartel, sombrero de vaquero para Clawd y el carnet, y una bola de heno que cruza la pantalla (otra vez «arthur» lo apaga); los enlaces rotos llevan a una 404 con Clawd perdido.
 - **Accesible por defecto:** respeta `prefers-reduced-motion`, una sola región `aria-live` y áreas táctiles de 44 px.
 
 ### Buddy en detalle
@@ -153,12 +154,14 @@ src/
     NavParachute.tsx      Paracaídas del mini Clawd: caída, aterrizaje en el footer, saludo y salida caminando
     IdCard.tsx            Carnet con foto: cordón en V que oscila, caída con muelle, brillo y giro 3D accesible
     XmasTree.tsx          Árbol de Navidad pixel-art: de fondo en Proyectos (luces y nieve cayendo) y grande y difuminado en Contacto (`backdrop`, todo estático) — SVG en línea, solo en temporada
-    XmasSnowman.tsx       Muñeco de nieve pixel-art de Contacto (SVG en línea, solo en temporada)
-    ComingSoon.tsx        Anuncio de un proyecto propio en camino: maqueta difuminada y varios Clawd con casco levantando un muro (sin nombre ni datos inventados)
+    XmasSnowman.tsx       Escena de Contacto en temporada: muñeco de nieve (botón que sueña con vivir en el Reino Unido), y desde 1024 px una calle de Londres de noche en pixel-art (Big Ben, Tower Bridge, London Eye, cabina, autobús, farolas; `data/xmas-london.ts`)
+    ComingSoon.tsx        Anuncio grande de un proyecto propio en camino: titular enorme, cinta de obra, escala frente a los proyectos reales y cuatro viñetas de Clawd trabajando (sin nombre ni datos inventados)
     XmasCardDecor.tsx     Detalle navideño propio de cada tarjeta de Proyectos: nieve, luces, acebo, lazo… (pixel-art SVG, solo en temporada)
     XmasRouteForest.tsx   Bosque nevado y adornos colgados sobre la curva de la ruta de Clawd en escritorio ancho (solo en temporada)
     Contact.tsx           Contacto honesto: envío automático confirmado o Gmail con el mensaje escrito
     KonamiEgg.tsx         Guiño del código Konami: gafas de sol y confeti pixel
+    WesternEgg.tsx        Guiño «arthur»: modo Salvaje Oeste (`lib/western.ts`, `styles/western.css`)
+    Nav.tsx               Menú con el logo «Eidan Cuadros </DEV>» y Clawd (copia el ánimo de Buddy; `styles/logo.css`)
     QuickView.tsx         "Resumen en 30 s": lo esencial para quien evalúa con prisa
     CaseStudyDialog.tsx   Caso de estudio de cada proyecto (problema → solución → decisiones → resultados → aprendizajes)
     Dialog · Nav · Hero · About · Background · TechIcon · interactive · icons

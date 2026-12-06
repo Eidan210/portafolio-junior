@@ -10,6 +10,7 @@
  */
 import type { CSSProperties } from "react";
 import { XmasCardDecor } from "@/components/XmasCardDecor";
+import { projects } from "@/data/projects";
 import { comingSoonCopy } from "@/data/ui";
 
 const BASE = import.meta.env.BASE_URL;
@@ -233,7 +234,7 @@ export function ComingSoon() {
       <aside
         id="proximamente"
         aria-labelledby="coming-title"
-        className="coming glass glow-border relative overflow-hidden rounded-3xl"
+        className="coming coming-xl glass glow-border relative overflow-hidden rounded-3xl"
       >
         {/* Maqueta difuminada: solo textura, sin significado. */}
         <div
@@ -248,8 +249,16 @@ export function ComingSoon() {
           ))}
         </div>
 
-        <div className="relative z-10 grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto]">
-          <div className="max-w-xl">
+        {/* Cinta de obra a lo ancho del borde superior: el anuncio no es una tarjeta más, es una obra grande. */}
+        <div
+          className="coming-tape pointer-events-none absolute inset-x-0 top-0 z-20 h-3 overflow-hidden"
+          aria-hidden="true"
+        >
+          <span className="coming-tape-run absolute inset-y-0 left-0 block w-[calc(100%+3rem)]" />
+        </div>
+
+        <div className="relative z-10 grid grid-cols-[minmax(0,1fr)] items-center gap-10 px-6 pt-14 pb-10 sm:px-10 sm:pt-16 sm:pb-14 lg:grid-cols-[1fr_auto] lg:gap-12">
+          <div className="max-w-2xl">
             <span
               className="pixel-tag"
               style={
@@ -263,15 +272,28 @@ export function ComingSoon() {
             </span>
             <h3
               id="coming-title"
-              className="font-display mt-3 text-2xl leading-tight font-extrabold text-fg sm:text-3xl"
+              className="font-display mt-3 text-4xl leading-tight font-extrabold text-fg sm:text-5xl"
             >
               {comingSoonCopy.title}
             </h3>
-            <p className="mt-3 text-base leading-relaxed text-muted">
+            <p className="mt-3 text-base leading-relaxed text-muted sm:text-lg">
               {comingSoonCopy.text}
             </p>
+            {/* Escala: los proyectos de abajo, uno a uno, y este, mucho mayor. Solo cuenta lo que hay (projects.length). */}
+            <div className="mt-6 flex items-end gap-3" aria-hidden="true">
+              <span className="flex flex-wrap items-end gap-1">
+                {projects.map((p) => (
+                  <span key={p.id} className="block size-2.5 bg-white/25" />
+                ))}
+              </span>
+              <span className="coming-big block size-14 shrink-0 bg-claude sm:size-16" />
+            </div>
+            <p className="mt-2 text-sm text-subtle">
+              {comingSoonCopy.scaleCaption(projects.length)}
+            </p>
+
             {/* Indicador indeterminado: no hay progreso que contar, solo que está en marcha. */}
-            <p className="mt-5 flex items-center gap-3 font-pixel text-xs tracking-[0.14em] text-claude-light uppercase">
+            <p className="mt-6 flex items-center gap-3 font-pixel text-sm tracking-[0.14em] text-claude-light uppercase">
               <span className="flex gap-1" aria-hidden="true">
                 {Array.from({ length: 6 }, (_, i) => (
                   <span
@@ -287,7 +309,7 @@ export function ComingSoon() {
 
           {/* Cuatro viñetas: Clawd y compañía, en obra. Decorativas. */}
           <div
-            className="coming-site mx-auto grid w-full max-w-md grid-cols-2 gap-3 lg:mx-0 lg:w-[30rem] lg:max-w-none"
+            className="coming-site mx-auto grid w-full max-w-md grid-cols-2 gap-3 lg:mx-0 lg:w-[31rem] lg:max-w-none"
             aria-hidden="true"
           >
             {SCENES.map(({ key, Scene }) => (
