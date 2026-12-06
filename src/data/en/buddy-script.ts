@@ -47,6 +47,7 @@ export const en: BuddyScriptCopy = {
       lines: [
         "My favorite part! Click \"What does Buddy say?\" on any card and I'll break down the technical challenge.",
         "Start with CampusControl: full-stack with React, Express, PostgreSQL, and AI, led by Eidan at a hackathon.",
+        "Right at the top there is a notice: Eidan is building a project of his own that is bigger than all of these.",
       ],
     },
     contacto: {
@@ -92,15 +93,35 @@ export const en: BuddyScriptCopy = {
     },
     {
       q: "What's his strongest skill?",
-      a: "AI automation: n8n workflows where Gemini evaluates documents and the output is distributed across Sheets, Gmail, and Telegram, with a human making the final call.",
+      a: "Automating with AI. He built n8n workflows where Gemini evaluates documents and the output is distributed across Sheets, Gmail, and Telegram, with a person making the final call.",
     },
     {
-      q: "What is he learning right now?",
-      a: "Consolidating relational databases and automated testing, while working towards C1 English (already certified B2).",
+      q: "What does he want to become?",
+      a: "A software developer who builds from start to finish and can explain the why behind every decision. Right now he's looking for a first junior role to learn inside a team and grow from there.",
+    },
+    {
+      q: "What does he want to specialize in?",
+      a: "Backend and AI automation: services in Python and Node.js, well-thought-out databases, and workflows that take manual work off people's hands, with a person making the final call.",
+    },
+    {
+      q: "What is he studying?",
+      a: "Relational databases and automated testing, so what he ships can be verified. C1 English (already certified B2) and, next on the list, TypeScript and Go.",
     },
     {
       q: "Does he work well in teams?",
       a: 'At the Campuslands hackathon he was tech lead of the Los Bots team (4 people), and in the "If I Were CEO" challenge he served as the leader\'s right hand: coordinated 5 teammates for a proposal dossier and an 8-minute pitch.',
+    },
+    {
+      q: "What is he building now?",
+      a: "A big project of his own, from start to finish. There are no details to share yet: when it's ready it shows up first in \"Featured projects\".",
+    },
+    {
+      q: "How do I reach him fastest?",
+      a: "The \"Contact\" section has a form that opens your email with the message already written, or you can copy his email from Buddy's menu.",
+    },
+    {
+      q: "Is anything hidden in the portfolio?",
+      a: "Yes, a couple of winks. Tap \"Secrets\" in my menu and I'll give you the hint.",
     },
   ],
 
@@ -139,6 +160,8 @@ export const en: BuddyScriptCopy = {
     "This portfolio isn't published if a single test fails: every deployment runs them first in a real browser.",
     'In the "If I Were CEO" challenge, he coordinated 5 people and delivered an 8-minute pitch.',
     "He passed 4 out of 4 Campuslands modules at 100%, each with its repo and commit history.",
+    "Eidan is building a project of his own that is bigger than any of the ones you see here; when it's ready it shows up first in the list.",
+    "The menu logo is Clawd, my very own mascot, and it copies my mood: if you see me happy, so is he.",
   ],
 
   contactThanks: 'All set! Your message is already written for Eidan: just press "Send" in your email.',
@@ -148,4 +171,7 @@ export const en: BuddyScriptCopy = {
   copiedEmail: "Email copied to clipboard. 📋",
 
   konamiLine: "Konami Code! 🕶️ Legend mode activated. Eidan cares about the details no one sees, too.",
+  /** Guiño oculto: escribir «arthur» (Salvaje Oeste), al activarse y al desactivarse. */
+  westernOnLine: "Howdy, stranger! 🤠 Welcome to the Wild West: out here a good commit is worth more than a fast horse.",
+  westernOffLine: "End of the ride. 🌵 Back to civilization (and the usual dark mode).",
 };

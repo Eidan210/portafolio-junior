@@ -7,6 +7,8 @@ import "@/styles/globals.css";
 import "@/styles/idcard.css";
 import "@/styles/coming.css";
 import "@/styles/xmas.css";
+import "@/styles/western.css";
+import "@/styles/logo.css";
 import "@/buddy/buddy.css";
 import { App } from "@/App";
 import { meta } from "@/data/ui";

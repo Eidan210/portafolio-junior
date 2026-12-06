@@ -11,7 +11,10 @@ import {
   CircleQuestionMark,
   Copy,
   Dices,
+  Download,
   FolderGit2,
+  Hammer,
+  KeyRound,
   Mail,
   Route,
   Sparkles,
@@ -23,7 +26,6 @@ import { profile } from "@/data/profile";
 import { projectById, projects } from "@/data/projects";
 import { buddyUiCopy } from "@/data/ui";
 import { GitHubIcon } from "@/components/icons";
-import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { Typewriter } from "@/buddy/Typewriter";
 import { SECTION_IDS, useBuddy, useBuddyActions, useBuddyMotion } from "@/buddy/BuddyProvider";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
@@ -111,7 +113,7 @@ function Switch({ on, label, hint, onToggle }: { on: boolean; label: string; hin
 
 /** Hub del menú: cabecera con Clawd, progreso de la ruta, acciones y preferencias. */
 function MenuView() {
-  const { say, startTour, scrollTo, close, visited, muted, setMuted, mood } = useBuddy();
+  const { say, startTour, scrollTo, close, visited, muted, setMuted } = useBuddy();
   const reduce = useReducedMotionConfig();
 
   // Siempre un dato curioso: explicar un proyecto es cosa de la ficha "Proyectos", no de "Sorpréndeme".
@@ -133,13 +135,31 @@ function MenuView() {
     },
     { icon: FolderGit2, label: buddyUiCopy.projectsTileLabel, hint: buddyUiCopy.projectsTileHint, tone: "claude", run: () => say({ type: "projects" }) },
     { icon: Mail, label: buddyUiCopy.contactTileLabel, hint: buddyUiCopy.contactTileHint, tone: "sky", run: () => say({ type: "contact" }) },
+    {
+      icon: Hammer,
+      label: buddyUiCopy.bigTileLabel,
+      hint: buddyUiCopy.bigTileHint,
+      tone: "claude",
+      run: () =>
+        say({
+          type: "text",
+          title: buddyUiCopy.bigTitle,
+          text: buddyUiCopy.bigText,
+          mood: "coding",
+          actions: [{ label: buddyUiCopy.bigAction, run: () => { scrollTo("proximamente"); close(); } }],
+        }),
+    },
     { icon: Dices, label: buddyUiCopy.surpriseTileLabel, hint: buddyUiCopy.surpriseTileHint, tone: "olive", run: surprise },
+    { icon: KeyRound, label: buddyUiCopy.secretsTileLabel, hint: buddyUiCopy.secretsTileHint, tone: "sky", run: () => say({ type: "text", title: buddyUiCopy.secretsTitle, text: buddyUiCopy.secretsText, mood: "cool" }) },
   ];
+
+  const [copied, setCopied] = useState(false);
+  const shortcutBtn =
+    "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-claude/45 hover:bg-white/[0.1]";
 
   return (
     <div className="grid gap-2.5">
       <div className="flex items-center gap-3">
-        <BuddyAvatar mood={mood} bare className="size-10 shrink-0" />
         <div className="min-w-0">
           <p className="font-display text-base font-bold text-fg">{buddyUiCopy.helpTitle}</p>
           <p className="text-xs text-subtle">
@@ -205,6 +225,29 @@ function MenuView() {
           </motion.li>
         ))}
       </ul>
+
+      {/* Atajos: lo que más se busca, a un toque y sin salir del menú. */}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={buddyUiCopy.shortcutsLabel}>
+        <button
+          type="button"
+          className={shortcutBtn}
+          onClick={async () => {
+            if (await copyEmail()) {
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 2200);
+            }
+          }}
+        >
+          {copied ? <Check className="size-3.5 text-olive-light" aria-hidden="true" /> : <Copy className="size-3.5 text-claude-light" aria-hidden="true" />}
+          {copied ? buddyUiCopy.shortcutCopied : buddyUiCopy.shortcutEmail}
+        </button>
+        <a className={shortcutBtn} href={profile.cv} download>
+          <Download className="size-3.5 text-sky-light" aria-hidden="true" /> {buddyUiCopy.shortcutCv}
+        </a>
+        <a className={shortcutBtn} href={profile.github} target="_blank" rel="noreferrer">
+          <GitHubIcon className="size-3.5" /> {buddyUiCopy.shortcutGithub}
+        </a>
+      </div>
 
       <div className="grid gap-0.5 border-t border-white/8 pt-1.5">
         <Switch on={!muted} label={buddyUiCopy.autoCommentsLabel} onToggle={() => setMuted(!muted)} />

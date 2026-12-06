@@ -1,0 +1,112 @@
+/* ---- Easter egg del Salvaje Oeste: escribe «arthur» (WesternEgg) ---- */
+
+/*
+ * `html[data-egg="western"]` pisa los tokens de `@theme` (globals.css): Tailwind los lee con `var(--color-…)`, así que
+ * toda la página cambia de paleta sin tocar un componente. Cuero, polvo, latón y salvia en lugar del naranja y el azul
+ * de marca; los titulares pasan a una serif gruesa de cartel de «Se busca». El tono se mide como el resto: texto claro
+ * sobre fondo marrón muy oscuro.
+ */
+html[data-egg="western"] {
+  --color-ink: #1d140d;
+  --color-ink-2: #261a11;
+  --color-ink-3: #31231a;
+  --color-fg: #f6e8cb;
+  --color-sand: #e6d2a8;
+  --color-muted: #e0cba0;
+  --color-stone: #c3a877;
+  --color-subtle: #c3a877;
+  --color-claude: #c9772e;
+  --color-claude-light: #efac66;
+  --color-claude-deep: #9a4e1d;
+  --color-sky: #7f9f9a;
+  --color-sky-light: #a9c7c0;
+  --color-olive: #8c8a4d;
+  --color-olive-light: #bdbb82;
+  --color-amber: #dba947;
+  --color-danger: #db7a63;
+  --font-display: "Rockwell", "Rockwell Nova", "Roboto Slab", "Courier New", Georgia, ui-serif, serif;
+  --glass-bg: rgb(246 232 203 / 0.045);
+  --glass-bg-strong: rgb(246 232 203 / 0.08);
+  --glass-border: rgb(246 232 203 / 0.14);
+  --glass-shadow: 0 1px 0 0 rgb(246 232 203 / 0.07) inset, 0 20px 50px -20px rgb(0 0 0 / 0.7), 0 0 40px -20px rgb(201 119 46 / 0.35);
+}
+
+/* Velo de polvo: un tinte cálido uniforme y una viñeta en los bordes, como una fotografía vieja. Fijo y estático. */
+html[data-egg="western"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgb(46 24 8 / 0.5) 100%),
+    linear-gradient(rgb(176 118 52 / 0.12), rgb(176 118 52 / 0.12));
+}
+
+/* Fotos y capturas virados a sepia (los dibujos de Clawd conservan su color). Filtro estático sobre hojas: sin hijos. */
+html[data-egg="western"] img:not([src*="clawd/"]):not([src^="data:"]) {
+  filter: sepia(0.6) saturate(0.9) contrast(1.03);
+}
+
+/* Titulares con más peso de cartel. */
+html[data-egg="western"] h1,
+html[data-egg="western"] h2 {
+  letter-spacing: 0.01em;
+}
+
+/* El sombrero del carnet: sobresale de su esquina y gira con él (hijo del bloque 3D, oculto por detrás). */
+.idcard-cowboy {
+  position: absolute;
+  top: -1.85rem;
+  left: 0;
+  z-index: 4;
+  width: 7rem;
+  height: 2.2rem;
+  rotate: -12deg;
+  pointer-events: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  image-rendering: pixelated;
+}
+
+/*
+ * Bola de heno: cruza la pantalla de izquierda a derecha, rodando y dando saltitos, y descansa fuera de pantalla antes
+ * de volver. Tres capas, cada una anima una sola propiedad de `transform`: recorrido, salto y giro.
+ */
+.western-run {
+  position: fixed;
+  bottom: 0.75rem;
+  left: 0;
+  z-index: 58;
+  width: 3.5rem;
+  pointer-events: none;
+  animation: western-run 18s linear 1.5s infinite;
+  translate: -6rem 0;
+}
+.western-hop {
+  animation: western-hop 0.7s ease-out infinite alternate;
+}
+.western-weed {
+  display: block;
+  width: 100%;
+  animation: western-roll 18s linear 1.5s infinite;
+}
+@keyframes western-run {
+  0% { transform: translateX(0); }
+  55%, 100% { transform: translateX(calc(100vw + 12rem)); }
+}
+@keyframes western-hop {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6rem); }
+}
+@keyframes western-roll {
+  0% { transform: rotate(0); }
+  55%, 100% { transform: rotate(900deg); }
+}
+
+/* Movimiento reducido: sin bola de heno (el resto del cambio es estático). */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) .western-run {
+    display: none;
+  }
+}

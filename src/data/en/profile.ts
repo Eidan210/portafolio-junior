@@ -40,10 +40,10 @@ export const en: ProfileCopy = {
 
   principles: [
     {
-      area: "Systematic problem solving",
-      claim: "Diagnosis before patchwork",
+      area: "How I fix bugs",
+      claim: "I understand it first, then I fix it",
       detail:
-        "I don't touch a single line until I reproduce the bug. I isolate the root cause, fix the source—not the symptom—and make sure the failing case now passes.",
+        "When something breaks, the first thing I do is make it break myself: if I can't see it fail, I can't tell whether I fixed it. Then I look for where it really comes from, not where it shows up, fix it there, and run the case that was failing to see it pass.",
     },
     {
       area: "Agile / Scrum",

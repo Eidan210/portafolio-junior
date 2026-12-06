@@ -22,8 +22,10 @@ import { Check, Download, FolderGit2, Layers, Mail, Menu, Route, UserRound, X } 
 import type { LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/data/profile";
-import { useBuddyActions, useBuddyNav } from "@/buddy/BuddyProvider";
+import { useBuddy, useBuddyActions, useBuddyNav } from "@/buddy/BuddyProvider";
 import { SANTA_HAT_STYLE } from "@/buddy/santa-hat";
+import { useHatStyle } from "@/lib/western";
+import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { langSwitch, navCopy, stationLabels } from "@/data/ui";
 import { lang, switchLang } from "@/i18n/lang";
 import { stationNumber } from "@/buddy/stations";
@@ -43,8 +45,10 @@ const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 const RIDER_SRC = `${import.meta.env.BASE_URL}clawd/clawd-hands-up.png`;
 
 export function Nav() {
+  const hat = useHatStyle(SANTA_HAT_STYLE);
   const { activeSection, visited } = useBuddyNav();
   const { startTour } = useBuddyActions();
+  const { mood } = useBuddy();
   const reduce = useReducedMotionConfig();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<SectionId | null>(null);
@@ -122,13 +126,23 @@ export function Nav() {
           compact ? "bg-ink/50 py-1.5" : "py-2"
         }`}
       >
-        {/* Sin aria-label: el nombre accesible es el texto visible ("EC", nombre) más la pista; así siempre lo contiene. */}
-        <a href="#inicio" className="flex items-center gap-3 rounded-full pr-2">
-          <span className="pixel-corners grid size-10 shrink-0 place-items-center bg-claude font-pixel text-sm font-semibold text-ink">EC</span>
-          {/* En md los 4 enlaces ocupan el ancho: solo queda sitio para el badge. */}
-          <span className="hidden leading-tight sm:block md:hidden lg:block">
-            <span className="block font-display text-base font-extrabold tracking-tight lg:text-[1.0625rem]">{profile.shortName}</span>
-            <span className="hidden text-xs text-subtle lg:block">{profile.role}</span>
+        {/* Sin aria-label: el nombre accesible es el texto visible (nombre y «Dev») más la pista; así siempre lo contiene. */}
+        <a href="#inicio" className="logo group flex items-center gap-2.5 rounded-full pr-2 sm:gap-3">
+          {/* La marca es Clawd mismo (con el gorro de la temporada o el sombrero de «arthur») y copia el ánimo de Buddy. */}
+          <span className="logo-mark relative block size-9 shrink-0" aria-hidden="true">
+            <span className="logo-tile pixel-corners absolute inset-0 bg-claude/15 ring-1 ring-claude/40 ring-inset" />
+            <BuddyAvatar mood={mood} bare className="logo-clawd absolute -top-1 -left-0.5 size-10" />
+          </span>
+          <span className="min-w-0 leading-none">
+            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+              <span className="font-display text-[0.95rem] font-extrabold tracking-tight sm:text-base lg:text-[1.0625rem]">{navCopy.brandName}</span>
+              <span className="logo-tag font-pixel text-[0.7rem] tracking-[0.1em] text-claude-light uppercase sm:text-xs">
+                <span aria-hidden="true" className="text-stone">{"</"}</span>
+                {navCopy.brandTag}
+                <span aria-hidden="true" className="text-stone">{">"}</span>
+              </span>
+            </span>
+            <span className="mt-1 hidden text-xs text-subtle lg:block">{profile.role}</span>
           </span>
           <span className="sr-only">{navCopy.goToStartAria}</span>
         </a>
@@ -161,7 +175,7 @@ export function Nav() {
         </ul>
 
         {/* En móvil el centro quedaba vacío: dos accesos a lo que más busca quien visita, siempre a la vista. */}
-        <div className="mx-auto hidden items-center gap-1 min-[360px]:flex md:hidden">
+        <div className="mx-auto hidden items-center gap-1 min-[480px]:flex md:hidden">
           <button
             type="button"
             onClick={startTour}
@@ -235,7 +249,7 @@ export function Nav() {
                 alt=""
                 draggable={false}
                 className="nav-rider block size-full max-w-none select-none"
-                style={{ ...SANTA_HAT_STYLE, rotate: reduce ? 0 : swing, transformOrigin: "50% 12%" }}
+                style={{ ...hat, rotate: reduce ? 0 : swing, transformOrigin: "50% 12%" }}
               />
             </motion.div>
           </motion.div>

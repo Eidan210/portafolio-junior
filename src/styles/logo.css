@@ -1,0 +1,53 @@
+/* ---- Logo del menú: Clawd + «Eidan Cuadros </Dev>» ---- */
+
+.logo-mark {
+  transition: transform 0.35s var(--ease-spring, ease), background-color 0.25s ease;
+}
+
+.logo:hover .logo-mark,
+.logo:focus-visible .logo-mark {
+  transform: rotate(-7deg) scale(1.06);
+}
+.logo:hover .logo-tile,
+.logo:focus-visible .logo-tile {
+  background-color: rgb(217 119 87 / 0.28);
+}
+
+/* Destello que cruza la marca cada pocos segundos: un solo elemento que solo se traslada. */
+.logo-tile {
+  overflow: hidden;
+}
+.logo-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(250 249 245 / 0.28), transparent);
+  transform: translateX(-130%);
+  animation: logo-shine 6s ease-in-out 1.5s infinite;
+}
+
+@keyframes logo-shine {
+  0% { transform: translateX(-130%); }
+  18%, 100% { transform: translateX(260%); }
+}
+
+/* La etiqueta se enciende con el cursor, como una línea de código al pasar el ratón. */
+.logo-tag {
+  transition: color 0.2s ease;
+}
+.logo:hover .logo-tag {
+  color: var(--color-fg);
+}
+
+/* Movimiento reducido: sin destello (mismo criterio que globals.css; `html.motion-ok` lo devuelve). */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) .logo-tile {
+  overflow: hidden;
+}
+.logo-tile::after {
+    animation: none;
+    display: none;
+  }
+}
