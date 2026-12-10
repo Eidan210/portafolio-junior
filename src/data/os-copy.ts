@@ -84,6 +84,10 @@ const es = {
     spotlightActions: "Acciones",
     spotlightEmpty: "Nada coincide con esa búsqueda.",
     spotlightHint: "↑ ↓ para moverte · Intro para abrir · Esc para cerrar",
+    launchpad: "Launchpad",
+    launchpadAria: "Launchpad: todas las apps y proyectos",
+    launchpadSearch: "Buscar",
+    launchpadEmpty: "Nada coincide con esa búsqueda.",
     actionCv: "Descargar mi CV",
     actionMail: "Escribirme un correo",
     actionGithub: "Abrir mi GitHub",
@@ -92,6 +96,7 @@ const es = {
     shortcutsTitle: "Atajos de teclado",
     shortcuts: [
       ["Ctrl K", "Buscar"],
+      ["F4", "Launchpad"],
       ["Esc", "Cerrar la ventana activa"],
       ["Esc otra vez", "Volver a la escena"],
       ["Tab", "Completar en la Terminal"],

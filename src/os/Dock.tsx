@@ -23,9 +23,24 @@ import type { AppId, Win } from "./wm.ts";
 type Props = {
   wins: readonly Win[];
   bouncing: ReadonlySet<AppId>;
+  /** Launchpad abierto: su icono lleva el puntito. */
+  launchpad: boolean;
   onOpen: (app: AppId) => void;
   onRestore: (key: string) => void;
+  onLaunchpad: () => void;
 };
+
+/** Nueve cuadritos de colores: el icono de Launchpad. */
+const LAUNCH_COLORS = ["#ff6b5e", "#ffbd2e", "#28c840", "#5ac8fa", "#d97757", "#af52de", "#34c759", "#0a84ff", "#ff9f0a"];
+function LaunchGlyph() {
+  return (
+    <svg viewBox="0 0 30 30" aria-hidden="true">
+      {LAUNCH_COLORS.map((c, i) => (
+        <rect key={c + i} x={3 + (i % 3) * 9} y={3 + Math.floor(i / 3) * 9} width="6.4" height="6.4" rx="1.8" fill={c} />
+      ))}
+    </svg>
+  );
+}
 
 /** Cuánto crece el icono bajo el puntero, a qué distancia deja de notarse y cuánto sube de más (px) en lo más alto. */
 const MAX_SCALE = 1.62;
@@ -34,7 +49,7 @@ const LIFT = 12;
 
 type Tip = { label: string; x: number };
 
-export function Dock({ wins, bouncing, onOpen, onRestore }: Props) {
+export function Dock({ wins, bouncing, launchpad, onOpen, onRestore, onLaunchpad }: Props) {
   const links = useSocialLinks();
   const barRef = useRef<HTMLElement>(null);
   const [tip, setTip] = useState<Tip | null>(null);
@@ -103,6 +118,25 @@ export function Dock({ wins, bouncing, onOpen, onRestore }: Props) {
         hideTip();
       }}
     >
+      <button
+        type="button"
+        className="os-dock-tile"
+        data-dock-item=""
+        data-dock="launchpad"
+        data-running={launchpad ? "" : undefined}
+        aria-label={osCopy.launchpad}
+        aria-pressed={launchpad}
+        onClick={onLaunchpad}
+        onPointerEnter={(e) => showTip(e.currentTarget, osCopy.launchpad)}
+        onFocus={(e) => e.currentTarget.matches(":focus-visible") && showTip(e.currentTarget, osCopy.launchpad)}
+        onBlur={hideTip}
+      >
+        <span className="os-icon" data-app="launchpad">
+          <LaunchGlyph />
+        </span>
+        <span className="os-dot" aria-hidden="true" />
+      </button>
+
       {DOCK_APPS.map((app) => {
         const mine = running(app);
         const all = mine.length > 0 && mine.every((w) => w.min);
