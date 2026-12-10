@@ -1,7 +1,9 @@
 /**
  * Fondo: base Anthropic Dark + orbes de la paleta que derivan (CSS, solo
  * transform) + puntos de rejilla pixel + canvas animado + grano + viñeta.
- * Es `fixed` detrás de todo; el body ya pinta el color base.
+ * Es `fixed` detrás de todo; el body ya pinta el color base. Mientras el escenario 3D
+ * del hero tapa la ventana entera (`html[data-scene-covered]`) se esconde: no se ve y
+ * así el navegador no lo compone en cada cuadro (ver globals.css).
  *
  * La opacidad del orbe naranja (0.28) es el techo medido para el contraste de
  * texto en globals.css: no la subas sin volver a medir.
@@ -19,7 +21,7 @@ const ORBS = [
 export function Background() {
   const { reducedMotion } = useBuddyMotion();
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+    <div data-page-bg className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
       {ORBS.map((orb) => (
         <div
           key={orb.color}

@@ -5,7 +5,8 @@
  *
  * La calidad es siempre la máxima y no cambia durante la visita: ni sonda de cuadros por segundo, ni pasos de alivio, ni
  * temporizadores que la bajen. Lo único que hace es no dibujar mientras el escenario no está en pantalla o la pestaña está
- * oculta (no se ve, así que no baja nada de lo que se ve). Si WebGL falla al crear el mundo, el hero vuelve al clásico
+ * oculta (no se ve, así que no baja nada de lo que se ve), dibujar a unos 60 cuadros por segundo aunque la pantalla vaya
+ * a 144 (`pace.ts`) y esconder el fondo de la página mientras el escenario tapa la ventana entera. Si WebGL falla al crear el mundo, el hero vuelve al clásico
  * (`markSceneFailed`). `?q=media|baja` existe solo para las pruebas con render por software.
  */
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -104,6 +105,7 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
     let world: World | null = null;
     let stopMood: (() => void) | null = null;
     let io: IntersectionObserver | null = null;
+    let cover: IntersectionObserver | null = null;
     const quality = pickQuality();
     const html = document.documentElement;
     // Con el escenario en pantalla, el carril móvil se atenúa (CSS) para no cruzar la escena.
@@ -235,6 +237,19 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
       { threshold: 0.15 },
     );
     io.observe(root);
+    // ¿El escenario tapa la ventana entera? Entonces el fondo animado de la página (orbes, brasas, grano) queda detrás de algo
+    // opaco: `html[data-scene-covered]` lo esconde y lo detiene (`Background`, `PixelField`) en vez de seguir pintándolo sin
+    // que se vea. Umbrales cada 1 %: el aviso llega en cuanto el borde de abajo del escenario entra en la ventana.
+    cover = new IntersectionObserver(
+      ([entry]) => {
+        const box = entry?.rootBounds;
+        const r = entry?.intersectionRect;
+        const covered = Boolean(entry?.isIntersecting && box && r && r.height >= box.height - 1 && r.width >= box.width - 1);
+        html.toggleAttribute("data-scene-covered", covered);
+      },
+      { threshold: Array.from({ length: 101 }, (_, i) => i / 100) },
+    );
+    cover.observe(root);
     const onVis = () => {
       pageVisible = !document.hidden;
       sync();
@@ -278,7 +293,9 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
       cancelAnimationFrame(moveRaf);
       ro.disconnect();
       io?.disconnect();
+      cover?.disconnect();
       delete html.dataset.sceneView;
+      html.removeAttribute("data-scene-covered");
       syncRef.current = null;
       const cam = camRefRef.current;
       if (cam) cam.current = null;

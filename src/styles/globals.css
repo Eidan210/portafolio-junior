@@ -319,6 +319,12 @@
     animation: orb-drift 28s ease-in-out infinite;
   }
 
+  /* El escenario 3D del hero tapa la ventana entera: el fondo queda detrás de algo opaco. Con `visibility` (y no pausando
+     las animaciones) el navegador deja de pintarlo y de componerlo, y cada bucle sigue en su fase para cuando vuelva a verse. */
+  html[data-scene-covered] [data-page-bg] {
+    visibility: hidden;
+  }
+
   /* Sin mix-blend-mode: el modo overlay obligaba a mezclar esta capa con todo lo de debajo en cada cuadro. */
   .grain {
     position: absolute;
