@@ -15,8 +15,8 @@ test.use({
 });
 
 test.describe("Escena 3D del hero", () => {
-  // El render por software tarda: la primera carga de la escena (three.js + sprites) puede pasar de los 10 s por defecto.
-  test.setTimeout(120_000);
+  // Render por software: la carga (`ready`) tiene hasta 90 s y cada clic con la escena en marcha, de 12 s a ≈ 1 min.
+  test.setTimeout(240_000);
 
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
