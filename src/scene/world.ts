@@ -21,6 +21,7 @@ import { buildDesk } from "@/scene/deskSetup";
 import { buildDeck, buildFx, buildGarland, buildGifts, buildTerrain, buildTree } from "@/scene/environment";
 import { createKit, rng, smooth } from "@/scene/kit";
 import { createLighting } from "@/scene/lighting";
+import { paceDue } from "@/scene/pace";
 import { buildCat, buildChair, buildMascot } from "@/scene/mascot";
 
 export type SceneQuality = "alta" | "media" | "baja";
@@ -170,6 +171,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
   const shadows = quality === "alta";
   renderer.shadowMap.enabled = shadows;
+  // Los mapas de sombras se piden a mano (ver `render`): no hace falta repintarlos en cada cuadro.
+  renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
@@ -486,8 +489,48 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   /* --- bucle --- */
   let raf = 0;
   let active = false;
-  /** Marca de tiempo (ms) del cuadro anterior; −1 al arrancar y tras cada pausa (ver `tick`). */
+  /** Marca de tiempo (ms) del último cuadro dibujado; −1 al arrancar y tras cada pausa (ver `tick`). */
   let last = -1;
+
+  /*
+   * Ritmo de cuadros (`pace.ts`): unos 60 por segundo con un paso entero de refrescos de la pantalla, en vez de uno por
+   * refresco (144 en una pantalla de 144 Hz). Los vuelos de cámara van sin tope: son el único movimiento rápido y ahí se
+   * nota cada cuadro.
+   */
+  /** Los últimos tiempos entre llamadas de `requestAnimationFrame` (ms): el menor es el refresco de la pantalla. */
+  const gaps = new Float64Array(32);
+  let gapAt = 0;
+  let gapCount = 0;
+  /** Marca de tiempo de la última llamada del bucle (dibujara o no); −1 tras cada pausa. */
+  let lastTick = -1;
+  const refreshMs = () => {
+    let min = Infinity;
+    for (let i = 0; i < gapCount; i++) min = Math.min(min, gaps[i]!);
+    return Number.isFinite(min) ? min : 1000 / 60;
+  };
+  /** ¿Toca dibujar en esta llamada? Sí si ya pasó un paso entero (con medio refresco de holgura) desde el último cuadro. */
+  const due = (now: number) => {
+    if (lastTick >= 0) {
+      const gap = now - lastTick;
+      // Fuera lo que no es un refresco: dos llamadas casi juntas o un hueco largo (pestaña oculta, depurador).
+      if (gap > 3 && gap < 100) {
+        gaps[gapAt] = gap;
+        gapAt = (gapAt + 1) % gaps.length;
+        gapCount = Math.min(gaps.length, gapCount + 1);
+      }
+    }
+    lastTick = now;
+    return Boolean(flight) || paceDue(now, last, refreshMs());
+  };
+
+  /*
+   * Sombras del sol (y de la lámpara de noche): se recalculan en un cuadro dibujado de cada dos. Lo único que las mueve es lo
+   * que se anima despacio (Clawd respirando y tecleando, el vaivén del árbol): a 30–36 veces por segundo no se distingue,
+   * y es una pasada entera de la escena menos en la mitad de los cuadros. La cámara no las cambia, ni el fundido día/noche.
+   * `shadowsNow` fuerza el siguiente (al arrancar, al cambiar de tamaño o con movimiento reducido).
+   */
+  let shadowTurn = false;
+  let shadowsNow = true;
   let present = true;
   const frames = new Map<ClawdFrame, Cell[]>([["clawd-coding", coding]]);
 
@@ -533,6 +576,9 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
 
   const render = () => {
     renderer.info.reset();
+    shadowTurn = !shadowTurn;
+    if (shadows) renderer.shadowMap.needsUpdate = shadowsNow || still || shadowTurn;
+    shadowsNow = false;
     renderer.render(scene, camera);
     bloom?.render();
     project();
@@ -547,6 +593,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
 
   const tick = (now: number) => {
     raf = active && !still ? requestAnimationFrame(tick) : 0;
+    if (!due(now)) return;
     // El primer cuadro (al arrancar o al volver de una pausa) avanza un paso normal: sin el salto de todo el tiempo que no
     // se vio (antes contaba desde 0 y el tope de 50 ms lo convertía en un paso de tres cuadros).
     const dt = last < 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000 || 0.016);
@@ -584,12 +631,15 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       sizeBloom();
       fit();
       update(performance.now(), 0.016);
+      shadowsNow = true;
       render();
     },
     setActive(on) {
       if (disposed || on === active) return;
       active = on;
       last = -1;
+      lastTick = -1;
+      shadowsNow = true;
       // El tiempo en pausa no cuenta para las piezas (ver `partsClock`).
       if (on && pausedSince >= 0) {
         pausedMs += performance.now() - pausedSince;
