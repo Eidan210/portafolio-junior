@@ -43,10 +43,7 @@
 
 /* Movimiento reducido: sin destello (mismo criterio que globals.css; `html.motion-ok` lo devuelve). */
 @media (prefers-reduced-motion: reduce) {
-  html:not(.motion-ok) .logo-tile {
-  overflow: hidden;
-}
-.logo-tile::after {
+  html:not(.motion-ok) .logo-tile::after {
     animation: none;
     display: none;
   }

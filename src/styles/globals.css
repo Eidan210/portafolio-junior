@@ -95,7 +95,8 @@
     scroll-margin-top: 5.5rem;
   }
 
-  :focus-visible {
+  /* El escritorio (`.os-root`) dibuja su propio anillo de foco: el de la página lo duplicaría y además le fuerza un radio. */
+  :focus-visible:not(.os-root, .os-root *) {
     outline: none;
     box-shadow: var(--focus);
     border-radius: 0.75rem;
@@ -341,6 +342,16 @@
 }
 
 /*
+ * Fuera de la vista (`lib/offscreen.ts`): la animación CSS del elemento espera quieta, sin recalcular estilo ni pintar en
+ * cada cuadro, y sigue desde donde se quedó al volver a acercarse.
+ */
+[data-offscreen],
+[data-offscreen]::before,
+[data-offscreen]::after {
+  animation-play-state: paused !important;
+}
+
+/*
  * Movimiento reducido: sin deriva de orbes, sin flotación ni scroll suave.
  * `html.motion-ok` lo levanta cuando el visitante activa el movimiento completo
  * desde el menú de Buddy (BuddyProvider gestiona la clase).
@@ -383,4 +394,20 @@
   .app-dialog[open] {
     animation: none;
   }
+}
+
+/*
+ * Móvil con la ruta de Clawd a la izquierda (`html.route-rail`, ver RouteTrack): el contenido se aparta una columna
+ * (3 rem) y el carril fijo ocupa ese hueco, separado medio rem del borde (pegado a él se veía cortado). Va sin capa para ganar a los `px-4` de cada sección (que están en
+ * utilities); solo se toca el lado izquierdo y el derecho conserva su margen.
+ */
+html.route-rail {
+  --rail-gutter: 3rem;
+}
+
+html.route-rail .shell {
+  margin-left: var(--rail-gutter);
+  margin-right: 0;
+  width: calc(100% - var(--rail-gutter));
+  padding-left: 0.5rem;
 }

@@ -1,0 +1,1026 @@
+/*
+ * Hero con escena 3D (`@/scene`): el escritorio de Clawd a pantalla completa, una ventana de vidrio oscuro con la
+ * presentación y la burbuja de Buddy. Va sin capa de Tailwind: gana a las utilidades sin `!important`.
+ */
+
+/* Hasta dónde llega el lienzo entero antes de desvanecerse (sube al 100 % cuando la cámara entra en una pantalla). Sin
+   herencia, y declarada y animada en el propio lienzo: una propiedad registrada que hereda y se anima recalcula el estilo
+   de todo lo que cuelga de donde se anima (eran 227 elementos del hero en cada cuadro del despegue y del regreso). */
+@property --fade {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 72%;
+}
+
+.scene-hero {
+  --m: clamp(16px, 2.6vw, 36px);
+  /* La transición al resto de la página: su alto y el color en el que acaba, el mismo con el que empieza «Sobre mí». */
+  --seam: clamp(220px, 28vh, 280px);
+  --page: var(--color-ink);
+  --sky: #e3ecd2;
+  position: relative;
+  height: 100dvh;
+  min-height: 620px;
+  /* `clip` y no `hidden`: no es un contenedor de scroll. Con `hidden` el navegador lo desplazaba en horizontal para mostrar
+     una zona pulsable enfocada (la escena se corría de lado). `hidden` queda para los navegadores sin `clip`. */
+  overflow: hidden;
+  overflow: clip;
+  /* Detrás del lienzo, el cielo (lo que se ve mientras carga) y, en la franja de la transición, ya el color de la página:
+     el lienzo, al desvanecerse por abajo, deja ver ese color y no el cielo. */
+  background: linear-gradient(to bottom, var(--sky) calc(100% - var(--seam) - 4rem), var(--page) calc(100% - var(--seam) + 3rem));
+  isolation: isolate;
+}
+
+/* La transición: el borde inferior se funde, con una curva suave (sin escalón donde empieza), en el color con el que
+   empieza «Sobre mí». Encima del lienzo, debajo del dock, la ficha y los puntos de las pantallas, y sin recibir toques. */
+.scene-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--seam);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--page) 6%, transparent) 20%,
+    color-mix(in srgb, var(--page) 22%, transparent) 40%,
+    color-mix(in srgb, var(--page) 50%, transparent) 60%,
+    color-mix(in srgb, var(--page) 82%, transparent) 80%,
+    var(--page)
+  );
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.5s ease;
+}
+
+/* Con la cámara dentro de una pantalla, la escena ocupa toda la vista: sin transición abajo. */
+.scene-hero[data-cam] .scene-canvas {
+  --fade: 100%;
+}
+
+.scene-hero[data-cam]::after {
+  opacity: 0;
+}
+
+/* «Sobre mí», detrás de la escena, empieza con el mismo color en el que acaba la transición y se abre poco a poco al
+   fondo de la página (los orbes y la rejilla): no queda costura entre las dos secciones. A todo lo ancho de la vista.
+   Va en ::after porque el ::before de la sección es el bosque nevado de Navidad (xmas.css). */
+.scene-hero ~ #sobre-mi {
+  position: relative;
+  padding-top: 4.5rem;
+}
+
+.scene-hero ~ #sobre-mi::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  inset-inline: calc(50% - 50vw);
+  height: 20rem;
+  background: linear-gradient(
+    to bottom,
+    var(--color-ink),
+    color-mix(in srgb, var(--color-ink) 82%, transparent) 20%,
+    color-mix(in srgb, var(--color-ink) 50%, transparent) 45%,
+    color-mix(in srgb, var(--color-ink) 20%, transparent) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.scene-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition:
+    opacity 0.7s cubic-bezier(0.32, 0.72, 0, 1),
+    --fade 0.6s ease;
+  /* El dibujo se desvanece en su último 28 %: abajo asoma el color de la página (el fondo de `.scene-hero`). */
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--fade), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 var(--fade), transparent 100%);
+}
+
+.scene-stage[data-ready] .scene-canvas {
+  opacity: 1;
+}
+
+/* ---- Pantalla de carga: Clawd y una barra que avanza por etapas; se desvanece al estar lista la escena ---- */
+.scene-loading {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  width: min(17rem, calc(100% - 3rem));
+  margin: 0;
+  padding: 1.15rem 1.3rem 1.05rem;
+  border-radius: 1.25rem;
+  background: rgb(28 27 25 / 0.84);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  color: var(--color-fg);
+  text-align: center;
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 18px 50px rgb(16 26 14 / 0.35);
+  transition:
+    opacity 0.5s ease,
+    scale 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.scene-loading[data-done] {
+  opacity: 0;
+  scale: 0.92;
+  pointer-events: none;
+}
+
+.scene-loading-clawd {
+  width: 3.5rem;
+  height: 3.5rem;
+  image-rendering: pixelated;
+  animation: scene-bob 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes scene-bob {
+  to {
+    translate: 0 -0.45rem;
+  }
+}
+
+.scene-loading-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.scene-loading-bar {
+  width: 100%;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.scene-loading-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-claude-light), var(--color-claude));
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.scene-loading-step {
+  margin: 0;
+  min-height: 1em;
+  color: var(--color-muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+}
+
+/* ---- Zonas pulsables sobre las pantallas ---- */
+.scene-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  will-change: transform;
+}
+
+/* Ocultas mientras carga (no asoman sobre la pantalla de carga), detrás de la cámara o con la escena aún sin pintar. */
+.scene-spot[disabled],
+.scene-spot[data-off],
+.scene-stage:not([data-settled]) .scene-spot {
+  visibility: hidden;
+}
+
+/* Mientras la cámara vuela a una pantalla (o está dentro) los puntos se apartan: siguen ahí para el foco, pero ni se ven
+   ni se pulsan. */
+.scene-spot {
+  transition: opacity 0.3s ease;
+}
+
+.scene-hero[data-cam] .scene-spot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Viñeta de vuelo: el encuadre se cierra alrededor de la pantalla a medida que la cámara se acerca. */
+.scene-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 50%, transparent 55%, rgb(6 8 6 / 0.55));
+  opacity: var(--cam, 0);
+}
+
+/* Mientras la cámara está fuera de casa la viñeta cambia de opacidad en cada cuadro: en su propia capa, ese cambio lo hace
+   el compositor sin volver a pintar el degradado. Solo entonces (en casa no gasta memoria de una capa a pantalla entera). */
+.scene-stage[data-cam]::after {
+  will-change: opacity;
+}
+
+/* Rótulo junto al punto (solo con cursor: en táctil no hay hover y el punto ya basta). */
+@media (hover: hover) {
+  .scene-spot::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 16px);
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(28 27 25 / 0.92);
+    color: var(--color-fg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow:
+      0 0 0 0.5px rgb(255 255 255 / 0.16),
+      0 8px 20px rgb(0 0 0 / 0.3);
+    opacity: 0;
+    translate: -6px -50%;
+    pointer-events: none;
+    transition:
+      opacity 0.15s ease,
+      translate 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .scene-spot:hover::after,
+  .scene-spot:focus-visible::after {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+
+.scene-spot-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 2px rgb(20 20 19 / 0.28),
+    0 0 0 0 rgb(255 255 255 / 0.75);
+  animation: scene-ping 2.4s ease-out infinite;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+
+.scene-spot:hover .scene-spot-dot,
+.scene-spot:focus-visible .scene-spot-dot {
+  transform: scale(1.35);
+  background: var(--color-claude);
+  animation: none;
+}
+
+.scene-spot:focus-visible {
+  outline: 2px solid var(--color-claude);
+  outline-offset: -4px;
+}
+
+@keyframes scene-ping {
+  70%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(20 20 19 / 0.28),
+      0 0 0 16px rgb(255 255 255 / 0);
+  }
+}
+
+.scene-hint,
+.scene-away {
+  position: absolute;
+  right: var(--m);
+  bottom: var(--m);
+  z-index: 3;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: rgb(246 246 240 / 0.94);
+  color: #1b2318;
+  font-size: 0.8125rem;
+  box-shadow: 0 8px 30px rgb(16 26 14 / 0.22);
+}
+
+/* ---- Noche: lo que rodea al lienzo se oscurece con él ---- */
+.scene-hint,
+.scene-away {
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease;
+}
+
+html[data-scene-night] .scene-hero {
+  --sky: #0d1530;
+}
+
+html[data-scene-night] .scene-hint,
+html[data-scene-night] .scene-away {
+  background: rgb(28 27 25 / 0.84);
+  color: var(--color-fg);
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.14),
+    0 8px 30px rgb(0 0 0 / 0.4);
+}
+
+/* ---- Columna izquierda: ventana de presentación + burbuja de Buddy ---- */
+.scene-left {
+  position: absolute;
+  z-index: 3;
+  left: var(--m);
+  top: 5.25rem;
+  bottom: var(--m);
+  width: min(26rem, calc(100% - 2 * var(--m)));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  /* El hueco entre la ventana y la burbuja deja pasar los toques a la escena. */
+  pointer-events: none;
+}
+
+.scene-left > * {
+  pointer-events: auto;
+}
+
+/* La cámara se va a una pantalla: la ficha, la burbuja, el dock y los avisos se apartan con un fundido (y vuelven al
+   regresar la cámara). Sin `inert` ni `visibility`: el foco sigue donde estaba y vuelve a la pantalla pulsada al salir. */
+.scene-left,
+.scene-hint,
+.scene-away {
+  transition:
+    opacity 0.4s ease,
+    translate 0.55s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.scene-hero[data-cam] :is(.scene-left, .scene-hint, .scene-away) {
+  opacity: 0;
+  translate: -0.75rem 0;
+}
+
+.scene-hero[data-cam] :is(.scene-left > *, .scene-hint, .scene-away, .dock-bar) {
+  pointer-events: none;
+}
+
+.scene-hero[data-cam] .scene-stage ~ .dock {
+  translate: 0 1.75rem;
+  opacity: 0;
+  transition:
+    translate 0.45s ease,
+    opacity 0.3s ease;
+}
+
+.scene-card {
+  flex: 0 1 auto;
+  min-height: 6.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgb(28 27 25 / 0.74);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 18px 50px rgb(0 0 0 / 0.38),
+    0 4px 12px rgb(0 0 0 / 0.2);
+  transition:
+    transform 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.35s ease,
+    visibility 0s;
+}
+
+/* Ficha oculta (semáforo): se encoge hacia el dock y su sitio sigue reservado, así la burbuja no salta. `--tx/--ty` los
+   mide Hero.tsx al pulsar. */
+.scene-card[data-hidden] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.1);
+  transition:
+    transform 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.4s ease 0.1s,
+    visibility 0s 0.55s;
+}
+
+.scene-card:focus {
+  outline: none;
+}
+
+.scene-card-bar,
+.scene-window-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 0.5px solid rgb(255 255 255 / 0.1);
+}
+
+.scene-lights {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+/* Semáforo: botones de verdad (rojo cierra o esconde, amarillo minimiza, verde agranda). Muestran su símbolo al pasar el
+   cursor por el grupo, como en macOS, y su zona de pulsación es más grande que el punto. */
+.scene-light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--light);
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+  color: rgb(0 0 0 / 0.6);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.scene-light[data-c="r"] {
+  --light: #ff5f57;
+}
+.scene-light[data-c="y"] {
+  --light: #febc2e;
+}
+.scene-light[data-c="g"] {
+  --light: #28c840;
+}
+
+.scene-light::after {
+  content: "";
+  position: absolute;
+  inset: -0.55rem -0.2rem;
+}
+
+.scene-light > span {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.scene-lights:hover .scene-light > span,
+.scene-light:focus-visible > span {
+  opacity: 1;
+}
+
+.scene-light:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.scene-light:active {
+  filter: brightness(0.82);
+}
+
+/* Sin función en la ficha del inicio: se ve apagado, como una ventana sin foco. */
+.scene-light[data-inert] {
+  cursor: default;
+  filter: saturate(0.4);
+  opacity: 0.6;
+}
+
+.scene-window-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.scene-card-title,
+.scene-window-title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--color-subtle);
+}
+
+.scene-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.1rem 1.2rem 1.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---- Burbuja de Buddy ---- */
+.scene-bubble {
+  flex: none;
+  width: min(21rem, 100%);
+}
+
+/* Los interruptores del hero van sin la frase de ayuda: dos líneas en vez de cuatro. */
+.scene-toggles [role="switch"] > span:first-child > span:nth-child(2) {
+  display: none;
+}
+
+/* Pantallas bajas: la burbuja pierde el texto y los interruptores (siguen en el menú de Buddy) para no tapar la ventana. */
+@media (max-height: 820px) {
+  .scene-toggles,
+  .scene-bubble-text {
+    display: none;
+  }
+}
+
+/* Portátiles con la barra del navegador (≈ 1366×600): la ventana de presentación se queda con lo esencial (nombre, titular
+   y los dos botones principales) para que sus botones no queden cortados por la burbuja. */
+@media (max-height: 700px) and (min-width: 768px) {
+  .scene-pill,
+  .scene-tagline {
+    display: none;
+  }
+
+  .scene-actions > :nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* ---- El carril del móvil no cruza la escena ---- */
+/* Con visibility además de opacity: los botones de las paradas llevan `pointer-events-auto` y, invisibles, seguían cazando
+   toques (y el foco del teclado) sobre la escena; el semáforo de la ficha quedaba bajo la parada «Inicio» en móvil. */
+html[data-scene-view] :is([data-route-track], [data-route-rail]) {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-route-track],
+[data-route-rail] {
+  transition-property: transform, opacity, visibility;
+}
+
+/* ---- Ventanas que abren las pantallas ---- */
+.scene-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-fg);
+  overflow: visible;
+  max-height: none;
+  width: min(30rem, calc(100% - 2rem));
+}
+
+.scene-dialog::backdrop {
+  background: rgb(16 22 14 / 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* Entrada y salida con transiciones (no animaciones): la ventana nace del icono del dock o de la pantalla pulsada
+   (`--dx/--dy`: del centro de la pantalla a ese punto) y al minimizarse vuela hacia el dock. Navegadores sin
+   `allow-discrete` simplemente la muestran y la ocultan sin movimiento. */
+.scene-dialog {
+  --dx: 0px;
+  --dy: 0px;
+  opacity: 1;
+  transform: none;
+  transition:
+    width 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.3s ease,
+    transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    overlay 0.5s allow-discrete,
+    display 0.5s allow-discrete;
+}
+
+.scene-dialog:not([open]) {
+  opacity: 0;
+  transform: translate(var(--dx), var(--dy)) scale(0.1);
+}
+
+/* La entrada breve genérica de los diálogos (globals.css) no pinta nada aquí: la ventana ya se anima con la transición. */
+.scene-dialog[open] {
+  animation: none;
+}
+
+@starting-style {
+  .scene-dialog[open] {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.1);
+  }
+}
+
+.scene-dialog::backdrop {
+  opacity: 1;
+  transition:
+    opacity 0.4s ease,
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+
+.scene-dialog:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .scene-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Verde del semáforo: la ventana se ensancha y gana altura para enseñar más filas. */
+.scene-dialog:has(.scene-window.is-max) {
+  width: min(58rem, calc(100% - 2rem));
+}
+
+.scene-window {
+  display: flex;
+  flex-direction: column;
+  max-height: min(82dvh, 40rem);
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  border-radius: 14px;
+  background: rgb(28 27 25 / 0.9);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.18),
+    0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+.scene-window.is-max {
+  max-height: min(92dvh, 56rem);
+}
+
+.scene-window-close {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.scene-window-close:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.scene-window-body {
+  padding: 1.1rem 1.2rem 1.3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.scene-window-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem 1rem;
+  border-top: 0.5px solid rgb(255 255 255 / 0.1);
+}
+
+.scene-row {
+  padding-bottom: 0.75rem;
+  border-bottom: 0.5px solid rgb(255 255 255 / 0.1);
+}
+
+.scene-row:last-child {
+  border-bottom: 0;
+}
+
+.scene-row-tag {
+  margin: 0 0 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-claude);
+}
+
+.scene-row-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+
+.scene-row-text {
+  margin: 0.2rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.scene-intro {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-subtle);
+}
+
+.scene-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.scene-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-chips li {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+}
+
+.scene-row-links {
+  display: inline-flex;
+  gap: 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.scene-row-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--color-claude-light);
+}
+
+.scene-row-links a:hover {
+  color: var(--color-fg);
+  text-decoration: underline;
+}
+
+.scene-more {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  color: var(--color-subtle);
+}
+
+.scene-facts {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.scene-fact {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.scene-fact dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-claude);
+}
+
+.scene-fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-fg);
+}
+
+.scene-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.scene-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.scene-mini:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.scene-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.scene-status::before {
+  content: "";
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-olive-light);
+  box-shadow: 0 0 0 3px rgb(169 189 139 / 0.2);
+}
+
+.scene-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-fg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.scene-link:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.scene-link[data-social="github"]:hover {
+  background: #f0f6fc;
+  color: #0d1117;
+}
+.scene-link[data-social="linkedin"]:hover {
+  background: #0a66c2;
+  color: #fff;
+}
+.scene-link[data-social="gmail"]:hover {
+  background: #ea4335;
+  color: #fff;
+}
+
+/* ---- Móvil y pantallas verticales: ventana arriba, escena al centro, burbuja abajo; las ventanas suben como hoja ---- */
+@media (max-width: 767px), (max-aspect-ratio: 105/100) {
+  .scene-left {
+    top: 4.5rem;
+    width: calc(100% - 2 * var(--m));
+  }
+
+  .scene-bubble {
+    width: min(26rem, 100%);
+  }
+
+  /* La escena necesita sitio: sin la pista (los puntos que laten ya invitan a pulsar), sin el texto tecleado de la burbuja
+     ni sus interruptores (siguen en el menú de Buddy). */
+  .scene-hint,
+  .scene-away,
+  .scene-toggles,
+  .scene-bubble-text {
+    display: none;
+  }
+
+  .scene-card-body {
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .scene-actions > :nth-child(n + 3) {
+    display: none;
+  }
+
+  /* La carga va en el hueco de la escena, bajo la ficha (en el centro quedaba medio tapada por ella). */
+  .scene-loading {
+    top: 66%;
+  }
+}
+
+/* ---- Móvil en horizontal y ventanas muy bajas ----
+   La escena ocupa justo la pantalla (con 620 px de suelo, el escritorio quedaba bajo el pliegue), la ventana de presentación
+   es una columna estrecha y la burbuja se va: el tour sigue en los atajos del menú. */
+@media (max-height: 520px) {
+  .scene-hero {
+    min-height: 100dvh;
+  }
+
+  .scene-left {
+    top: 5rem;
+    width: min(28rem, 62%);
+  }
+
+  /* La carga, en la franja libre de la derecha (la ficha ocupa la columna izquierda). */
+  .scene-loading {
+    left: calc(50% + min(14rem, 31%));
+    width: min(17rem, calc(38% - 2 * var(--m)));
+  }
+
+  .scene-bubble,
+  .scene-tagline,
+  .scene-hint,
+  .scene-away {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .scene-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+  }
+
+  .scene-window {
+    max-height: 82dvh;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .scene-window.is-max {
+    max-height: 94dvh;
+  }
+
+  .scene-dialog:has(.scene-window.is-max) {
+    width: 100%;
+  }
+
+  /* La hoja sube desde abajo y se va hacia abajo (también al minimizar). */
+  .scene-dialog:not([open]) {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  .scene-window-close {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  @starting-style {
+    .scene-dialog[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-spot-dot {
+    animation: none;
+  }
+
+  .scene-canvas {
+    transition: none;
+  }
+}

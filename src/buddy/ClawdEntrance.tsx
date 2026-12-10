@@ -490,7 +490,7 @@ export function ClawdEntrance({ kind, screen = false, mood, finish = false, onLa
             animate={pixels && !landed && !reduce ? { opacity: 0, scale: 0.9 } : { opacity: 1, scale: 1 }}
             transition={pixels ? { type: "spring", stiffness: 300, damping: 12 } : { duration: 0 }}
           >
-            <BuddyAvatar mood={landed ? mood : ENTRANCE_MOOD[kind]} className="size-full" />
+            <BuddyAvatar mood={landed ? mood : ENTRANCE_MOOD[kind]} className="size-full" solid={14} />
           </motion.div>
         </div>
       </div>

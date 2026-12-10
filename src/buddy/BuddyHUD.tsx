@@ -2,7 +2,7 @@
  * Capa fija de Buddy, común a los dos modos de ruta:
  *  - región viva `sr-only` que anuncia cada mensaje una sola vez,
  *  - píldora de "Buddy dormido" cuando está minimizado,
- *  - la barra de ruta inferior en modo "track" (móvil, tablet, movimiento reducido).
+ *  - el carril vertical en modo "rail" (móvil) o la barra de ruta inferior en modo "track" (tablet, escritorio con movimiento reducido).
  * En modo "lanes", Clawd y su burbuja los dibuja `RouteBuddy` dentro de <main>.
  */
 import { motion } from "motion/react";
@@ -14,15 +14,17 @@ import { RouteTrack } from "@/buddy/RouteTrack";
 
 export function BuddyHUD() {
   const { stage, view, minimized, setMinimized } = useBuddy();
-  if (stage !== "hud") return null;
+  const docked = stage === "hud";
 
   return (
     <>
-      <p className="sr-only" aria-live="polite" aria-atomic="true">
-        {minimized ? "" : viewToSpeech(view)}
-      </p>
+      {docked && (
+        <p className="sr-only" aria-live="polite" aria-atomic="true">
+          {minimized ? "" : viewToSpeech(view)}
+        </p>
+      )}
 
-      {minimized ? (
+      {docked && minimized && (
         <motion.button
           type="button"
           initial={{ opacity: 0, scale: 0.8 }}
@@ -34,9 +36,9 @@ export function BuddyHUD() {
           <BuddyAvatar mood="sleep" bare className="size-10" />
           Buddy
         </motion.button>
-      ) : (
-        <RouteTrack />
       )}
+      {/* El carril del móvil se dibuja desde el hero (ver RouteTrack); lo demás, solo con Clawd ya en la ruta. */}
+      <RouteTrack />
     </>
   );
 }

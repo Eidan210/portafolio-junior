@@ -12,6 +12,63 @@
       drop-shadow(0 10px 18px rgb(0 0 0 / 0.45));
   }
 
+  /*
+   * Clawd en 3D (`BuddyAvatar solid`): el mismo fotograma apilado en capas a distintas profundidades. El contenedor mide
+   * en `cqw` (anchura del propio Clawd) para que el grosor escale con él, sea de 46 o de 240 px.
+   * Los filtros solo van en las hojas (cada capa): un `filter` en el escenario aplanaría la escena 3D.
+   */
+  .clawd3d {
+    container-type: inline-size;
+  }
+
+  .clawd3d-scene {
+    position: absolute;
+    inset: 0;
+    perspective: 240cqw;
+    /* Centro de perspectiva sobre el cuerpo (el arte ocupa la parte baja del lienzo), no sobre el lienzo vacío. */
+    perspective-origin: 50% 66%;
+  }
+
+  .clawd3d-stage {
+    --thick: 26cqw; /* grosor total del bloque */
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    /* Pivota sobre el cuerpo, no sobre el centro del lienzo (arriba hay aire para el sombrero). */
+    transform-origin: 50% 69%;
+    transform: rotateX(-6deg) rotateY(-16deg);
+    animation: clawd3d-sway 6s ease-in-out infinite;
+  }
+
+  .clawd3d-stage.is-walking {
+    animation: clawd3d-sway-walk 0.9s ease-in-out infinite;
+  }
+
+  /* Fuera de pantalla no hay nada que animar. */
+  .clawd3d-stage:not([data-live]) {
+    animation-play-state: paused;
+  }
+
+  .clawd3d-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    object-fit: contain;
+    backface-visibility: hidden;
+    /* Cada capa desplazada en profundidad; --z va de -(n-1)/2 a +(n-1)/2 y el grosor se reparte entre las capas. */
+    transform: translateZ(calc(var(--z) * var(--thick) / (var(--n, 10) - 1)));
+    /* Costados en sombra: la capa de atrás es la más oscura. */
+    filter: brightness(calc(0.42 + 0.58 * var(--t)));
+  }
+
+  /* El contorno claro y la sombra paralela, solo en la cara delantera (los costados quedan limpios). */
+  .clawd3d-layer.is-front {
+    filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.95)) drop-shadow(0 0 1px rgb(255 255 255 / 0.6))
+      drop-shadow(0 10px 18px rgb(0 0 0 / 0.45));
+  }
+
   .clawd-aura {
     background: radial-gradient(circle, color-mix(in srgb, var(--aura) 55%, transparent), transparent 65%);
     animation: clawd-pulse 3.6s ease-in-out infinite;
@@ -89,6 +146,16 @@
 @keyframes clawd-walk {
   0% { transform: translateY(0) rotate(-4deg); }
   100% { transform: translateY(-9%) rotate(4deg); }
+}
+
+@keyframes clawd3d-sway {
+  0%, 100% { transform: rotateX(-6deg) rotateY(-24deg); }
+  50% { transform: rotateX(-3deg) rotateY(24deg); }
+}
+
+@keyframes clawd3d-sway-walk {
+  0%, 100% { transform: rotateX(-6deg) rotateY(-14deg); }
+  50% { transform: rotateX(-6deg) rotateY(14deg); }
 }
 
 /* Solo escala: el centrado lo da `-translate-x-1/2` (propiedad `translate`, que se suma a `transform`). */
@@ -184,4 +251,16 @@
 @keyframes flag-wave {
   0%, 100% { transform: skewY(0deg) scaleX(1); }
   50% { transform: skewY(-8deg) scaleX(0.92); }
+}
+
+/*
+ * Movimiento reducido: la regla global congela las animaciones en su ÚLTIMO fotograma, y para Clawd 3D eso sería una pose
+ * torcida a 24°. Se queda quieto en un tres cuartos suave (todavía se ve el volumen), no en el extremo del vaivén.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) .clawd3d-stage,
+  html:not(.motion-ok) .clawd3d-stage.is-walking {
+    animation: none;
+    transform: rotateX(-6deg) rotateY(-16deg);
+  }
 }

@@ -8,8 +8,10 @@
  *
  * Todo en la paleta de Anthropic. El scroll desplaza las brasas con parallax.
  * Coste: ~200 fillRect por cuadro, a FPS_CAP como mucho y sin repintar mientras
- * hay scroll (PAUSE_ON_SCROLL). Se pausa con la pestaña oculta; con movimiento
- * reducido, en pantallas táctiles o con 4 núcleos o menos pinta un único cuadro estático.
+ * hay scroll (PAUSE_ON_SCROLL). Se pausa con la pestaña oculta y mientras la cámara de
+ * la escena está fuera de casa (`data-scene-cam` en <html>: el hero 3D o el escritorio
+ * lo tapan entero); con movimiento reducido, en pantallas táctiles o con 4 núcleos o
+ * menos pinta un único cuadro estático.
  */
 import { useEffect, useRef } from "react";
 
@@ -44,7 +46,7 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     const active = new Set<number>();
     let embers: Ember[] = [];
     let stars: Star[] = [];
-    let comets: Comet[] = [];
+    const comets: Comet[] = [];
     let nextComet = performance.now() + rand(3000, 6000);
     let raf = 0;
     let last = performance.now();
@@ -53,6 +55,12 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     const estatico = reduced || window.matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 2;
     let pausado = false;
     let fin = 0;
+    // El scroll se lee en su evento: leer `window.scrollY` al pintar obligaba al navegador a recalcular estilos a mitad
+    // de cuadro (y otra vez al final) en cada cuadro.
+    let scroll = window.scrollY;
+    // Cámara de la escena fuera de casa (vuela o está dentro de una pantalla): no hay nada de este lienzo a la vista.
+    const html = document.documentElement;
+    let tapado = html.hasAttribute("data-scene-cam");
 
     const resize = () => {
       const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
@@ -115,7 +123,6 @@ export function PixelField({ reduced }: { reduced: boolean }) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const t = now / 1000;
-      const scroll = window.scrollY;
       ctx.clearRect(0, 0, w, h);
 
       // Cuadrícula reactiva: cada celda guarda energía que decae; solo se recorren las activas.
@@ -179,7 +186,10 @@ export function PixelField({ reduced }: { reduced: boolean }) {
         });
         nextComet = now + rand(5500, 11000);
       }
-      comets = comets.filter((c) => c.x > -80 && c.x < w + 80 && c.y < h + 80);
+      // Fuera los que ya salieron, en la misma lista (sin crear otra en cada cuadro) y en el mismo orden.
+      let kept = 0;
+      for (const c of comets) if (c.x > -80 && c.x < w + 80 && c.y < h + 80) comets[kept++] = c;
+      comets.length = kept;
       for (const c of comets) {
         c.x += c.vx * dt;
         c.y += c.vy * dt;
@@ -195,7 +205,7 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     };
 
     const loop = (now: number) => {
-      if (pausado) {
+      if (pausado || tapado) {
         raf = 0;
         return;
       }
@@ -208,7 +218,7 @@ export function PixelField({ reduced }: { reduced: boolean }) {
       cancelAnimationFrame(raf);
       last = performance.now();
       if (estatico) draw(last, false);
-      else if (!pausado) raf = requestAnimationFrame(loop);
+      else if (!pausado && !tapado) raf = requestAnimationFrame(loop);
     };
 
     const onResize = () => {
@@ -229,6 +239,7 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     // Con movimiento completo el lienzo se congela mientras la página se desplaza: repintarlo a cada
     // cuadro compite con el repintado de las tarjetas de vidrio que están encima.
     const onScroll = () => {
+      scroll = window.scrollY;
       if (reduced) {
         draw(performance.now(), false);
         return;
@@ -245,6 +256,16 @@ export function PixelField({ reduced }: { reduced: boolean }) {
       }, PAUSE_ON_SCROLL);
     };
 
+    // Al volver la cámara, sigue donde lo dejó (el último cuadro se queda pintado mientras tanto).
+    const cover = new MutationObserver(() => {
+      const now = html.hasAttribute("data-scene-cam");
+      if (now === tapado) return;
+      tapado = now;
+      if (tapado) cancelAnimationFrame(raf);
+      else if (!document.hidden) start();
+    });
+    cover.observe(html, { attributes: true, attributeFilter: ["data-scene-cam"] });
+
     resize();
     start();
     window.addEventListener("resize", onResize);
@@ -255,6 +276,7 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(fin);
+      cover.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("pointerleave", onLeave);

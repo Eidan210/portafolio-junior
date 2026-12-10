@@ -6,8 +6,11 @@ import { useReducedMotionConfig } from "motion/react";
  * completo se anuncia una sola vez en la región viva del HUD, así el lector de
  * pantalla no lee cada fotograma parcial. Las letras las escribe este
  * componente en el DOM, no React: teclear no provoca un render cada 18 ms.
+ *
+ * `lead` es un título en negrita que abre el mismo párrafo (ya escrito, no se teclea): los avisos de una fila lo juntan
+ * con el texto en vez de apilarlo encima.
  */
-export function Typewriter({ text, speed = 18 }: { text: string; speed?: number }) {
+export function Typewriter({ text, lead, speed = 18 }: { text: string; lead?: string; speed?: number }) {
   const reduce = useReducedMotionConfig();
   const typedRef = useRef<HTMLSpanElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
@@ -36,10 +39,15 @@ export function Typewriter({ text, speed = 18 }: { text: string; speed?: number 
 
   // Ambas capas comparten celda de grid: el texto invisible reserva la altura
   // final y la burbuja no "salta" mientras se escribe.
+  const leadEl = lead ? <strong className="mr-1 font-display font-bold">{lead} </strong> : null;
   return (
     <span aria-hidden="true" className="grid">
-      <span className="invisible [grid-area:1/1]">{text}</span>
+      <span className="invisible [grid-area:1/1]">
+        {leadEl}
+        {text}
+      </span>
       <span className="[grid-area:1/1]">
+        {leadEl}
         <span ref={typedRef} />
         <span ref={caretRef} className="typing-caret" />
       </span>

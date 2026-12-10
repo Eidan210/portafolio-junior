@@ -14,9 +14,11 @@ import { Projects } from "@/components/Projects";
 import { Skills } from "@/components/Skills";
 import { XmasDecor } from "@/components/XmasDecor";
 import { useHashLanding } from "@/lib/useHashLanding";
+import { useOffscreenPause } from "@/lib/offscreen";
 
 export function App() {
   useHashLanding();
+  useOffscreenPause();
   return (
     // BuddyProvider envuelve la app en MotionConfig con la preferencia de movimiento efectiva.
     <BuddyProvider>

@@ -30,7 +30,7 @@ const probeState = (greetings: readonly string[]): ParachuteState | null => {
   const cx = r.left + r.width / 2;
   const footer = document.querySelector("[data-landing]");
   const track = visibleTop(document.querySelector("[data-route-track]"));
-  const bubble = visibleTop(document.querySelector(`[data-route-track] [aria-label="Mensaje de Buddy"]`), cx);
+  const bubble = visibleTop(document.querySelector(`:is([data-route-track], [data-route-bubble]) [aria-label="Mensaje de Buddy"]`), cx);
 
   let ground: number | null = Math.min(
     footer ? footer.getBoundingClientRect().top : Infinity,

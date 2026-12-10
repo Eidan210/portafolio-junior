@@ -9,6 +9,7 @@ import {
   composeMessage,
   gmailComposeUrl,
   mailtoUrl,
+  quickMailUrl,
   isPhone,
   openInNewTab,
   launchApp,
@@ -725,4 +726,15 @@ test("24. Un sustituto UTF-16 suelto no rompe las URLs: pasa a U+FFFD y los pare
   assert.ok(subject.endsWith("Ana \uFFFD"));
   assert.ok(body.includes("Hola \uFFFD y un emoji 😀"));
   assert.ok(gmailComposeUrl("eidan@example.com", fields).includes(encodeURIComponent("😀")));
+});
+
+test("25. quickMailUrl: Gmail web en escritorio y mailto: en teléfono, sin asunto ni cuerpo", () => {
+  const to = "eidan+portafolio@example.com";
+  const web = new URL(quickMailUrl(to, false));
+  assert.strictEqual(web.origin + web.pathname, "https://mail.google.com/mail/");
+  assert.strictEqual(web.searchParams.get("view"), "cm");
+  assert.strictEqual(web.searchParams.get("to"), to, "el «+» del destinatario no se convierte en espacio");
+  assert.strictEqual(web.searchParams.get("su"), null);
+  assert.strictEqual(web.searchParams.get("body"), null);
+  assert.strictEqual(quickMailUrl(to, true), `mailto:${to}`);
 });
