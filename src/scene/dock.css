@@ -1,0 +1,358 @@
+/*
+ * ---- Barra de tareas (dock) del hero con escena 3D ----
+ * Vidrio oscuro como la ficha y la burbuja, iconos con degradado y brillo interior, y la magnificación de macOS: cada
+ * icono lee `--m` (0 a 1, la cercanía del cursor, que pone SceneDock.tsx) y crece en ancho; el alto sigue por
+ * `aspect-ratio`. La barra tiene alto fijo: lo que crece sobresale hacia arriba, no empuja la escena.
+ * Dónde se coloca (centro de la pantalla, hueco libre junto a la columna izquierda, o abajo del todo en móvil) se decide
+ * al final de este archivo.
+ */
+
+/* Se centra con flex en vez de con `transform`: el minificador (Lightning CSS) funde `translate` dentro de `transform`
+   cuando conviven en la misma regla, y entonces el desplazamiento de entrada se quedaba puesto para siempre. */
+.dock {
+  --tile: 3.125rem;
+  position: absolute;
+  z-index: 3;
+  bottom: var(--m);
+  left: var(--m);
+  right: var(--m);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Entra con la escena ya lista: sube desde abajo con un muelle suave. */
+.dock {
+  translate: 0 1.75rem;
+  opacity: 0;
+  transition:
+    translate 0.8s cubic-bezier(0.34, 1.3, 0.5, 1) 0.15s,
+    opacity 0.5s ease 0.15s;
+}
+
+.scene-stage[data-ready] ~ .dock {
+  translate: 0 0;
+  opacity: 1;
+}
+
+.dock-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+  height: calc(var(--tile) + 1.375rem);
+  padding: 0.6875rem 0.75rem;
+  border-radius: 1.625rem;
+  background: rgb(28 27 25 / 0.62);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 20px 44px -12px rgb(0 0 0 / 0.5),
+    0 4px 12px rgb(0 0 0 / 0.22);
+  pointer-events: auto;
+}
+
+.dock-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dock-group > li {
+  display: flex;
+  min-width: 0;
+}
+
+.dock-sep {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: calc(var(--tile) * 0.72);
+  margin-inline: 0.125rem;
+  background: rgb(255 255 255 / 0.2);
+}
+
+/* ---------- Iconos ---------- */
+.dock-tile {
+  --m: 0;
+  position: relative;
+  display: grid;
+  flex: 0 1 auto;
+  place-items: center;
+  width: calc(var(--tile) * (1 + var(--m) * 0.62));
+  min-width: 2.25rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 24%;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(160deg, #4a4742, #262522);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.38),
+    inset 0 -2px 4px rgb(0 0 0 / 0.24),
+    0 7px 14px -5px rgb(0 0 0 / 0.5);
+  transition: width 0.1s ease-out;
+}
+
+.dock-tile:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.dock-tile:active {
+  filter: brightness(0.86);
+}
+
+.dock-glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.dock-glyph svg {
+  width: 52%;
+  height: 52%;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3));
+}
+
+.dock-clawd {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.dock-tile[data-tone="orange"] {
+  background: linear-gradient(160deg, #f4b69b, #d97757 58%, #bf5d3b);
+}
+.dock-tile[data-tone="sky"] {
+  background: linear-gradient(160deg, #adcdeb, #6a9bcc 58%, #4b7aab);
+}
+.dock-tile[data-tone="olive"] {
+  background: linear-gradient(160deg, #c3d5a6, #788c5d 58%, #5c6f44);
+}
+.dock-tile[data-tone="amber"] {
+  background: linear-gradient(160deg, #f1d2b1, #d4a27f 58%, #b58260);
+}
+.dock-tile[data-tone="card"] {
+  background: linear-gradient(160deg, #f4b69b, #d97757 70%);
+}
+.dock-tile[data-tone="night"] {
+  background: linear-gradient(160deg, #7f88ea, #353b86 72%);
+}
+.dock-tile[data-tone="night"][data-on] {
+  color: #5a3a08;
+  background: linear-gradient(160deg, #ffe7a6, #f2a93b 72%);
+}
+.dock-tile[data-tone="night"][data-on] .dock-glyph svg {
+  filter: none;
+}
+.dock-tile[data-social="github"] {
+  background: linear-gradient(160deg, #424a53, #161b22 72%);
+}
+.dock-tile[data-social="linkedin"] {
+  background: linear-gradient(160deg, #3f93e3, #0a66c2 72%);
+}
+.dock-tile[data-social="gmail"] {
+  background: linear-gradient(160deg, #f67d72, #ea4335 72%);
+}
+.dock-tile[data-social="cv"] {
+  color: #3a3733;
+  background: linear-gradient(160deg, #fffdf6, #e2dfd3 72%);
+}
+.dock-tile[data-social="cv"] .dock-glyph svg {
+  filter: none;
+}
+
+/* ---------- Rótulo ---------- */
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 0.7rem);
+  left: 50%;
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.6rem;
+  background: rgb(28 27 25 / 0.94);
+  color: var(--color-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.16),
+    0 8px 20px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  translate: -50% 4px;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    translate 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dock-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 1px;
+  background: inherit;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+.dock-tile:hover .dock-tip,
+.dock-tile:focus-visible .dock-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+@media (hover: none) {
+  .dock-tip {
+    display: none;
+  }
+}
+
+/* ---------- Puntito de ventana abierta o minimizada ---------- */
+.dock-dot {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 0.2s ease;
+}
+
+.dock-tile[data-running] .dock-dot {
+  opacity: 1;
+}
+
+/* ---------- Rebote al abrir (como al lanzar una app) ---------- */
+.dock-tile[data-bounce] {
+  animation: dock-bounce 0.85s cubic-bezier(0.28, 0.84, 0.42, 1) 1;
+}
+
+@keyframes dock-bounce {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  22% {
+    translate: 0 -0.95rem;
+  }
+  44% {
+    translate: 0 0;
+  }
+  62% {
+    translate: 0 -0.42rem;
+  }
+  80% {
+    translate: 0 0;
+  }
+}
+
+/* El icono de la ficha oculta aparece con un salto de escala. */
+.dock-arrive {
+  animation: dock-arrive 0.55s cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+
+@keyframes dock-arrive {
+  from {
+    opacity: 0;
+    scale: 0.2;
+    translate: 0 1rem;
+  }
+}
+
+/* ---------- Colocación ----------
+ * La burbuja de Buddy ocupa la esquina inferior izquierda (hasta ~23 rem desde el borde); el dock se coloca donde sobra sitio. */
+
+/* Pantallas medianas en horizontal: el dock se centra en el hueco libre a la derecha de la columna izquierda. */
+@media (max-width: 1279px) and (min-aspect-ratio: 106/100) {
+  .dock {
+    left: calc(var(--m) + 22.5rem);
+    right: var(--m);
+  }
+
+  .dock-bar {
+    margin-inline: auto;
+  }
+
+  /* La pista de uso sube sobre el dock en vez de pelear por la esquina. */
+  .scene-hint,
+  .scene-away {
+    bottom: calc(var(--m) + var(--tile, 3.125rem) + 2.25rem);
+  }
+}
+
+@media (max-width: 1023px) and (min-aspect-ratio: 106/100) {
+  .dock {
+    --tile: 2.75rem;
+  }
+}
+
+/* Vertical y móvil: el dock va abajo del todo y la columna izquierda (ficha + burbuja) sube para dejarle sitio. */
+@media (max-width: 767px), (max-aspect-ratio: 105/100) {
+  .dock {
+    --tile: 2.75rem;
+    left: var(--m);
+    right: var(--m);
+  }
+
+  .dock-bar {
+    margin-inline: auto;
+    gap: 0.375rem;
+    padding-inline: 0.625rem;
+  }
+
+  .dock-group {
+    gap: 0.375rem;
+  }
+
+  .scene-left {
+    bottom: calc(var(--m) + var(--tile, 2.75rem) + 2.5rem);
+  }
+}
+
+/* Ventanas muy bajas (móvil en horizontal): sin burbuja, el dock va en el hueco a la derecha de la ficha. */
+@media (max-height: 520px) and (min-aspect-ratio: 106/100) {
+  .dock {
+    --tile: 2.5rem;
+    left: calc(min(28rem, 62%) + 2 * var(--m));
+    right: var(--m);
+  }
+
+  .dock-bar {
+    margin-inline: auto;
+    gap: 0.375rem;
+  }
+
+  .scene-left {
+    bottom: var(--m);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-ok) .dock {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  html:not(.motion-ok) .dock-tile[data-bounce],
+  html:not(.motion-ok) .dock-arrive {
+    animation: none;
+  }
+}

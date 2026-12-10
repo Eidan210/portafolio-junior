@@ -17,8 +17,33 @@ import { XmasTree } from "@/components/XmasTree";
 import type { CSSProperties } from "react";
 import type { Project } from "@/lib/types";
 
-/** La terminal en vivo (y Pyodide o el JS compilado de cada programa) solo se descarga al abrirla. */
-const LiveTerminalDialog = lazy(() => import("@/components/LiveTerminalDialog"));
+type LiveModule = typeof import("@/components/LiveTerminalDialog");
+
+/**
+ * La terminal en vivo solo se descarga al pasar por su botón o al abrirla (Pyodide o el JS compilado de cada programa,
+ * aún después: al ejecutarlo). Ya descargada se pinta directa: `React.lazy` suspende siempre en su primer render y React 19
+ * retiene 300 ms lo que sustituye a un `fallback` recién mostrado (ver `@/os/lazy`), así que el diálogo tardaba en
+ * aparecer tras el clic. Se elige al abrir y se guarda en el estado: cambiar de una a otra con el diálogo abierto lo
+ * volvería a montar.
+ */
+let liveLoaded: LiveModule["default"] | null = null;
+let liveLoading: Promise<LiveModule> | null = null;
+const loadLive = (): Promise<LiveModule> =>
+  (liveLoading ??= import("@/components/LiveTerminalDialog").then(
+    (m) => {
+      liveLoaded = m.default;
+      return m;
+    },
+    (error: unknown) => {
+      liveLoading = null;
+      throw error;
+    },
+  ));
+const LazyLiveTerminal = lazy(loadLive);
+type LiveView = LiveModule["default"] | typeof LazyLiveTerminal;
+const preloadLive = () => {
+  loadLive().catch(() => undefined);
+};
 
 const FEATURED_TAG = { "--tag-fg": "var(--color-claude-light)", "--tag-bg": "rgb(217 119 87 / 0.14)" } as CSSProperties;
 
@@ -81,7 +106,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
   const featured = index === 0;
 
   const [studyOpen, setStudyOpen] = useState(false);
-  const [liveOpen, setLiveOpen] = useState(false);
+  const [Live, setLive] = useState<LiveView | null>(null);
 
   const askBuddy = () => {
     setMinimized(false);
@@ -162,7 +187,9 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
             {project.live && (
               <button
                 type="button"
-                onClick={() => setLiveOpen(true)}
+                onClick={() => setLive(() => liveLoaded ?? LazyLiveTerminal)}
+                onPointerEnter={preloadLive}
+                onFocus={preloadLive}
                 aria-haspopup="dialog"
                 aria-label={liveCopy.openAria(project.title)}
                 className="btn btn-ghost !min-h-10 !border-olive/50 !bg-olive/15 !px-3.5 !text-sm hover:!bg-olive/25"
@@ -187,9 +214,9 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
         </div>
       </TiltCard>
       <CaseStudyDialog project={project} open={studyOpen} onClose={() => setStudyOpen(false)} />
-      {liveOpen && (
+      {Live && (
         <Suspense fallback={null}>
-          <LiveTerminalDialog project={project} onClose={() => setLiveOpen(false)} />
+          <Live project={project} onClose={() => setLive(null)} />
         </Suspense>
       )}
     </>

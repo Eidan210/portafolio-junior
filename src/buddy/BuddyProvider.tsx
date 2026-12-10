@@ -3,8 +3,8 @@
  *
  *  - stage     "hero" (grande, en el hero) → "hud" (en su ruta).
  *  - routeMode "lanes": camina por carriles laterales (escritorio ≥ 1280 px con
- *              movimiento) · "track": barra de ruta inferior (móvil, tablet o
- *              movimiento reducido).
+ *              movimiento) · "rail": carril vertical a la izquierda (móvil) ·
+ *              "track": barra de ruta inferior (tablet o escritorio con movimiento reducido).
  *  - view      qué muestra la burbuja: texto, menú, FAQ, proyecto, tour…
  *  - mood      expresión derivada de la vista + "ambiente" de la sección activa.
  *  - visited   paradas de la ruta alcanzadas; compartido por ruta, menú y nav.
@@ -41,7 +41,7 @@ export type BuddyView =
   | { type: "tour"; index: number };
 
 type Stage = "hero" | "hud";
-export type RouteMode = "lanes" | "track";
+export type RouteMode = "lanes" | "track" | "rail";
 export type IntroPhase = "play" | "reveal" | "done";
 /** Rectángulo (viewport) del Clawd del hero en el momento de saltar a la ruta. */
 export type LaunchRect = { x: number; y: number; w: number; h: number };
@@ -187,7 +187,9 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     !reducedMotion && !skipIntro && window.matchMedia(DESKTOP_INTRO).matches && (!location.hash || location.hash === "#inicio") ? "play" : "done",
   );
   const wide = useMediaQuery("(min-width: 1280px)");
-  const routeMode: RouteMode = wide && !reducedMotion ? "lanes" : "track";
+  // Móvil: carril vertical a la izquierda (también con movimiento reducido: ahí Clawd salta de parada sin caminar).
+  const phone = useMediaQuery("(max-width: 767px)");
+  const routeMode: RouteMode = wide && !reducedMotion ? "lanes" : phone ? "rail" : "track";
   const reducedRef = useRef(reducedMotion);
   reducedRef.current = reducedMotion;
 
@@ -196,6 +198,7 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle("motion-ok", !reducedMotion);
     root.classList.toggle("route-lanes", routeMode === "lanes");
+    root.classList.toggle("route-rail", routeMode === "rail");
   }, [reducedMotion, routeMode]);
 
   const setFullMotion = useCallback((v: boolean) => {

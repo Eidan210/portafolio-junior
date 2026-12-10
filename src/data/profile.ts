@@ -1,8 +1,9 @@
 /**
  * Perfil personal. Fuente: CV `CV-Eidan-Carreno.pdf` y `Portafolio v3/data`
  * (verificado 2026-09-23); repos y contribuciones, de `github-stats.json`, que
- * el CI actualiza con la API de GitHub en cada build. Sin LinkedIn: confirmado por Eidan, se omite a
- * propósito — el CTA del hero no lo muestra.
+ * el CI actualiza con la API de GitHub en cada build. LinkedIn: antes se omitía a propósito; Eidan pidió
+ * ponerlo en la barra de tareas del inicio, y la URL no está en el CV ni en el repositorio. `linkedin` queda
+ * vacío hasta que la dé: con él vacío, el dock no pinta ese icono (nunca se inventa una URL).
  */
 import githubStats from "@/data/github-stats.json" with { type: "json" };
 import { pick } from "@/i18n/lang";
@@ -22,6 +23,8 @@ const es = {
     email: "eidanalexander210@gmail.com",
     githubUser: "Eidan210",
     github: "https://github.com/Eidan210",
+    /** URL completa del perfil de LinkedIn (https://www.linkedin.com/in/…); vacía = sin icono en el dock. */
+    linkedin: "",
     // Misma ruta que el sitio anterior: los enlaces ya compartidos al CV siguen funcionando.
     cv: "./cv/CV-Eidan-Carreno.pdf",
     availability: "Disponible para roles Junior · Pasantías · Proyectos",

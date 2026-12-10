@@ -336,8 +336,8 @@ export function Contact() {
         {contactUiCopy.description(profile.availability)}
       </SectionHeading>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-        <Reveal className="grid content-start gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+        <Reveal className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
           <button type="button" onClick={onCopy} className="glass glow-border flex items-center gap-4 rounded-3xl p-5 text-left transition-colors hover:bg-white/[0.08]">
             <span className={`grid size-11 shrink-0 place-items-center rounded-2xl transition-colors ${copied ? "bg-olive-light/20 text-olive-light" : "bg-claude/15 text-claude-light"}`}>
               <AnimatePresence mode="wait" initial={false}>

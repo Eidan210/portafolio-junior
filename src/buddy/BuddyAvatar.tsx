@@ -8,6 +8,11 @@
  * Los acentos del set (puntos, "zz", "?") son negros sobre transparente: el
  * contorno claro de `.clawd-img` los hace legibles sobre el fondo oscuro.
  *
+ * Con `solid` (los Clawd grandes: hero, entrada, rutas) se dibuja en 3D: el mismo fotograma apilado en capas a distintas
+ * profundidades, como un bloque de vóxeles, que se balancea en perspectiva. No hay WebGL ni librerías: son N `<img>` con
+ * `translateZ`, así que el cambio de fotograma, el sombrero y el contorno funcionan igual que en plano. El visitante
+ * puede apagarlo desde el menú de Buddy (`@/lib/clawd3d`) y todo vuelve a la versión plana.
+ *
  * En temporada (noviembre y diciembre) lleva un gorro de Navidad superpuesto como fondo (`santa-hat.ts`), detrás del dibujo;
  * con el easter egg «arthur», un sombrero de vaquero en su lugar (`@/lib/western`).
  */
@@ -17,6 +22,7 @@ import { useInView, useReducedMotionConfig } from "motion/react";
 import type { BuddyMood } from "@/lib/types";
 import { SANTA_HAT_SRC, SANTA_HAT_STYLE } from "@/buddy/santa-hat";
 import { useHatStyle } from "@/lib/western";
+import { useClawd3d } from "@/lib/clawd3d";
 
 const FRAMES = [
   "clawd",
@@ -114,10 +120,14 @@ type Props = {
   look?: Direction | null;
   /** Sin aura ni sombra: para miniaturas dentro de botones. */
   bare?: boolean;
+  /** Número de capas del volumen 3D (más capas, más lisos los costados; 6 para tamaños pequeños, 14 para el hero). Sin él, siempre plano. */
+  solid?: number;
 };
 
-export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", walking = null, look = null, bare = false }: Props) {
+export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", walking = null, look = null, bare = false, solid = 0 }: Props) {
   const reduce = useReducedMotionConfig();
+  const pref3d = useClawd3d();
+  const layers = pref3d ? solid : 0;
   const hat = useHatStyle(SANTA_HAT_STYLE);
   const ref = useRef<HTMLSpanElement>(null);
   // Fuera de pantalla no avanza el fotograma: cada instancia hacía un setState por tick aunque nadie la viera.
@@ -138,7 +148,7 @@ export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", wal
   const frame: Frame = facing ? WALK_FRAME[facing] : (seq.frames[tick % seq.frames.length] ?? "clawd");
 
   return (
-    <span ref={ref} className={`relative inline-grid place-items-center ${className}`} aria-hidden="true">
+    <span ref={ref} className={`relative inline-grid place-items-center ${layers ? "clawd3d" : ""} ${className}`} aria-hidden="true">
       {!bare && (
         <>
           <span className="clawd-aura absolute inset-[-12%] rounded-full" style={{ "--aura": AURA[mood] } as CSSProperties} />
@@ -146,7 +156,25 @@ export const BuddyAvatar = memo(function BuddyAvatar({ mood, className = "", wal
         </>
       )}
       <span className={`relative size-full ${walking ? "clawd-walk" : mood === "sleep" ? "clawd-breathe" : "clawd-bob"}`}>
-        <img src={src(frame)} alt="" draggable={false} className="clawd-img size-full select-none" style={hat} />
+        {layers ? (
+          <span className="clawd3d-scene">
+            <span className={`clawd3d-stage ${walking ? "is-walking" : ""}`} data-live={inView ? "" : undefined} style={{ "--n": layers } as CSSProperties}>
+              {Array.from({ length: layers }, (_, i) => (
+                <img
+                  key={i}
+                  src={src(frame)}
+                  alt=""
+                  draggable={false}
+                  className={`clawd3d-layer select-none ${i === layers - 1 ? "is-front" : ""}`}
+                  // --z: posición de la capa centrada en 0 (se multiplica por el grosor); --t: 0 detrás … 1 delante (sombreado).
+                  style={{ ...hat, "--z": i - (layers - 1) / 2, "--t": layers > 1 ? i / (layers - 1) : 1 } as CSSProperties}
+                />
+              ))}
+            </span>
+          </span>
+        ) : (
+          <img src={src(frame)} alt="" draggable={false} className="clawd-img size-full select-none" style={hat} />
+        )}
       </span>
     </span>
   );

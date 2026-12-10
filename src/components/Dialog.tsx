@@ -5,17 +5,21 @@
  * de fondo no hace scroll.
  */
 import { useEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   /** Id del título visible del diálogo. */
   labelledBy: string;
+  /** `window`: sin estilo propio (lo pone quien lo usa, p. ej. las ventanas de la escena 3D); mantiene foco, Esc y bloqueo de scroll. */
+  variant?: "default" | "window";
+  /** Variables CSS del `<dialog>` (las ventanas de la escena las usan para saber de dónde nacen). */
+  style?: CSSProperties;
   children: ReactNode;
 };
 
-export function Dialog({ open, onClose, labelledBy, children }: Props) {
+export function Dialog({ open, onClose, labelledBy, variant = "default", style, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   // Solo cierra un clic que empieza y termina en la capa de fondo: seleccionar texto del panel y soltar fuera no cuenta.
   const downOnBackdrop = useRef(false);
@@ -40,6 +44,7 @@ export function Dialog({ open, onClose, labelledBy, children }: Props) {
     <dialog
       ref={ref}
       aria-labelledby={labelledBy}
+      style={style}
       onClose={onClose}
       // El <dialog> no tiene padding propio: un evento cuyo destino es él mismo cayó en la capa de fondo.
       onPointerDown={(e) => {
@@ -49,9 +54,13 @@ export function Dialog({ open, onClose, labelledBy, children }: Props) {
         if (downOnBackdrop.current && e.target === e.currentTarget) onClose();
         downOnBackdrop.current = false;
       }}
-      className="app-dialog m-auto max-h-[min(90dvh,52rem)] w-[min(44rem,calc(100%-2rem))] overflow-hidden rounded-3xl border border-white/10 bg-ink p-0 text-fg shadow-2xl backdrop:bg-ink/80"
+      className={
+        variant === "window"
+          ? "app-dialog scene-dialog"
+          : "app-dialog m-auto max-h-[min(90dvh,52rem)] w-[min(44rem,calc(100%-2rem))] overflow-hidden rounded-3xl border border-white/10 bg-ink p-0 text-fg shadow-2xl backdrop:bg-ink/80"
+      }
     >
-      <div className="max-h-[inherit] overflow-y-auto overscroll-contain p-6 sm:p-8">{children}</div>
+      {variant === "window" ? children : <div className="max-h-[inherit] overflow-y-auto overscroll-contain p-6 sm:p-8">{children}</div>}
     </dialog>
   );
 }

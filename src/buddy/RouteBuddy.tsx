@@ -26,12 +26,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import type { Direction } from "@/buddy/BuddyAvatar";
 import { BuddyBubble } from "@/buddy/BuddyBubble";
+import { isAutoNote } from "@/lib/island";
 import { SECTION_IDS, useBuddy } from "@/buddy/BuddyProvider";
+import type { BuddyView } from "@/buddy/BuddyProvider";
 import { buddyUiCopy } from "@/data/ui";
 import { FxLayer } from "@/buddy/fx";
 import { PixelFlag, PixelSpark } from "@/buddy/pixel-props";
 import { XmasRouteForest } from "@/components/XmasRouteForest";
-import { anchorYAt, buildRoute, effortAt, lengthAtEffort, lengthAtY, sampleAt } from "@/buddy/route-geometry";
+import { anchorYAt, buildRoute, contentBounds, effortAt, lengthAtEffort, lengthAtY, sampleAt } from "@/buddy/route-geometry";
 import type { Route, RouteSample, SectionBox, Side } from "@/buddy/route-geometry";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
 import { animateScroll, cancelScrollAnimation, easeInOutSine, jumpTo, watchScrollIntent } from "@/lib/scroll";
@@ -49,6 +51,10 @@ const CAMERA_STIFFNESS = 16;
 const DUST = { count: 8, spread: 36, size: 5, colors: ["#e8e6dc", "#b0aea5"], upward: true } as const;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/** Los comentarios automáticos de cada parada no se plantan junto a Clawd (a media pantalla tapaban títulos y tarjetas):
+ *  los dice la isla (`IslandNote`). En la burbuja junto a Clawd sale lo que pide el visitante (menú, tour, fichas). */
+const isPanel = (v: BuddyView) => !isAutoNote(v);
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 type Geo = { route: Route; width: number; height: number; size: number; mainTop: number; maxScroll: number };
@@ -92,16 +98,19 @@ export function RouteLayer() {
     const build = () => {
       const mainRect = main.getBoundingClientRect();
       const boxes: SectionBox[] = [];
-      let contentLeft = Infinity;
-      let contentRight = -Infinity;
+      const sides: { left: number; right: number }[] = [];
       for (const id of SECTION_IDS) {
         const el = document.getElementById(id);
         if (!el) continue;
         const r = el.getBoundingClientRect();
-        boxes.push({ id, top: r.top - mainRect.top, bottom: r.bottom - mainRect.top });
-        contentLeft = Math.min(contentLeft, r.left - mainRect.left);
-        contentRight = Math.max(contentRight, r.right - mainRect.left);
+        const left = r.left - mainRect.left;
+        const right = r.right - mainRect.left;
+        boxes.push({ id, top: r.top - mainRect.top, bottom: r.bottom - mainRect.top, bleed: left <= 1 && right >= mainRect.width - 1 });
+        sides.push({ left, right });
       }
+      // Carriles de 12rem como mínimo (los que abre `.route-lanes .shell`) si no hubiera ninguna sección con márgenes.
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const { left: contentLeft, right: contentRight } = contentBounds(sides, mainRect.width, 12 * rem);
       const laneWidth = contentLeft;
       // Clawd y la amplitud del camino escalan con el carril: más ancho, más grande y más juguetón.
       const size = clamp(laneWidth * 0.74, 112, 168);
@@ -543,7 +552,9 @@ export function RouteLayer() {
       <div ref={fxRootRef} className="absolute inset-0 overflow-visible" aria-hidden="true" />
 
       <div ref={walkerRef} className="absolute top-0 left-0 will-change-transform" style={{ width: size, height: size }}>
+        {/* Lo que pide el visitante (menú, tour, fichas) sí sale junto a Clawd, que es quien lo cuenta. */}
         <BuddyBubble
+          show={isPanel}
           origin={side === "right" ? "bottom right" : "bottom left"}
           className={`absolute bottom-[30%] max-h-[calc(72dvh-9rem)] w-[min(25rem,44vw)] ${side === "right" ? "right-[86%] rounded-br-md" : "left-[86%] rounded-bl-md"}`}
         />
@@ -557,7 +568,7 @@ export function RouteLayer() {
             className="pointer-events-auto relative size-full cursor-pointer opacity-0"
           >
             <span className="block size-full transition-transform duration-200 hover:scale-105">
-              <BuddyAvatar mood={shownMood} walking={walk} look={look} className="size-full" />
+              <BuddyAvatar mood={shownMood} walking={walk} look={look} className="size-full" solid={10} />
             </span>
             {muted && (
               <span className="absolute top-2 left-2 grid size-6 place-items-center rounded-full border border-white/15 bg-ink-2 text-subtle" title={buddyUiCopy.mutedTitle}>

@@ -30,6 +30,7 @@ import { Typewriter } from "@/buddy/Typewriter";
 import { SECTION_IDS, useBuddy, useBuddyActions, useBuddyMotion } from "@/buddy/BuddyProvider";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
 import { createDeck } from "@/lib/deck";
+import { setClawd3d, useClawd3d } from "@/lib/clawd3d";
 import type { BuddyView } from "@/buddy/BuddyProvider";
 
 /** Una baraja por carga de página: "Otra" recorre todos los datos antes de repetir y nunca da el mismo dos veces seguidas. */
@@ -79,6 +80,16 @@ export function MotionToggle({ className = "" }: { className?: string }) {
         hint={buddyUiCopy.motionHint}
         onToggle={() => setFullMotion(reducedMotion)}
       />
+    </div>
+  );
+}
+
+/** Interruptor de Clawd en 3D (activado por defecto): la preferencia se recuerda entre visitas (`@/lib/clawd3d`). */
+export function Clawd3DToggle({ className = "" }: { className?: string }) {
+  const on = useClawd3d();
+  return (
+    <div className={className}>
+      <Switch on={on} label={buddyUiCopy.clawd3dLabel} hint={buddyUiCopy.clawd3dHint} onToggle={() => setClawd3d(!on)} />
     </div>
   );
 }
@@ -251,6 +262,7 @@ function MenuView() {
 
       <div className="grid gap-0.5 border-t border-white/8 pt-1.5">
         <Switch on={!muted} label={buddyUiCopy.autoCommentsLabel} onToggle={() => setMuted(!muted)} />
+        <Clawd3DToggle />
         <MotionToggle />
         <p className="px-3 pt-1 text-[0.7rem] text-stone">{buddyUiCopy.menuShortcutHint}</p>
       </div>
@@ -449,8 +461,28 @@ function TourView({ index }: { index: number }) {
   );
 }
 
-function TextView({ view }: { view: Extract<BuddyView, { type: "text" }> }) {
+function TextView({ view, compact = false }: { view: Extract<BuddyView, { type: "text" }>; compact?: boolean }) {
   const { say } = useBuddyActions();
+  // Aviso de una fila (dentro de la isla): el título abre el texto en negrita y la acción queda a su lado. Apilar título,
+  // texto y botón hacía crecer la isla más allá del aire que las secciones dejan arriba y tapaba el encabezado de Contacto.
+  if (compact && (view.title || view.actions)) {
+    return (
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <p className="min-w-0 flex-1 text-sm leading-relaxed text-fg">
+          <Typewriter lead={view.title} text={view.text} />
+        </p>
+        {view.actions && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {view.actions.map((a) => (
+              <button key={a.label} type="button" className={smallBtn} onClick={a.run}>
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div>
       {view.title && <Heading>{view.title}</Heading>}
@@ -475,7 +507,8 @@ function TextView({ view }: { view: Extract<BuddyView, { type: "text" }> }) {
   );
 }
 
-export function BuddyPanel({ view }: { view: BuddyView }) {
+/** `compact`: la versión de una fila de las vistas de texto, para los avisos de Buddy dentro de la isla. */
+export function BuddyPanel({ view, compact = false }: { view: BuddyView; compact?: boolean }) {
   switch (view.type) {
     case "menu":
       return <MenuView />;
@@ -490,7 +523,7 @@ export function BuddyPanel({ view }: { view: BuddyView }) {
     case "tour":
       return <TourView index={view.index} />;
     case "text":
-      return <TextView view={view} />;
+      return <TextView view={view} compact={compact} />;
   }
 }
 

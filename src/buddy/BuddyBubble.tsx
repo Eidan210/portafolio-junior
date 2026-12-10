@@ -1,7 +1,10 @@
 /**
  * Burbuja de diálogo con sus controles (silenciar, minimizar, cerrar). La usan
- * tanto el HUD de esquina como Clawd caminando por la ruta; solo cambia dónde
- * se ancla (`className`) y desde qué esquina crece (`origin`).
+ * Clawd caminando por la ruta (carriles, barra y carril del móvil); solo cambia
+ * dónde se ancla (`className`) y desde qué esquina crece (`origin`).
+ *
+ * `show` filtra las vistas que le tocan: con la isla ancha los avisos automáticos los dice la isla (`IslandNote`, con
+ * sus propios temporizadores) y la burbuja se queda con lo que pide el visitante.
  */
 import { AnimatePresence, animate, motion, useReducedMotionConfig } from "motion/react";
 import { ChevronLeft, MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";
@@ -10,31 +13,35 @@ import { buddyUiCopy } from "@/data/ui";
 import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { BuddyPanel, viewKey } from "@/buddy/BuddyPanel";
 import { useBuddy } from "@/buddy/BuddyProvider";
+import type { BuddyView } from "@/buddy/BuddyProvider";
 
 const iconBtn =
   "grid size-8 place-items-center rounded-full text-subtle transition-colors hover:bg-white/10 hover:text-fg";
 
-type Props = { className?: string; origin: string };
+type Props = { className?: string; origin: string; show?: (view: BuddyView) => boolean };
 
-export function BuddyBubble({ className = "", origin }: Props) {
+export function BuddyBubble({ className = "", origin, show }: Props) {
   const { view, muted, minimized, mood, say, close, setMuted, setMinimized } = useBuddy();
   const reduce = useReducedMotionConfig();
   const [holding, setHolding] = useState(false);
   const ref = useRef<HTMLElement>(null);
 
+  // Esta instancia solo existe para las vistas que `show` le deja: la otra ni pinta ni cuenta el tiempo.
+  const visible = Boolean(view) && !minimized && (!show || (view !== null && show(view)));
+
   // Los comentarios automáticos se retiran solos; hover o foco dentro de la burbuja pausan la cuenta.
   useEffect(() => {
-    if (!view || view.type !== "text" || !view.auto || holding) return;
+    if (!visible || !view || view.type !== "text" || !view.auto || holding) return;
     const t = window.setTimeout(close, 6500 + view.text.length * 35);
     return () => window.clearTimeout(t);
-  }, [view, holding, close]);
+  }, [visible, view, holding, close]);
 
   // Cerrarla con el puntero o el foco dentro la desmonta sin que lleguen pointerleave ni blur: la pausa
   // quedaba activa y los siguientes comentarios automáticos (p. ej. "Ruta completada", que en móvil
   // flota sobre el formulario de contacto) ya no se retiraban solos.
   useEffect(() => {
-    if (!view || minimized) setHolding(false);
-  }, [view, minimized]);
+    if (!visible) setHolding(false);
+  }, [visible]);
 
   // Clawd cruzó de carril y la burbuja cambia de lado: reaparece con un fundido en vez de teletransportarse.
   const lastOrigin = useRef(origin);
@@ -46,9 +53,18 @@ export function BuddyBubble({ className = "", origin }: Props) {
 
   const contentKey = view ? viewKey(view) : "";
 
+  const hold = {
+    onPointerEnter: () => setHolding(true),
+    onPointerLeave: () => setHolding(false),
+    onFocus: () => setHolding(true),
+    onBlur: (e: React.FocusEvent) => {
+      if (!ref.current?.contains(e.relatedTarget as Node | null)) setHolding(false);
+    },
+  };
+
   return (
     <AnimatePresence>
-      {view && !minimized && (
+      {visible && view && (
         <motion.section
           ref={ref}
           key="bubble"
@@ -58,12 +74,7 @@ export function BuddyBubble({ className = "", origin }: Props) {
           exit={{ opacity: 0, y: reduce ? 0 : 10, scale: reduce ? 1 : 0.94 }}
           transition={{ type: "spring", stiffness: 380, damping: 30 }}
           style={{ transformOrigin: origin }}
-          onPointerEnter={() => setHolding(true)}
-          onPointerLeave={() => setHolding(false)}
-          onFocus={() => setHolding(true)}
-          onBlur={(e) => {
-            if (!ref.current?.contains(e.relatedTarget as Node | null)) setHolding(false);
-          }}
+          {...hold}
           className={`glass buddy-bubble pointer-events-auto overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl p-4 pt-3 ${className}`}
         >
           <header className="mb-2 flex items-center gap-1">

@@ -17,7 +17,12 @@ import type { SectionId } from "@/lib/types";
 export type Side = "left" | "right";
 export type LaneStyle = "wave" | "zigzag" | "hops";
 
-export type SectionBox = { id: SectionId; top: number; bottom: number };
+/**
+ * Caja de una sección (en px de `<main>`). `bleed`: ocupa todo el ancho (la escena 3D del hero). No marca dónde está el
+ * contenido y, si es la primera, la siguiente sección sigue en su mismo carril: la ruta baja recta desde la escena en vez
+ * de cruzarla de lado a lado por debajo del dock (el primer cruce queda entre dos secciones normales, en hueco vacío).
+ */
+export type SectionBox = { id: SectionId; top: number; bottom: number; bleed?: boolean };
 export type Lanes = { left: number; right: number; amp: number };
 export type Station = { id: SectionId; index: number; len: number; x: number; y: number; side: Side };
 
@@ -128,21 +133,44 @@ function crossing(x1: number, y1: number, x2: number, y2: number): P[] {
   return pts;
 }
 
+/**
+ * Bordes del contenido (en px de `<main>`) para abrir los carriles a sus lados. Las secciones a sangre (la escena 3D del
+ * hero, de borde a borde) no cuentan: con ellas el contenido «empezaba» en 0 y los carriles caían sobre los bordes de la
+ * pantalla, con Clawd y los rótulos de las paradas cortados por la mitad. Si no queda ninguna, carriles de `fallback`.
+ */
+export function contentBounds(boxes: readonly { left: number; right: number }[], width: number, fallback: number): { left: number; right: number } {
+  let left = Infinity;
+  let right = -Infinity;
+  for (const b of boxes) {
+    if (b.left <= 1 && b.right >= width - 1) continue;
+    left = Math.min(left, b.left);
+    right = Math.max(right, b.right);
+  }
+  if (!Number.isFinite(left) || !Number.isFinite(right) || right - left < 1) return { left: fallback, right: width - fallback };
+  return { left: Math.max(0, left), right: Math.min(width, right) };
+}
+
 export function buildRoute(sections: readonly SectionBox[], lanes: Lanes, startY: number): Route | null {
   if (!sections.length) return null;
   const pts: P[] = [];
   const marks: { id: SectionId; index: number; at: number; x: number; y: number; side: Side }[] = [];
   const crossIdx: Array<[number, number]> = [];
 
+  // Tras un hero a sangre, la segunda sección repite carril (ver `SectionBox`) y desde ahí se alterna.
+  const shift = sections[0]?.bleed ? 1 : 0;
   sections.forEach((s, i) => {
-    const side: Side = i % 2 === 0 ? "right" : "left";
+    const side: Side = i === 0 || (i - shift) % 2 === 0 ? "right" : "left";
     const x = side === "right" ? lanes.right : lanes.left;
     const last = i === sections.length - 1;
     // El hero arranca donde cae el ancla con scroll 0: Clawd aparece ya en su parada.
     const y1 = i === 0 ? Math.min(startY, s.bottom - 160) : s.top + STATION_INSET;
     const y2 = Math.max(y1, last ? s.bottom - 40 : s.bottom - STATION_INSET);
     const prev = pts[pts.length - 1];
-    if (prev) {
+    if (prev && prev.x === x) {
+      // Mismo carril: sigue recto hacia abajo, sin arco ni voltereta.
+      const steps = Math.max(1, Math.ceil(Math.abs(y1 - prev.y) / STEP));
+      for (let k = 1; k <= steps; k++) pts.push({ x, y: prev.y + ((y1 - prev.y) * k) / steps, flip: 0, cross: 0 });
+    } else if (prev) {
       const from = pts.length;
       pts.push(...crossing(prev.x, prev.y, x, y1));
       crossIdx.push([from, pts.length - 1]);

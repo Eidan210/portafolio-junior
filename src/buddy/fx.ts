@@ -1,7 +1,8 @@
 /**
  * Efectos efímeros de la ruta (huellas, estela, ráfagas, confeti) con pools de
  * nodos DOM y la Web Animations API: cero re-renders de React y cero nodos
- * nuevos por efecto. Cada pool recicla sus elementos en anillo.
+ * nuevos por efecto. Cada pool recicla sus elementos en anillo y, al reciclar uno,
+ * cancela su animación anterior por referencia (sin consultar el estilo de la página).
  *
  * Las coordenadas son relativas al contenedor `root` (absoluto o fijo).
  */
@@ -15,6 +16,8 @@ export class FxLayer {
   private readonly dots: Pool<HTMLSpanElement>;
   private readonly ghosts: Pool<HTMLImageElement>;
   private readonly reduced: boolean;
+  /** Última animación de cada nodo del pool, para cancelarla al reciclarlo. */
+  private readonly running = new WeakMap<Element, Animation>();
 
   constructor(root: HTMLElement, opts: { dots?: number; ghosts?: number; reduced?: boolean } = {}) {
     this.reduced = opts.reduced ?? false;
@@ -39,8 +42,13 @@ export class FxLayer {
   private take<T extends HTMLElement>(pool: Pool<T>): T {
     const el = pool.els[pool.i % pool.els.length]!;
     pool.i += 1;
-    el.getAnimations().forEach((a) => a.cancel());
+    // Por su referencia: `getAnimations()` obligaría a recalcular el estilo de la página en cada huella.
+    this.running.get(el)?.cancel();
     return el;
+  }
+
+  private play(el: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions) {
+    this.running.set(el, el.animate(keyframes, options));
   }
 
   /** Huella pixel que se desvanece donde Clawd pisó. */
@@ -50,7 +58,8 @@ export class FxLayer {
     el.style.width = el.style.height = "6px";
     el.style.background = "#e8e6dc";
     const at = `translate(${x - 3}px, ${y - 3}px)`;
-    el.animate(
+    this.play(
+      el,
       [
         { opacity: 0.55, transform: `${at} scale(1)` },
         { opacity: 0, transform: `${at} scale(0.4)` },
@@ -71,7 +80,8 @@ export class FxLayer {
       el.style.background = colors[k % colors.length]!;
       const from = `translate(${x - size / 2}px, ${y - size / 2}px)`;
       const to = `translate(${x - size / 2 + Math.cos(angle) * dist}px, ${y - size / 2 + Math.sin(angle) * dist}px)`;
-      el.animate(
+      this.play(
+        el,
         [
           { opacity: 1, transform: `${from} scale(1)` },
           { opacity: 0, transform: `${to} scale(0.3)` },
@@ -94,7 +104,8 @@ export class FxLayer {
       el.style.width = el.style.height = `${size}px`;
       el.style.background = PALETTE[k % PALETTE.length]!;
       const base = (dx: number, dy: number, r: number) => `translate(${x + dx}px, ${y + dy}px) rotate(${r}deg)`;
-      el.animate(
+      this.play(
+        el,
         [
           { opacity: 1, transform: base(0, 0, 0) },
           { opacity: 1, transform: base(vx * 0.55, -up, spin * 0.5), offset: 0.35 },
@@ -112,7 +123,7 @@ export class FxLayer {
     img.src = src;
     img.style.width = img.style.height = `${size}px`;
     img.style.transform = `translate(${x}px, ${y}px) rotate(${rotate}deg)`;
-    img.animate([{ opacity: 0.32 }, { opacity: 0 }], { duration: 340, easing: "ease-out", fill: "forwards" });
+    this.play(img, [{ opacity: 0.32 }, { opacity: 0 }], { duration: 340, easing: "ease-out", fill: "forwards" });
   }
 
   destroy() {

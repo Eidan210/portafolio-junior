@@ -79,6 +79,14 @@ export function mailtoUrl(to: string, fields: ContactFields): string {
 }
 
 /**
+ * Enlace de «escríbeme» sin mensaje (el icono de Gmail de la barra de tareas): redactor web de Gmail en escritorio y
+ * `mailto:` en teléfono, la misma división que el formulario (`isPhone`). Solo el destinatario, que es dato propio.
+ */
+export function quickMailUrl(to: string, phone: boolean): string {
+  return phone ? `mailto:${to}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}`;
+}
+
+/**
  * Teléfono o tablet Android, según el user agent. El iPad se presenta como
  * escritorio (Safari pide la versión de ordenador) y ahí el redactor web de
  * Gmail sí funciona.

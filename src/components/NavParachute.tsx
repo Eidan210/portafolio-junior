@@ -84,14 +84,14 @@ export function NavParachute({ from, onDone }: NavParachuteProps) {
         };
         /**
          * Línea de suelo en el viewport, o `undefined` si no hay suelo en pantalla (Clawd sale por abajo).
-         * En móvil y tablet la barra de ruta y la burbuja de Buddy flotan sobre el footer: Clawd se posa
+         * En móvil y tablet la barra de ruta (en móvil, solo la burbuja: el carril va a un lado) y la burbuja de Buddy flotan sobre el footer: Clawd se posa
          * encima de lo primero que encuentre (la burbuja, solo si está bajo su trayectoria).
          */
         const measureGround = (): number | undefined => {
           const footer = document.querySelector("[data-landing]") ?? document.querySelector("footer");
           if (!footer) return undefined;
           const routeTrackTop = visibleTop(document.querySelector("[data-route-track]"));
-          const bubbleTop = visibleTop(document.querySelector(`[data-route-track] [aria-label="${buddyUiCopy.messageAria}"]`), true);
+          const bubbleTop = visibleTop(document.querySelector(`:is([data-route-track], [data-route-bubble]) [aria-label="${buddyUiCopy.messageAria}"]`), true);
           const ground = Math.min(
             footer.getBoundingClientRect().top,
             routeTrackTop !== undefined ? routeTrackTop - 12 : Infinity,
