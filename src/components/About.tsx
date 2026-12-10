@@ -9,6 +9,7 @@ export function About() {
   return (
     <section id="sobre-mi" aria-labelledby="about-title" className="shell px-4 py-24 sm:px-6">
       <SectionHeading
+        index={1}
         id="about-title"
         eyebrow={aboutCopy.eyebrow}
         title={
@@ -49,11 +50,17 @@ export function About() {
       <Reveal delay={0.1} className="mt-6">
         <GlowPanel className="rounded-3xl p-6 sm:p-8">
           <h3 className="mb-6 font-display text-lg font-bold">{aboutCopy.trajectoryTitle}</h3>
-          {/* Vertical con una línea a la izquierda en móvil; en escritorio, cuatro columnas bajo una línea horizontal. */}
-          <ol className="relative grid gap-6 border-l border-white/12 pl-6 lg:grid-cols-4 lg:gap-8 lg:border-t lg:border-l-0 lg:pt-8 lg:pl-0">
-            {timeline.map((m) => (
+          {/*
+            Vertical con una línea a la izquierda en móvil; en escritorio, una columna por etapa bajo una
+            línea horizontal. La línea se enciende desde lo actual y la primera etapa (en curso) late.
+          */}
+          <ol className="timeline relative grid gap-6 pl-6 lg:grid-cols-5 lg:gap-6 lg:pt-8 lg:pl-0">
+            {timeline.map((m, i) => (
               <li key={m.title} className="relative">
-                <span className="absolute top-1.5 -left-[1.95rem] size-3 rounded-full border-2 border-ink bg-claude shadow-[0_0_12px_rgb(240_145_106/0.8)] lg:-top-[2.4rem] lg:left-0" aria-hidden="true" />
+                <span
+                  className={`absolute top-1.5 -left-[1.95rem] size-3 rounded-full border-2 border-ink bg-claude shadow-[0_0_12px_rgb(240_145_106/0.8)] lg:-top-[2.4rem] lg:left-0 ${i === 0 ? "timeline-now" : "opacity-80"}`}
+                  aria-hidden="true"
+                />
                 <p className="text-xs font-semibold tracking-wide text-claude-light">{m.period}</p>
                 <p className="mt-0.5 font-semibold text-fg">{m.title}</p>
                 <p className="text-sm text-subtle">{m.org}</p>

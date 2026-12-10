@@ -118,7 +118,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
   return (
     <>
       <TiltCard max={featured ? 2 : 5} className={`group flex h-full flex-col overflow-hidden rounded-3xl ${featured ? "lg:flex-row" : ""}`}>
-        <div className={`relative overflow-hidden border-b border-white/10 ${LAYOUT[index]?.media ?? "aspect-[16/9]"}`}>
+        <div className={`project-media relative overflow-hidden border-b border-white/10 ${LAYOUT[index]?.media ?? "aspect-[16/9]"}`}>
           {project.image ? (
             <img
               src={project.image}
@@ -141,7 +141,12 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
 
         <div className={`flex flex-1 flex-col p-5 sm:p-6 ${featured ? "lg:justify-center lg:p-8" : ""}`}>
           {featured && <p className="pixel-tag mb-3 self-start" style={FEATURED_TAG}>{projectsCopy.featuredTag}</p>}
-          <h3 className={`font-display font-bold ${featured ? "text-2xl" : "text-xl"}`}>{project.title}</h3>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className={`font-display font-bold ${featured ? "text-2xl" : "text-xl"}`}>{project.title}</h3>
+            <span className="project-index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          </div>
           <p className="mt-2 text-sm leading-relaxed text-muted">{project.summary}</p>
           {project.role && (
             <p className="mt-3 flex items-start gap-2 rounded-xl border border-olive/30 bg-olive/10 px-3 py-2 text-xs leading-relaxed text-muted">
@@ -230,6 +235,7 @@ export function Projects() {
       {/* De fondo, detrás de las tarjetas (z-index negativo dentro de la sección); solo en noviembre y diciembre. */}
       <XmasTree />
       <SectionHeading
+        index={3}
         id="projects-title"
         eyebrow={projectsCopy.eyebrow}
         title={
