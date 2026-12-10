@@ -46,6 +46,30 @@ export const en: ProjectsCopy = {
       },
     },
     {
+      id: "campustech-hub",
+      title: "CampusTech Hub",
+      repo: "campustech-workshops-hub",
+      summary:
+        "Full stack platform to publish technical workshops and mentoring sessions and enroll in them: a Spring Boot REST API with JWT and roles, PostgreSQL, and a framework-free web client. A four-person team project.",
+      stack: ["Java", "Spring Boot", "Spring Security", "JWT", "PostgreSQL", "JPA"],
+      role: "Workshops and enrollments: seats, workshop states, enrolling and canceling; plus the repo skeleton and the SQL schema.",
+      metrics: [
+        { value: "9", label: "workshop and enrollment endpoints" },
+        { value: "4", label: "workshop states" },
+        { value: "31", label: "team JUnit and MockMvc tests" },
+      ],
+      repoUrl: "https://github.com/Eidan210/campustech-workshops-hub",
+      category: "Backend · Spring Boot · Team",
+      buddy: {
+        challenge:
+          "A campus that publishes workshops needs nobody to enroll once the seats run out, a finished or canceled workshop to stop accepting people, and only an administrator to create workshops and accounts.",
+        architecture:
+          "A layered Spring Boot REST API (controllers with DTOs, transactional services, and JPA repositories) over PostgreSQL, secured with Spring Security and JWT with two roles, ADMIN and USER. The client is HTML, CSS, and JavaScript with fetch, no frameworks.",
+        takeaway:
+          "Eidan built workshops and enrollments: a workshop moves from scheduled to in progress or canceled, and from in progress to finished, with no skipping; enrolling takes a seat, canceling before it starts frees it, and a canceled enrollment can be reactivated.",
+      },
+    },
+    {
       id: "preseleccion",
       title: "AI Candidate Screening",
       repo: "Proyecto_n8n",

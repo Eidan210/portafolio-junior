@@ -622,6 +622,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
 [data-season="xmas"] .xmas-deco-flakes { bottom: calc(100% - 8px); right: 0.9rem; }
 [data-season="xmas"] .xmas-deco-pine { bottom: calc(100% - 4px); right: 1.5rem; }
 [data-season="xmas"] .xmas-deco-gift { bottom: calc(100% - 4px); right: 1.5rem; }
+[data-season="xmas"] .xmas-deco-bell { bottom: calc(100% - 6px); right: 1.25rem; }
 [data-season="xmas"] .xmas-deco-hat { bottom: calc(100% - 10px); left: -0.5rem; rotate: -10deg; }
 
 /* Más aire entre filas de proyectos: lo que sobresale de cada tarjeta (hasta ~2.4 rem) no pisa la de arriba. */
@@ -634,6 +635,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
 [data-season="xmas"] .xmas-deco-cane { transform-origin: 50% 100%; animation: xmas-sway 4.8s ease-in-out -0.5s infinite; }
 [data-season="xmas"] .xmas-deco-holly { transform-origin: 50% 100%; animation: xmas-breathe 3.4s ease-in-out infinite; }
 [data-season="xmas"] .xmas-deco-gift { transform-origin: 50% 100%; animation: xmas-hop 3.8s ease-in-out infinite; }
+[data-season="xmas"] .xmas-deco-bell { transform-origin: 50% 0%; animation: xmas-sway 3.2s ease-in-out -0.8s infinite; }
 [data-season="xmas"] .xmas-deco-stars { animation: xmas-twinkle 3s ease-in-out infinite; }
 
 @keyframes xmas-sway {
@@ -686,6 +688,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
   html:not(.motion-ok) [data-season="xmas"] .xmas-deco-cane,
   html:not(.motion-ok) [data-season="xmas"] .xmas-deco-holly,
   html:not(.motion-ok) [data-season="xmas"] .xmas-deco-gift,
+  html:not(.motion-ok) [data-season="xmas"] .xmas-deco-bell,
   html:not(.motion-ok) [data-season="xmas"] .xmas-deco-stars,
   html:not(.motion-ok) [data-season="xmas"] .xmas-flake,
   html:not(.motion-ok) [data-season="xmas"] .xmas-snowman-hop,

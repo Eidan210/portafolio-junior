@@ -75,6 +75,32 @@ const es = {
     },
   },
   {
+    id: "campustech-hub",
+    title: "CampusTech Hub",
+    repo: "campustech-workshops-hub",
+    summary:
+      "Plataforma full stack para publicar talleres y mentorías técnicas e inscribirse a ellos: API REST en Spring Boot con JWT y roles, PostgreSQL y un cliente web sin frameworks. Proyecto de equipo de cuatro personas.",
+    stack: ["Java", "Spring Boot", "Spring Security", "JWT", "PostgreSQL", "JPA"],
+    // Cifras del repo (contrastadas con su README y su código el 2026-12-10): los endpoints de los controladores de
+    // talleres (5) e inscripciones (4), los estados de `WorkshopStatus` y los @Test de `backend/src/test`.
+    role: "Talleres e inscripciones: cupos, estados del taller, inscribirse y cancelar; además, el esqueleto del repo y el esquema SQL.",
+    metrics: [
+      { value: "9", label: "endpoints de talleres e inscripciones" },
+      { value: "4", label: "estados del taller" },
+      { value: "31", label: "pruebas JUnit y MockMvc del equipo" },
+    ],
+    repoUrl: "https://github.com/Eidan210/campustech-workshops-hub",
+    category: "Backend · Spring Boot · Equipo",
+    buddy: {
+      challenge:
+        "Un campus que publica talleres necesita que nadie se inscriba cuando ya no hay cupo, que un taller terminado o cancelado no acepte a nadie más y que solo un administrador pueda crear talleres y cuentas.",
+      architecture:
+        "API REST en Spring Boot por capas (controladores con DTOs, servicios transaccionales y repositorios JPA) sobre PostgreSQL, protegida con Spring Security y JWT con dos roles, ADMIN y USER. El cliente es HTML, CSS y JavaScript con fetch, sin frameworks.",
+      takeaway:
+        "Eidan hizo talleres e inscripciones: un taller pasa de programado a en curso o cancelado, y de en curso a terminado, sin saltos; inscribirse ocupa un cupo y cancelar antes de empezar lo libera, y una inscripción cancelada se puede reactivar.",
+    },
+  },
+  {
     id: "preseleccion",
     title: "Preselección Inteligente de Candidatos",
     repo: "Proyecto_n8n",

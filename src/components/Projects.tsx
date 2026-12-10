@@ -58,10 +58,10 @@ const PALETTE = [
 ] as const;
 
 /**
- * Bento sin huecos para 13 proyectos, sin celdas que crezcan en vacío.
- * lg (3 col): destacado a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 1+1+1 · 2+1 = 15 celdas.
+ * Bento sin huecos para 14 proyectos, sin celdas que crezcan en vacío.
+ * lg (3 col): destacado a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 1+1+1 · 1+1+1 = 15 celdas.
  * md (2 col): destacado · el segundo y el quinto a lo ancho (cada uno tras un número par de tarjetas sueltas) ·
- * y 8 tarjetas sueltas al final, 4 filas de 2.
+ * 8 tarjetas sueltas, 4 filas de 2, y el último a lo ancho.
  * Una celda ancha lleva una captura más apaisada (16/7) para no estirar la tarjeta.
  * Al añadir o quitar un proyecto hay que rehacer esta tabla: cada span de md también cuenta en lg.
  */
@@ -77,8 +77,9 @@ const LAYOUT: readonly { span: string; media: string }[] = [
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
-  { span: "lg:col-span-2", media: "aspect-[16/9] lg:aspect-[16/7]" },
   { span: "", media: "aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
+  { span: "md:col-span-2 lg:col-span-1", media: "aspect-[16/9] md:aspect-[16/7] lg:aspect-[16/9]" },
 ];
 
 /** Vista previa generativa para repos sin captura: decorativa, no simula una UI que no existe. */
