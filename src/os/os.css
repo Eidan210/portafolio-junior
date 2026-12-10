@@ -977,9 +977,6 @@ html:has(.os-root[open]:not([data-portal="in"])) {
   box-shadow: inset 0 0 0 1px var(--os-edge), inset 0 1px 0 rgb(255 255 255 / 0.32), 0 16px 40px rgb(0 0 0 / 0.28), 0 3px 10px rgb(0 0 0 / 0.12);
 }
 
-.os-dock[data-hover]::before {
-  transition: inset 0.24s var(--os-spring);
-}
 
 .os-dock-tile {
   position: relative;
@@ -993,9 +990,14 @@ html:has(.os-root[open]:not([data-portal="in"])) {
   transform-origin: 50% 100%;
 }
 
-.os-dock[data-hover] .os-dock-tile,
-.os-dock[data-hover] .os-dock-sep {
-  transition: transform 0.24s var(--os-spring);
+/* Mientras la ola está viva (la mueve `@/lib/dockMotion` con muelles), cada icono va en su capa: solo se recompone. */
+.os-dock[data-magnified] .os-dock-tile,
+.os-dock[data-magnified] .os-dock-sep {
+  will-change: transform;
+}
+
+.os-dock-sep {
+  transform-origin: 50% 100%;
 }
 
 .os-dock-tile .os-icon {
@@ -1072,6 +1074,11 @@ html:has(.os-root[open]:not([data-portal="in"])) {
   transform: translate(calc(var(--tip-x, 0px) - 50%), calc(-1 * var(--rise, 0px)));
   transition: transform 0.2s var(--os-spring);
   pointer-events: none;
+}
+
+/* Con la ola en marcha el rótulo ya viaja cuadro a cuadro pegado a su icono: sin transición, para no quedarse atrás. */
+.os-dock[data-magnified] .os-dock-tip {
+  transition: none;
 }
 
 .os-dock-tip-in {

@@ -2,17 +2,18 @@
  * El dock del escritorio: las siete aplicaciones, un separador, los enlaces (GitHub, LinkedIn si hay URL, Gmail y el CV)
  * y, tras otro separador, las ventanas minimizadas que no tienen icono propio (las fichas de proyecto).
  *
- * La magnificación sigue al ratón como una ola (coseno de la distancia): cada icono se escala desde su base con
- * `transform`, sube un poco más que lo que crece y se desplaza lo justo para que sus vecinos no se pisen; el fondo de
- * vidrio se ensancha con ellos (`--extra`). Al entrar, los iconos llegan a su tamaño con una transición corta y luego
- * siguen al puntero sin retraso. Con dedo, lápiz o «menos movimiento» no se agrandan. Un único rótulo flotante (fuera
- * de los iconos escalados) dice qué es cada uno, también con el teclado: entra con un fundido y se desliza de un icono
- * a otro con `transform`.
+ * La magnificación sigue al ratón como una ola (coseno de la distancia) movida por muelles (`@/lib/dockMotion`), como
+ * en macOS: al entrar, los iconos se hinchan; al moverse, la ola los sigue de cerca sin tirones; al salir, se desinflan.
+ * Cada icono se escala desde su base con `transform`, sube un poco más que lo que crece y se desplaza lo justo para que
+ * sus vecinos no se pisen; el fondo de vidrio se ensancha con ellos (`--extra`). Todo en un único cuadro de animación,
+ * sin leer el diseño en cada movimiento. Con dedo, lápiz o «menos movimiento» no se agrandan. Un único rótulo flotante
+ * (fuera de los iconos escalados) dice qué es cada uno, también con el teclado, y viaja pegado a su icono.
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as RPE } from "react";
 import { socialAria, useSocialLinks } from "@/components/social";
 import { osApps, osCopy } from "@/data/os-copy";
+import { createDockMotion, type DockMotion } from "@/lib/dockMotion";
 import { AppIcon } from "./icons";
 import { appTitle } from "./Apps";
 import { prefersReducedMotion } from "./hooks";
@@ -39,6 +40,33 @@ export function Dock({ wins, bouncing, onOpen, onRestore }: Props) {
   const [tip, setTip] = useState<Tip | null>(null);
   const tipKey = useRef("");
 
+  // El icono al que apunta el rótulo: en cada cuadro de la ola, el rótulo se recoloca sobre él (sin volver a pintar React).
+  const tipEl = useRef<HTMLElement | null>(null);
+  const tipNode = useRef<HTMLSpanElement>(null);
+  const motion = useRef<DockMotion | null>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const m = createDockMotion(bar, {
+      items: "[data-dock-item], [data-dock-sep]",
+      isIcon: (el) => el.dataset.dockItem !== undefined,
+      maxScale: MAX_SCALE,
+      range: RANGE,
+      lift: LIFT,
+      onFrame: () => {
+        const el = tipEl.current;
+        const node = tipNode.current;
+        const x = el && m.centerOf(el);
+        if (node && x != null) node.style.setProperty("--tip-x", `${x.toFixed(1)}px`);
+      },
+    });
+    motion.current = m;
+    return () => {
+      m.stop();
+      motion.current = null;
+    };
+  }, []);
+
   const strays = wins.filter((w) => w.min && !(DOCK_APPS as readonly string[]).includes(w.app));
 
   const showTip = (el: HTMLElement, label: string) => {
@@ -46,67 +74,35 @@ export function Dock({ wins, bouncing, onOpen, onRestore }: Props) {
     if (!bar) return;
     const b = bar.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    const x = Math.round(r.left + r.width / 2 - b.left);
+    tipEl.current = el;
+    const x = Math.round(motion.current?.centerOf(el) ?? r.left + r.width / 2 - b.left);
     const k = `${label}|${x}`;
     if (k === tipKey.current) return;
     tipKey.current = k;
     setTip({ label, x });
   };
   const hideTip = () => {
+    tipEl.current = null;
     tipKey.current = "";
     setTip(null);
   };
 
-  // Al entrar con el ratón, los iconos crecen con la transición (`data-hover`) y, pasado ese instante, siguen al puntero.
-  const settle = useRef(0);
-
-  const reset = () => {
-    const bar = barRef.current;
-    if (!bar) return;
-    window.clearTimeout(settle.current);
-    settle.current = 0;
-    bar.dataset.hover = "";
-    bar.style.removeProperty("--extra");
-    bar.style.removeProperty("--rise");
-    for (const el of bar.querySelectorAll<HTMLElement>("[data-dock-item], [data-dock-sep]")) el.style.removeProperty("transform");
-  };
-
   const magnify = (e: RPE<HTMLElement>) => {
-    const bar = barRef.current;
-    if (!bar || e.pointerType !== "mouse" || prefersReducedMotion()) return;
-    const items = Array.from(bar.querySelectorAll<HTMLElement>("[data-dock-item], [data-dock-sep]"));
-    const px = e.clientX - bar.getBoundingClientRect().left;
-    const gap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0;
-    const geo = items.map((el) => ({ el, w: el.offsetWidth, h: el.offsetHeight, c: el.offsetLeft + el.offsetWidth / 2, icon: el.dataset.dockItem !== undefined }));
-    // La ola: 1 bajo el puntero y 0 a `RANGE` px, con la forma de medio coseno (sin escalones en los bordes).
-    const waves = geo.map((g) => (g.icon ? (Math.cos(Math.PI * Math.min(1, Math.abs(px - g.c) / RANGE)) + 1) / 2 : 0));
-    const extra = geo.reduce((sum, g, i) => sum + g.w * (MAX_SCALE - 1) * (waves[i] ?? 0), 0);
-    let x = (geo[0] ? geo[0].c - geo[0].w / 2 : 0) - extra / 2;
-    let rise = 0;
-    geo.forEach((g, i) => {
-      const wave = waves[i] ?? 0;
-      const s = 1 + (MAX_SCALE - 1) * wave;
-      const width = g.w * s;
-      const center = x + width / 2;
-      const lift = LIFT * wave;
-      rise = Math.max(rise, g.h * (s - 1) + lift);
-      g.el.style.transform = `translate(${(center - g.c).toFixed(2)}px, ${(-lift).toFixed(2)}px) scale(${s.toFixed(3)})`;
-      x += width + gap;
-    });
-    bar.style.setProperty("--extra", `${extra.toFixed(1)}px`);
-    bar.style.setProperty("--rise", `${rise.toFixed(1)}px`);
-    if (bar.dataset.hover !== undefined && !settle.current) {
-      settle.current = window.setTimeout(() => {
-        settle.current = 0;
-        if (barRef.current?.matches(":hover")) delete barRef.current.dataset.hover;
-      }, 160);
-    }
+    if (e.pointerType !== "mouse" || prefersReducedMotion()) return;
+    motion.current?.move(e.clientX);
   };
 
   const running = (app: AppId) => wins.filter((w) => w.app === app);
 
   return (
-    <nav ref={barRef} className="os-dock" aria-label={osCopy.dockAria} data-hover="" onPointerMove={magnify} onPointerLeave={() => { reset(); hideTip(); }}>
+    <nav ref={barRef} className="os-dock" aria-label={osCopy.dockAria}
+      onPointerEnter={(e) => e.pointerType === "mouse" && !prefersReducedMotion() && motion.current?.enter(e.clientX)}
+      onPointerMove={magnify}
+      onPointerLeave={() => {
+        motion.current?.leave();
+        hideTip();
+      }}
+    >
       {DOCK_APPS.map((app) => {
         const mine = running(app);
         const all = mine.length > 0 && mine.every((w) => w.min);
@@ -185,7 +181,7 @@ export function Dock({ wins, bouncing, onOpen, onRestore }: Props) {
       )}
 
       {tip && (
-        <span className="os-dock-tip" style={{ "--tip-x": `${tip.x}px` } as CSSProperties} aria-hidden="true">
+        <span ref={tipNode} className="os-dock-tip" style={{ "--tip-x": `${tip.x}px` } as CSSProperties} aria-hidden="true">
           <span className="os-dock-tip-in">{tip.label}</span>
         </span>
       )}
