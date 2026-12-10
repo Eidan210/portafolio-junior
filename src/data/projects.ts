@@ -24,7 +24,8 @@
  * problema → arquitectura → aprendizaje sin añadir datos nuevos.
  *
  * El bloque `caseStudy` sale del README de cada repo: cada afirmación se
- * contrastó con una cita literal del README o de sus metadatos (2026-10-14).
+ * contrastó con una cita literal del README o de sus metadatos (2026-10-14; el de
+ * CampusTech Hub, con su README el 2026-12-10).
  */
 import { pick } from "@/i18n/lang";
 import { en } from "@/data/en/projects";
@@ -98,6 +99,25 @@ const es = {
         "API REST en Spring Boot por capas (controladores con DTOs, servicios transaccionales y repositorios JPA) sobre PostgreSQL, protegida con Spring Security y JWT con dos roles, ADMIN y USER. El cliente es HTML, CSS y JavaScript con fetch, sin frameworks.",
       takeaway:
         "Eidan hizo talleres e inscripciones: un taller pasa de programado a en curso o cancelado, y de en curso a terminado, sin saltos; inscribirse ocupa un cupo y cancelar antes de empezar lo libera, y una inscripción cancelada se puede reactivar.",
+    },
+    caseStudy: {
+      problem:
+        "Un campus necesitaba publicar talleres y mentorías técnicas con cupos limitados, sin inscripciones duplicadas ni sobrecupos, y con cuentas que solo crea un administrador.",
+      solution:
+        "Construimos en equipo de cuatro una API REST en Spring Boot con JWT y roles sobre PostgreSQL, más un cliente web sin frameworks; yo me encargué de talleres e inscripciones, del esqueleto del repositorio y del esquema SQL.",
+      decisions: [
+        "Hice que la inscripción valide sus reglas y descuente el cupo en una sola transacción, con el taller bloqueado durante la operación, para que dos personas no ocupen el último cupo a la vez.",
+        "Definí las transiciones permitidas entre estados: de programado a en curso o cancelado, y de en curso a finalizado; cancelar una inscripción solo se puede mientras el taller sigue programado.",
+        "En el esquema, una restricción única por usuario y taller impide inscripciones duplicadas, y los cupos disponibles se calculan en vez de guardarse.",
+      ],
+      results: [
+        "Entregué 9 endpoints de talleres e inscripciones, protegidos por rol, y documentados en Swagger junto con el resto de la API.",
+        "El equipo dejó 31 pruebas con JUnit y MockMvc en el backend.",
+      ],
+      learnings: [
+        "Practiqué llevar las reglas de negocio a la capa de servicio y a la base de datos, no solo al formulario.",
+        "Trabajamos con una rama por integrante que se integra a develop mediante Pull Requests, con commits pequeños y con convención.",
+      ],
     },
   },
   {
