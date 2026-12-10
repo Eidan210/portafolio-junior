@@ -8,9 +8,10 @@
  *
  * Todo en la paleta de Anthropic. El scroll desplaza las brasas con parallax.
  * Coste: ~200 fillRect por cuadro, a FPS_CAP como mucho y sin repintar mientras
- * hay scroll (PAUSE_ON_SCROLL). Se pausa con la pestaña oculta y mientras la cámara de
+ * hay scroll (PAUSE_ON_SCROLL). Se pausa con la pestaña oculta, mientras la cámara de
  * la escena está fuera de casa (`data-scene-cam` en <html>: el hero 3D o el escritorio
- * lo tapan entero); con movimiento reducido, en pantallas táctiles o con 4 núcleos o
+ * lo tapan entero) y mientras el escenario 3D ocupa toda la ventana (`data-scene-covered`);
+ * con movimiento reducido, en pantallas táctiles o con 4 núcleos o
  * menos pinta un único cuadro estático.
  */
 import { useEffect, useRef } from "react";
@@ -58,9 +59,11 @@ export function PixelField({ reduced }: { reduced: boolean }) {
     // El scroll se lee en su evento: leer `window.scrollY` al pintar obligaba al navegador a recalcular estilos a mitad
     // de cuadro (y otra vez al final) en cada cuadro.
     let scroll = window.scrollY;
-    // Cámara de la escena fuera de casa (vuela o está dentro de una pantalla): no hay nada de este lienzo a la vista.
+    // Cámara de la escena fuera de casa (vuela o está dentro de una pantalla) o el escenario 3D ocupando toda la ventana
+    // (`data-scene-covered`): no hay nada de este lienzo a la vista.
     const html = document.documentElement;
-    let tapado = html.hasAttribute("data-scene-cam");
+    const isCovered = () => html.hasAttribute("data-scene-cam") || html.hasAttribute("data-scene-covered");
+    let tapado = isCovered();
 
     const resize = () => {
       const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1);
@@ -258,13 +261,13 @@ export function PixelField({ reduced }: { reduced: boolean }) {
 
     // Al volver la cámara, sigue donde lo dejó (el último cuadro se queda pintado mientras tanto).
     const cover = new MutationObserver(() => {
-      const now = html.hasAttribute("data-scene-cam");
+      const now = isCovered();
       if (now === tapado) return;
       tapado = now;
       if (tapado) cancelAnimationFrame(raf);
       else if (!document.hidden) start();
     });
-    cover.observe(html, { attributes: true, attributeFilter: ["data-scene-cam"] });
+    cover.observe(html, { attributes: true, attributeFilter: ["data-scene-cam", "data-scene-covered"] });
 
     resize();
     start();
