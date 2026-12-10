@@ -10,7 +10,7 @@ export const en: ProfileCopy = {
     role: "Junior Software Developer",
     headline: "Software that works,",
     headlineAccent: "details that stand out.",
-    tagline: "AI Automation, Python and JavaScript",
+    tagline: "Spring Boot, Python and AI automation",
     location: "Floridablanca, Santander — Colombia",
     email: "eidanalexander210@gmail.com",
     githubUser: "Eidan210",
@@ -20,13 +20,13 @@ export const en: ProfileCopy = {
     availability: "Available for Junior roles · Internships · Projects",
     contactEndpoint: "",
     valueProp:
-      "I build AI automations on n8n, modular Python applications, and web apps that consume REST APIs. I prefer native solutions over extra dependencies, and understanding the 'why' before the 'how'.",
+      "I build REST APIs with Java and Spring Boot, AI automations on n8n, and applications in Python and JavaScript. I prefer native solutions over extra dependencies, and understanding the 'why' before the 'how'.",
     bio: [
-      "My background was built at Campuslands, an intensive program where every module is passed by delivering working software, not theory. Four out of four modules passed at 100%, each with its own repository and commit history.",
-      "I work with Python, JavaScript, Java, HTML, CSS, and SQL, moving comfortably across databases, APIs, and workflow automation. I care about the details: the bug no one can spot, the contrast that fails AA, the delivery that actually arrives on time.",
+      "My background was built at Campuslands, an intensive program where every module is passed by delivering working software, not theory. The first four modules passed at 100% and the Spring Boot project defended with a 98 out of 100, each with its own repository and commit history.",
+      "I work with Java (Spring Boot), Python, JavaScript, HTML, CSS, and SQL, with Docker and Git every day, moving comfortably across databases, APIs, and workflow automation. I care about the details: the bug no one can spot, the contrast that fails AA, the delivery that actually arrives on time.",
     ],
     objective:
-      "To keep growing as a developer, joining projects that challenge me to learn and contribute while consolidating relational databases, agile methodologies, and automated testing.",
+      "To grow into full stack with a focus on backend, the cloud (AWS), and cybersecurity, in projects that challenge me to learn and contribute while consolidating relational databases, agile methodologies, and automated testing.",
   },
 
   profileCode: [
@@ -68,10 +68,17 @@ export const en: ProfileCopy = {
 
   timeline: [
     {
-      period: "2026 — Present",
+      period: "Feb 2026 — Mar 2027",
       title: "Hands-on Software Development Training",
       org: "Campuslands · Floridablanca",
-      detail: "Four out of four modules passed at 100%: algorithms, frontend, backend with Python, and Git.",
+      detail:
+        "Four modules passed at 100% (algorithms, frontend, backend with Python, and Git) and now Java with Spring Boot: the qualifying project, CampusTech Hub, was defended with a 98 out of 100.",
+    },
+    {
+      period: "Nov 2026",
+      title: "Software Development with AI-assisted Python",
+      org: "Campuslands · Eurecat Academy",
+      detail: "80-hour certificate.",
     },
     {
       period: "2026",

@@ -1,6 +1,7 @@
 /**
  * Perfil personal. Fuente: CV `CV-Eidan-Carreno.pdf` y `Portafolio v3/data`
- * (verificado 2026-09-23); repos y contribuciones, de `github-stats.json`, que
+ * (verificado 2026-09-23); la etapa de Spring Boot, la nota de CampusTech Hub, el certificado con Eurecat y la meta
+ * profesional los contó Eidan (actualizado 2026-12-10); repos y contribuciones, de `github-stats.json`, que
  * el CI actualiza con la API de GitHub en cada build. LinkedIn: antes se omitía a propósito; Eidan pidió
  * ponerlo en la barra de tareas del inicio, y la URL no está en el CV ni en el repositorio. `linkedin` queda
  * vacío hasta que la dé: con él vacío, el dock no pinta ese icono (nunca se inventa una URL).
@@ -18,7 +19,7 @@ const es = {
     role: "Desarrollador de Software Junior",
     headline: "Software que funciona,",
     headlineAccent: "detalles que se notan.",
-    tagline: "Automatización con IA, Python y JavaScript",
+    tagline: "Spring Boot, Python y automatización con IA",
     location: "Floridablanca, Santander — Colombia",
     email: "eidanalexander210@gmail.com",
     githubUser: "Eidan210",
@@ -34,13 +35,13 @@ const es = {
      */
     contactEndpoint: "",
     valueProp:
-      "Construyo automatizaciones con IA sobre n8n, aplicaciones modulares en Python y aplicaciones web que consumen APIs REST. Prefiero lo nativo antes que una dependencia, y el porqué antes que el cómo.",
+      "Construyo APIs REST con Java y Spring Boot, automatizaciones con IA sobre n8n y aplicaciones en Python y JavaScript. Prefiero lo nativo antes que una dependencia, y el porqué antes que el cómo.",
     bio: [
-      "Mi perfil se construyó dentro de Campuslands, un programa intensivo donde cada módulo se aprueba entregando software que funciona, no teoría. Cuatro de cuatro módulos aprobados al 100 %, cada uno con su repositorio y su historial de commits.",
-      "Trabajo con Python, JavaScript, Java, HTML, CSS y SQL, y me muevo con soltura entre bases de datos, APIs y automatización de flujos. Me interesa el detalle: el error que nadie encuentra, el contraste que no pasa AA, la entrega que sí llega a tiempo.",
+      "Mi perfil se construyó dentro de Campuslands, un programa intensivo donde cada módulo se aprueba entregando software que funciona, no teoría. Los cuatro primeros módulos, aprobados al 100 %, y el proyecto de Spring Boot sustentado con 98 sobre 100, cada uno con su repositorio y su historial de commits.",
+      "Trabajo con Java (Spring Boot), Python, JavaScript, HTML, CSS y SQL, con Docker y Git en el día a día, y me muevo con soltura entre bases de datos, APIs y automatización de flujos. Me interesa el detalle: el error que nadie encuentra, el contraste que no pasa AA, la entrega que sí llega a tiempo.",
     ] as readonly string[],
     objective:
-      "Seguir creciendo como desarrollador, entrar en proyectos que me obliguen a aprender y aportar mientras consolido bases de datos relacionales, metodologías ágiles y testing automatizado.",
+      "Crecer hacia full stack con foco en backend, la nube (AWS) y la ciberseguridad, en proyectos que me obliguen a aprender y aportar mientras consolido bases de datos relacionales, metodologías ágiles y testing automatizado.",
   },
 
   /**
@@ -88,10 +89,17 @@ const es = {
 
   timeline: [
     {
-      period: "2026 — Actualidad",
+      period: "Feb 2026 — Mar 2027",
       title: "Formación práctica en Desarrollo de Software",
       org: "Campuslands · Floridablanca",
-      detail: "Cuatro de cuatro módulos aprobados al 100 %: algoritmia, frontend, backend con Python y Git.",
+      detail:
+        "Cuatro módulos aprobados al 100 % (algoritmia, frontend, backend con Python y Git) y ahora Java con Spring Boot: el proyecto del filtro, CampusTech Hub, se sustentó con 98 sobre 100.",
+    },
+    {
+      period: "Nov 2026",
+      title: "Desarrollo de Software con Python apoyado por IA",
+      org: "Campuslands · Eurecat Academy",
+      detail: "Certificado de 80 horas.",
     },
     {
       period: "2026",
