@@ -32,6 +32,12 @@ type Props = {
   children: ReactNode;
 };
 
+/**
+ * Lo más que tarda en irse una ventana que se cierra (su animación dura 240 ms). La animación solo avanza cuando el
+ * navegador pinta, y sin GPU o con la máquina cargada puede pasar segundos sin pintar: a este tiempo se termina de golpe.
+ */
+const CLOSE_MAX_MS = 1000;
+
 const DIRS = ["n", "s", "e", "w", "ne", "nw", "se", "sw"] as const;
 type Dir = (typeof DIRS)[number];
 
@@ -121,6 +127,8 @@ function WindowImpl({ win, title, active, area, dispatch, register, dockPoint, c
   live.current = { win, area, dockPoint };
   const key = win.key;
   const closing = useRef(false);
+  const closeCap = useRef(0);
+  useEffect(() => () => window.clearTimeout(closeCap.current), []);
 
   const minimize = useCallback(() => {
     const el = ref.current;
@@ -157,11 +165,15 @@ function WindowImpl({ win, title, active, area, dispatch, register, dockPoint, c
       ],
       { duration: 240, easing: SPRING, fill: "forwards" },
     );
+    closeCap.current = window.setTimeout(() => {
+      if (anim.playState === "running") anim.finish();
+    }, CLOSE_MAX_MS);
     anim.finished
       .then(() => dispatch({ type: "close", key }))
       .catch(() => {
         closing.current = false;
-      });
+      })
+      .finally(() => window.clearTimeout(closeCap.current));
   }, [dispatch, key]);
 
   useEffect(() => {

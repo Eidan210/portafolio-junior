@@ -23,6 +23,8 @@ type Props = {
   /** De dónde nace la ventana (el icono del dock o la pantalla pulsada) y adónde vuelve al minimizarse. */
   origin: Origin | null;
   onClose: () => void;
+  /** La ventana cerrada ya no se ve (terminó de irse o de volar al dock): la escena puede volver a dibujar. */
+  onExited: () => void;
   onMinimize: (id: PanelId) => void;
   /** Entra al escritorio del computador con la app que corresponde a esta ventana. */
   onEnter: (id: PanelId) => void;
@@ -193,7 +195,7 @@ function ContactBody() {
 }
 
 /** Memorizada: solo se vuelve a pintar cuando cambia su ventana o su origen (el hero le pasa funciones estables). */
-export const ScenePanel = memo(function ScenePanel({ open, origin, onClose, onMinimize, onEnter }: Props) {
+export const ScenePanel = memo(function ScenePanel({ open, origin, onClose, onExited, onMinimize, onEnter }: Props) {
   const titleId = useId();
   // Con la ventana ya cerrándose (animación de salida) sigue enseñando su contenido: no salta a otra.
   const [last, setLast] = useState<PanelId>("monitor");
@@ -216,7 +218,7 @@ export const ScenePanel = memo(function ScenePanel({ open, origin, onClose, onMi
   const gmail = useSocialLinks().find((l) => l.id === "gmail");
 
   return (
-    <Dialog open={open !== null} onClose={onClose} labelledBy={titleId} variant="window" style={style}>
+    <Dialog open={open !== null} onClose={onClose} onExited={onExited} labelledBy={titleId} variant="window" style={style}>
       <div className={`scene-window ${max ? "is-max" : ""}`}>
         <div className="scene-window-bar">
           <span className="scene-lights">

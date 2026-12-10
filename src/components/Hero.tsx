@@ -94,6 +94,10 @@ export function Hero() {
   const [origin, setOrigin] = useState<Origin | null>(null);
   const [minimized, setMinimized] = useState<PanelId | null>(null);
   const [cardHidden, setCardHidden] = useState(false);
+  // Hay una ventana de la escena delante (abierta o todavía yéndose): la escena se queda quieta detrás, como tras el
+  // escritorio. Bajo la ventana queda velada y desenfocada, y redibujarla en cada cuadro solo encarecía el vidrio: sin GPU,
+  // la ventana tardaba segundos en abrirse y en irse. Vuelve a dibujar cuando la ventana ya no se ve.
+  const [covered, setCovered] = useState(false);
   // El escritorio del computador (un sistema tipo macOS): abierto con la app con que empieza y de dónde sale el zoom.
   const [os, setOs] = useState<OsState | null>(null);
   const osRef = useRef(os);
@@ -121,6 +125,7 @@ export function Hero() {
     setOrigin(centerOf(from));
     setMinimized(null);
     setPanel(id);
+    setCovered(true);
   }, []);
   /**
    * Entrar al computador. Con la escena (y sin movimiento reducido) la cámara vuela hasta ponerse de frente a esa pantalla
@@ -206,6 +211,7 @@ export function Hero() {
   const showCard = useCallback(() => setCardHidden(false), []);
   // Estables, para que la ventana de resumen (memorizada) no se vuelva a pintar con cada cambio del hero.
   const closePanel = useCallback(() => setPanel(null), []);
+  const uncover = useCallback(() => setCovered(false), []);
   const enterFromPanel = useCallback((id: PanelId) => enterOs(id, document.querySelector(`[data-spot="${id}"]`)), [enterOs]);
   // Al ocultar la ficha, el foco pasa a su icono del dock (que acaba de aparecer); al traerla de vuelta, a la ficha.
   const cardMoved = useRef(false);
@@ -265,7 +271,7 @@ export function Hero() {
   if (scene) {
     return (
       <section id="inicio" aria-labelledby="hero-title" className="scene-hero" data-cam={away ? "" : undefined}>
-        <SceneStage present={stage === "hero"} night={night} paused={os !== null} onOpen={enterOs} camRef={camRef} onSettled={onSettled} />
+        <SceneStage present={stage === "hero"} night={night} paused={os !== null || covered} onOpen={enterOs} camRef={camRef} onSettled={onSettled} />
 
         {/* Columna izquierda: la presentación en una ventana de vidrio (mismos textos y botones del hero) y, debajo,
             la burbuja de Buddy. Si falta altura, la ventana se encoge y hace scroll en vez de taparse. */}
@@ -293,7 +299,7 @@ export function Hero() {
         )}
         </div>
         <SceneDock open={panel} minimized={minimized} cardHidden={cardHidden} night={night} onOpen={openPanel} onShowCard={showCard} onToggleNight={toggleNight} />
-        <ScenePanel open={panel} origin={origin} onClose={closePanel} onMinimize={minimizePanel} onEnter={enterFromPanel} />
+        <ScenePanel open={panel} origin={origin} onClose={closePanel} onExited={uncover} onMinimize={minimizePanel} onEnter={enterFromPanel} />
         {os && (
           <Suspense fallback={null}>
             <os.view

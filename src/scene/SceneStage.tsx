@@ -39,7 +39,10 @@ type Props = {
   present: boolean;
   /** Noche (true) o día: la escena se transforma y `html[data-scene-night]` oscurece lo que la rodea. */
   night: boolean;
-  /** El escritorio del computador está abierto: la escena se detiene (no se ve, y así no gasta GPU) salvo mientras vuela. */
+  /**
+   * El escritorio del computador o una ventana de la escena la tapan: la escena se detiene (no se ve o queda velada, y así
+   * no gasta GPU) salvo mientras vuela.
+   */
   paused: boolean;
   /** `from`: la zona pulsada; el escritorio que se abre nace de ahí. */
   onOpen: (id: HotspotId, from: Element) => void;
@@ -290,7 +293,7 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
     worldRef.current?.setClawdPresent(present);
   }, [present]);
 
-  // El escritorio abierto tapa la escena: se deja de dibujar hasta que se cierre.
+  // El escritorio o una ventana tapan la escena: se deja de dibujar hasta que se vayan.
   useEffect(() => {
     syncRef.current?.();
   }, [paused]);
