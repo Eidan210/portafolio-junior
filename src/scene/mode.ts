@@ -4,7 +4,8 @@
  * Se muestra si el visitante no la apagó (es la misma preferencia «Clawd en 3D» del menú de Buddy, `@/lib/clawd3d`),
  * el navegador tiene WebGL 2 con aceleración (un render por software haría la página lenta, así que se descarta), no
  * pidió ahorro de datos y WebGL no falló al crear la escena en esta sesión. En cualquier otro caso el hero es el de siempre.
- * Una vez montada, la escena no se retira ni baja de calidad por ir lenta.
+ * Una vez montada, la escena no se retira ni baja de calidad por ir lenta (si no llega al ritmo, solo baja un poco su
+ * resolución interna, ver `governor.ts`).
  *
  * `?escena=1` fuerza la escena aunque el render sea por software (capturas y pruebas); `?escena=0` la apaga.
  */

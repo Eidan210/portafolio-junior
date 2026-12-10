@@ -21,7 +21,9 @@ import { buildDesk } from "@/scene/deskSetup";
 import { buildDeck, buildFx, buildGarland, buildGifts, buildTerrain, buildTree } from "@/scene/environment";
 import { createKit, rng, smooth } from "@/scene/kit";
 import { createLighting } from "@/scene/lighting";
-import { paceDue } from "@/scene/pace";
+import { createGovernor } from "@/scene/governor";
+import { paceDue, paceStep } from "@/scene/pace";
+import { springStep } from "@/lib/dockSpring";
 import { buildCat, buildChair, buildMascot } from "@/scene/mascot";
 
 export type SceneQuality = "alta" | "media" | "baja";
@@ -168,7 +170,11 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   // Densidad de píxeles fija durante toda la visita: la de la pantalla, hasta 2 (las calidades media y baja solo existen
   // para las pruebas con `?q=`, y ahí se limita más para que el render por software no se eternice).
   const dprCap = quality === "alta" ? 2 : quality === "media" ? 1.25 : 1;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
+  const dprMax = Math.min(window.devicePixelRatio || 1, dprCap);
+  renderer.setPixelRatio(dprMax);
+  // Si el equipo no llega al ritmo, la resolución interna baja un escalón (y sube cuando sobra margen): ver `governor.ts`.
+  // Solo en alta (las otras calidades son para pruebas) y nunca por debajo de 1.
+  const governor = quality === "alta" && !still ? createGovernor({ max: dprMax, min: Math.min(1, dprMax) }) : null;
   const shadows = quality === "alta";
   renderer.shadowMap.enabled = shadows;
   // Los mapas de sombras se piden a mano (ver `render`): no hace falta repintarlos en cada cuadro.
@@ -237,6 +243,12 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   let pyn = 0;
   let sx = 0;
   let sy = 0;
+  /** Velocidades del paralaje: la cámara sigue al puntero con un muelle (arranca y frena suave, sin tirones). */
+  let vx = 0;
+  let vy = 0;
+  /** Último movimiento del puntero (ms) y cuánto pesa la deriva en reposo (0 a 1). */
+  let lastPointer = -Infinity;
+  let idleK = 0;
   let width = 1;
   let height = 1;
 
@@ -550,10 +562,19 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   /** `now` en ms (reloj de pared, el de `requestAnimationFrame` y `performance.now()`). */
   const update = (now: number, dt: number) => {
     const t = now / 1000;
-    // Cámara con paralaje suave.
-    const k = 1 - Math.pow(0.001, dt);
-    sx += (pxn - sx) * k;
-    sy += (pyn - sy) * k;
+    // Sin puntero (táctil) o con el ratón quieto unos segundos, la cámara deriva despacio en una curva suave, como si
+    // respirara: la escena sigue viva sin que nadie la toque. Al mover el ratón, la deriva se apaga y manda el puntero.
+    const idle = !still && now - lastPointer > 3500 ? 1 : 0;
+    idleK += (idle - idleK) * (1 - Math.pow(idle ? 0.35 : 0.002, dt));
+    const driftX = idleK * (0.22 * Math.sin(t * 0.23) + 0.08 * Math.sin(t * 0.61 + 1.3));
+    const driftY = idleK * (0.14 * Math.sin(t * 0.19 + 0.7));
+    // Cámara con paralaje: un muelle crítico hacia el puntero (más la deriva).
+    const mx = springStep({ x: sx, v: vx }, pxn + driftX, dt, 7);
+    const my = springStep({ x: sy, v: vy }, pyn + driftY, dt, 7);
+    sx = mx.x;
+    vx = mx.v;
+    sy = my.x;
+    vy = my.v;
     // El acercamiento va con reloj de pared, como los vuelos: dura 1,8 s vaya la escena a 60 o a 5 cuadros por segundo (con
     // el paso de cada cuadro limitado, un equipo lento lo alargaba y las pantallas pulsables tardaban en quedarse quietas).
     if (!still && started && introMul > 1) {
@@ -591,9 +612,27 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     bloom?.setSize(drawingBuffer.x * css, drawingBuffer.y * css);
   };
 
+  /** Aplica una densidad de píxeles nueva sin esperar al siguiente cambio de tamaño. */
+  const applyRatio = (r: number) => {
+    renderer.setPixelRatio(r);
+    renderer.setSize(width, height, false);
+    sizeBloom();
+    fit();
+    shadowsNow = true;
+  };
+
   const tick = (now: number) => {
     raf = active && !still ? requestAnimationFrame(tick) : 0;
     if (!due(now)) return;
+    // Mide el ritmo real (fuera de los vuelos, que van sin tope) y ajusta la resolución si hace falta.
+    if (governor) {
+      if (flight || last < 0) governor.reset();
+      else {
+        const r = refreshMs();
+        const next = governor.sample(now - last, paceStep(r) * r);
+        if (next != null) applyRatio(next);
+      }
+    }
     // El primer cuadro (al arrancar o al volver de una pausa) avanza un paso normal: sin el salto de todo el tiempo que no
     // se vio (antes contaba desde 0 y el tope de 50 ms lo convertía en un paso de tres cuadros).
     const dt = last < 0 ? 1 / 60 : Math.min(0.05, (now - last) / 1000 || 0.016);
@@ -630,6 +669,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       renderer.setSize(w, h, false);
       sizeBloom();
       fit();
+      governor?.reset();
       update(performance.now(), 0.016);
       shadowsNow = true;
       render();
@@ -657,10 +697,13 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     pointer(nx, ny) {
       pxn = Math.max(-1, Math.min(1, nx));
       pyn = Math.max(-1, Math.min(1, ny));
+      lastPointer = performance.now();
       mascot.setPointer(pxn);
       if (still && active) {
         sx = pxn;
         sy = pyn;
+        vx = 0;
+        vy = 0;
         update(performance.now(), 0.016);
         render();
       }

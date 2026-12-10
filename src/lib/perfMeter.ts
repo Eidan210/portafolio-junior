@@ -81,6 +81,9 @@ export function startPerfMeter(): () => void {
       `cuadro ${quantile(sorted, 0.5).toFixed(1)} ms · p95 ${quantile(sorted, 0.95).toFixed(1)} · máx ${(sorted[sorted.length - 1] ?? 0).toFixed(1)}`,
       `saltados ${dropped} (1 s)${observer ? ` · tareas largas ${longTasks.length} (10 s)` : ""}`,
     ];
+    // Resolución interna de la escena 3D (la baja y la sube `scene/governor.ts` según el ritmo): píxeles por píxel CSS.
+    const canvas = document.querySelector<HTMLCanvasElement>(".scene-canvas");
+    if (canvas && canvas.clientWidth > 0) lines.push(`escena 3D ×${(canvas.width / canvas.clientWidth).toFixed(2)} píxeles`);
     el.textContent = lines.join("\n");
     el.style.color = dropped > 2 ? "#ffd8a8" : "#eaf6ec";
   };
