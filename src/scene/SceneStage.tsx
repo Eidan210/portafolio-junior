@@ -107,6 +107,8 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
     let stopMood: (() => void) | null = null;
     let io: IntersectionObserver | null = null;
     let cover: IntersectionObserver | null = null;
+    let near: IntersectionObserver | null = null;
+    let isNear = true;
     const quality = pickQuality();
     const html = document.documentElement;
     // Con el escenario en pantalla, el carril móvil se atenúa (CSS) para no cruzar la escena.
@@ -174,6 +176,7 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
         // `?diag=1`: deja el mundo en `window.__world` para vigilar llamadas de dibujo y triángulos desde la consola.
         if (new URLSearchParams(window.location.search).has("diag")) (window as unknown as { __world?: World }).__world = w;
         w.setClawdPresent(presentRef.current);
+        if (!isNear) w.setNear(false);
         const rect = () => {
           const r = w.clawdRect();
           const c = canvas.getBoundingClientRect();
@@ -251,6 +254,16 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
       { threshold: Array.from({ length: 101 }, (_, i) => i / 100) },
     );
     cover.observe(root);
+    // A más de media pantalla de la vista el lienzo suelta su memoria de vídeo (`World.setNear`) y la recupera antes de
+    // volver a asomar: mientras se lee el resto de la página, un teléfono no carga con los búferes de la escena.
+    near = new IntersectionObserver(
+      ([entry]) => {
+        isNear = Boolean(entry?.isIntersecting);
+        world?.setNear(isNear);
+      },
+      { rootMargin: "50% 0px" },
+    );
+    near.observe(root);
     const onVis = () => {
       pageVisible = !document.hidden;
       sync();
@@ -295,6 +308,7 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
       ro.disconnect();
       io?.disconnect();
       cover?.disconnect();
+      near?.disconnect();
       delete html.dataset.sceneView;
       html.removeAttribute("data-scene-covered");
       syncRef.current = null;

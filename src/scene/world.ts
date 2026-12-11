@@ -76,6 +76,11 @@ export type WorldStats = { calls: number; triangles: number; geometries: number;
 export type World = {
   resize: () => void;
   setActive: (on: boolean) => void;
+  /**
+   * Lejos de la vista (`false`) el lienzo se queda en 1 × 1 px y suelta su memoria de vídeo (el búfer con antialiasing y el
+   * del halo: en un teléfono, decenas de MB); al volver (`true`) recupera su tamaño y pinta un cuadro antes de verse.
+   */
+  setNear: (near: boolean) => void;
   /** Posición del puntero en [-1, 1] (paralaje de cámara y mirada de Clawd). */
   pointer: (nx: number, ny: number) => void;
   hover: (id: HotspotId | null) => void;
@@ -607,6 +612,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   /** Aplica una densidad de píxeles nueva sin esperar al siguiente cambio de tamaño. */
   const applyRatio = (r: number) => {
     renderer.setPixelRatio(r);
+    if (released) return;
     renderer.setSize(width, height, false);
     sizeBloom();
     fit();
@@ -635,6 +641,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
 
   let currentFrame: ClawdFrame = "clawd-coding";
   let disposed = false;
+  /** El lienzo soltó su memoria por estar lejos de la vista (`setNear`). */
+  let released = false;
 
   // Los programas de shader se compilan ahora (pantalla de carga) y no en el primer cuadro visible.
   placeCamera();
@@ -658,6 +666,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       const h = Math.max(1, canvas.clientHeight);
       width = w;
       height = h;
+      if (released) return;
       renderer.setSize(w, h, false);
       sizeBloom();
       fit();
@@ -665,6 +674,14 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       update(performance.now(), 0.016);
       shadowsNow = true;
       render();
+    },
+    setNear(near) {
+      if (disposed || near === !released) return;
+      released = !near;
+      if (released) {
+        renderer.setSize(1, 1, false);
+        sizeBloom();
+      } else world.resize();
     },
     setActive(on) {
       if (disposed || on === active) return;

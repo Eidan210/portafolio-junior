@@ -457,6 +457,16 @@
 }
 
 /*
+ * Vidrio lejos de la vista (`lib/glass.ts`): a más de una pantalla de distancia no se ve, así que no se difumina. Cada
+ * `backdrop-filter` es una capa aparte con su copia de lo de detrás; sin esto un teléfono llega a tener un centenar.
+ * Prefijado antes del estándar (ver `.glass`).
+ */
+[data-glass-far] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/*
  * Movimiento reducido: sin deriva de orbes, sin flotación ni scroll suave.
  * `html.motion-ok` lo levanta cuando el visitante activa el movimiento completo
  * desde el menú de Buddy (BuddyProvider gestiona la clase).

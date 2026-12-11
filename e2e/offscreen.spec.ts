@@ -94,3 +94,15 @@ for (const season of SEASONS) {
     });
   });
 }
+
+// `lib/glass.ts`: el desenfoque del vidrio solo existe cerca de la vista. Cada vidrio con desenfoque es una capa aparte en
+// la tarjeta gráfica; con todos a la vez, el iPhone se quedaba sin memoria al bajar.
+test("el vidrio de Contacto no desenfoca mientras está lejos, y sí al llegar a él", async ({ page }) => {
+  await page.goto("./");
+  const card = page.locator("#contacto .glass").first();
+  await expect(card).toHaveAttribute("data-glass-far", "");
+  await expect(card).toHaveCSS("backdrop-filter", "none");
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).not.toHaveAttribute("data-glass-far", "");
+  await expect(card).not.toHaveCSS("backdrop-filter", "none");
+});

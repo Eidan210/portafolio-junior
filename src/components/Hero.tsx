@@ -11,6 +11,7 @@ import { GitHubIcon } from "@/components/icons";
 import { Magnetic } from "@/components/interactive";
 import { ProfileCode } from "@/components/ProfileCode";
 import { QuickView } from "@/components/QuickView";
+import { HeroSnow } from "@/components/SnowCanvas";
 import { escritorioReady, escritorioView, preloadEscritorio, prepaintEscritorio } from "@/os/lazy";
 import type { EscritorioView } from "@/os/lazy";
 import type { Portal } from "@/os/types";
@@ -271,6 +272,7 @@ export function Hero() {
   if (scene) {
     return (
       <section id="inicio" aria-labelledby="hero-title" className="scene-hero" data-cam={away ? "" : undefined}>
+        <HeroSnow />
         <SceneStage present={stage === "hero"} night={night} paused={os !== null || covered} onOpen={enterOs} camRef={camRef} onSettled={onSettled} />
 
         {/* Columna izquierda: la presentación en una ventana de vidrio (mismos textos y botones del hero) y, debajo,
@@ -319,6 +321,7 @@ export function Hero() {
 
   return (
     <section id="inicio" aria-labelledby="hero-title" className="shell relative grid min-h-[100dvh] grid-cols-1 items-center gap-10 px-4 pt-28 pb-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-6">
+      <HeroSnow />
       <div className="order-2 lg:order-1">
         <motion.p {...rise(0.1)} className="glass mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-muted sm:text-sm">
           <span className="relative flex size-2">
