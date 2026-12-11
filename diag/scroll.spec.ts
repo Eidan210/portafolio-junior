@@ -13,7 +13,7 @@ const PACES = [
   { name: "rapido", step: 160, every: 60 },
 ];
 
-for (const pace of PACES)
+for (const pace of PACES.slice(0, 1))
   for (const dev of DEVICES) {
     test(`comentarios ${dev.name} ${pace.name}`, async () => {
       const browser = await chromium.launch({ channel: "chrome" });
@@ -61,7 +61,8 @@ test("foto de la ruta en el celular", async () => {
     await page.goto(`http://localhost:${port}/?escena=0`);
     await page.waitForTimeout(1500);
     await page.evaluate(() => { const el = document.getElementById("stack")!; scrollTo({ top: el.offsetTop - 200, behavior: "instant" }); });
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(6000);
+    console.log(`DIAG foto ${name} y=${await page.evaluate(() => scrollY)} walker=${await page.evaluate(() => { const r = document.querySelector("[data-route-rail] img")?.getBoundingClientRect(); return r ? `${Math.round(r.top)}/${Math.round(r.height)}` : "no"; })}`);
     const png = await page.screenshot({ clip: { x: 0, y: 60, width: 160, height: 780 } });
     const b = png.toString("base64");
     for (let i = 0; i < b.length; i += 3000) console.log(`IMG${name} ${String(i / 3000).padStart(3, "0")} ${b.slice(i, i + 3000)}`);
