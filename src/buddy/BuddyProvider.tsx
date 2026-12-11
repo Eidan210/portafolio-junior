@@ -24,6 +24,7 @@ import { animateScroll, jumpTo, scrollTopFor } from "@/lib/scroll";
 import { readPref, writePref } from "@/lib/storage";
 import type { BuddyMood, SectionId } from "@/lib/types";
 import { completion, idleQuips, sectionLines, tour } from "@/data/buddy-script";
+import { nextLineDue, readWait } from "@/buddy/narration";
 import { buddyUiCopy } from "@/data/ui";
 import { skipIntro } from "@/i18n/lang";
 
@@ -230,7 +231,10 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     else animateScroll(top);
   }, []);
 
+  // Cuándo salió el último comentario automático (ver `readWait`).
+  const autoShownAt = useRef(-Infinity);
   const say = useCallback((next: BuddyView) => {
+    if (next.type === "text" && next.auto) autoShownAt.current = performance.now();
     setView(next);
     window.clearTimeout(talkTimer.current);
     const length = viewLength(next);
@@ -310,6 +314,8 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
 
   // Narración por scroll: pose de la sección siempre; texto solo si no está silenciado.
   const seen = useRef(new Map<SectionId, number>());
+  // Dónde estaba el visitante (scrollY) cuando Buddy dijo la última frase de una sección.
+  const lineAt = useRef(0);
   const dockedIn = useRef<SectionId | null | undefined>(undefined);
   useEffect(() => {
     if (!activeSection || stage === "hero") return;
@@ -331,14 +337,46 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     if (!line) return; // cada frase se dice una vez por visita
 
     // Debounce: con scroll rápido solo habla la sección donde el visitante se detiene.
-    const t = window.setTimeout(() => {
+    let t = window.setTimeout(function attempt() {
       // Se valida al disparar, no al programar: en 650 ms pudo empezar un tour o abrirse el menú.
       const current = viewRef.current;
       if (current && !(current.type === "text" && current.auto)) return;
+      // Un comentario automático recién salido se deja leer antes de relevarlo.
+      const wait = current ? readWait(autoShownAt.current, performance.now()) : 0;
+      if (wait > 0) {
+        t = window.setTimeout(attempt, wait);
+        return;
+      }
       seen.current.set(activeSection, count + 1);
+      lineAt.current = window.scrollY;
       say({ type: "text", text: line, mood: script.mood, auto: true });
     }, 650);
     return () => window.clearTimeout(t);
+  }, [activeSection, stage, muted, minimized, say]);
+
+  // Las demás frases de la sección, mientras el visitante sigue bajando por ella (ver `nextLineDue`): cuando el comentario
+  // anterior ya se cerró y el visitante se detiene casi una pantalla más abajo.
+  useEffect(() => {
+    if (!activeSection || stage === "hero" || muted || minimized) return;
+    let t = 0;
+    const onScroll = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        if (viewRef.current) return;
+        const script = sectionLines[activeSection];
+        const said = seen.current.get(activeSection) ?? 0;
+        const line = script.lines[said];
+        if (!line || !nextLineDue(said, script.lines.length, window.scrollY - lineAt.current, window.innerHeight)) return;
+        seen.current.set(activeSection, said + 1);
+        lineAt.current = window.scrollY;
+        say({ type: "text", text: line, mood: script.mood, auto: true });
+      }, 650);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [activeSection, stage, muted, minimized, say]);
 
   // Ruta completada (5/5): una sola vez por visita. Lo pedido por el usuario no se pisa.
@@ -349,9 +387,14 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(ambientTimer.current);
     ambientTimer.current = window.setTimeout(() => setAmbient(null), 2600);
     if (muted || minimized) return;
-    const t = window.setTimeout(() => {
+    let t = window.setTimeout(function attempt() {
       const current = viewRef.current;
       if (current && !(current.type === "text" && current.auto)) return;
+      const wait = current ? readWait(autoShownAt.current, performance.now()) : 0;
+      if (wait > 0) {
+        t = window.setTimeout(attempt, wait);
+        return;
+      }
       say({ ...completion, type: "text", auto: true, actions: [{ label: buddyUiCopy.writeToHim, run: () => scrollTo("contacto") }] });
     }, 900);
     return () => window.clearTimeout(t);
