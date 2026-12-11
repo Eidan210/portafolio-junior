@@ -13,7 +13,7 @@ const PACES = [
   { name: "rapido", step: 160, every: 60 },
 ];
 
-for (const pace of PACES.slice(0, 1))
+for (const pace of PACES.slice(0, 0))
   for (const dev of DEVICES) {
     test(`comentarios ${dev.name} ${pace.name}`, async () => {
       const browser = await chromium.launch({ channel: "chrome" });
@@ -63,6 +63,16 @@ test("foto de la ruta en el celular", async () => {
     await page.evaluate(() => { const el = document.getElementById("stack")!; scrollTo({ top: el.offsetTop - 200, behavior: "instant" }); });
     await page.waitForTimeout(6000);
     console.log(`DIAG foto ${name} y=${await page.evaluate(() => scrollY)} walker=${await page.evaluate(() => { const r = document.querySelector("[data-route-rail] img")?.getBoundingClientRect(); return r ? `${Math.round(r.top)}/${Math.round(r.height)}` : "no"; })}`);
+    console.log(`DIAG foto ${name} ` + await page.evaluate(() => {
+      const h = document.querySelector("#stack h2");
+      const cs = h ? getComputedStyle(h) : null;
+      const at = (x: number, y: number) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}.${String(e.className).slice(0, 40)}` : "-"; };
+      const walker = document.querySelector("[data-route-rail] img");
+      const wcs = walker ? getComputedStyle(walker) : null;
+      let p: Element | null = h; const chain: string[] = [];
+      while (p && chain.length < 8) { const c = getComputedStyle(p); chain.push(`${p.tagName}:${c.opacity}:${c.visibility}:${c.transform.slice(0, 30)}`); p = p.parentElement; }
+      return `h2top=${Math.round(h?.getBoundingClientRect().top ?? -1)} op=${cs?.opacity} vis=${cs?.visibility} at200,300=${at(200, 300)} at40,${Math.round(walker?.getBoundingClientRect().top ?? 0) + 20}=${at(40, (walker?.getBoundingClientRect().top ?? 0) + 20)} wop=${wcs?.opacity} chain=${chain.join(" > ")}`;
+    }));
     const png = await page.screenshot({ clip: { x: 0, y: 60, width: 160, height: 780 } });
     const b = png.toString("base64");
     for (let i = 0; i < b.length; i += 3000) console.log(`IMG${name} ${String(i / 3000).padStart(3, "0")} ${b.slice(i, i + 3000)}`);
