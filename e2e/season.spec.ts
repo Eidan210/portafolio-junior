@@ -248,6 +248,48 @@ test.describe("Navidad de «Sobre mí» hacia abajo", () => {
   });
 });
 
+test.describe("Adornos de las tarjetas del Stack", () => {
+  test("en diciembre se turnan varios adornos y ninguno tapa la etiqueta de categoría", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    await page.locator("#stack ul").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
+
+    const report = await page.locator("#stack ul > li").evaluateAll((items) => {
+      const kinds: string[] = [];
+      const clashes: string[] = [];
+      for (const li of items) {
+        const lip = li.querySelector<HTMLElement>(".xmas-snowlip");
+        const strips = [...li.querySelectorAll(".xmas-deco")];
+        kinds.push(lip?.dataset.deco ?? [...(strips[0]?.classList ?? [])].find((c) => /^xmas-deco-(?!a$|b$)/.test(c)) ?? "");
+        const tag = li.querySelector(".pixel-tag")!.getBoundingClientRect();
+        const boxes: DOMRect[] = strips.map((d) => d.getBoundingClientRect());
+        // La acebo y la bola son pseudo-elementos de la nieve: su caja sale de su estilo calculado.
+        if (lip) {
+          const base = lip.getBoundingClientRect();
+          for (const pseudo of ["::before", "::after"]) {
+            const cs = getComputedStyle(lip, pseudo);
+            if (cs.content === "none" || cs.content === "") continue;
+            const left = base.left + parseFloat(cs.left);
+            const top = base.top + parseFloat(cs.top);
+            boxes.push(new DOMRect(left, top, parseFloat(cs.width), parseFloat(cs.height)));
+          }
+        }
+        for (const r of boxes) {
+          if (r.left < tag.right && r.right > tag.left && r.top < tag.bottom && r.bottom > tag.top) clashes.push(li.textContent?.trim().slice(0, 16) ?? "?");
+        }
+      }
+      return { kinds, clashes };
+    });
+
+    expect(report.kinds.length).toBeGreaterThanOrEqual(18);
+    // Siete adornos que se turnan: dos tarjetas seguidas nunca llevan el mismo.
+    expect(new Set(report.kinds.slice(0, 7)).size).toBe(7);
+    for (let i = 1; i < report.kinds.length; i++) expect(report.kinds[i]).not.toBe(report.kinds[i - 1]);
+    expect(report.clashes).toEqual([]);
+  });
+});
+
 test.describe("Ruta de Clawd en el teléfono, de Navidad", () => {
   test("en diciembre la ruta es una sola: el relleno naranja cubre el bastón entero y por delante lleva luces", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "movil");

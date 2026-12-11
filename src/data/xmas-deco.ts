@@ -256,3 +256,20 @@ export function cellFor(kind: DecoKind): number {
 export function decoFor(id: string, index: number): DecoKind {
   return DECO_FOR[id] ?? DECO_KINDS[index % DECO_KINDS.length]!;
 }
+
+/**
+ * Adorno de cada tecnología del Stack: se turnan siete en orden, así dos tarjetas vecinas (al lado o encima, con 2, 3
+ * o 4 columnas) nunca llevan el mismo. «snow-holly» y «snow-bauble» son la nieve de `.xmas-snowlip` con acebo o con
+ * una bola colgada; el resto son franjas de `DECOS`, más pequeñas (`STACK_CELL`) para que quepan en estas tarjetas.
+ * Todas se quedan en el borde superior, sin pisar la etiqueta de categoría de la esquina derecha.
+ */
+export type StackDeco = "snow-holly" | "snow-bauble" | Extract<DecoKind, "lights" | "ornaments" | "branch" | "stars" | "icicles">;
+
+export const STACK_DECOS: readonly StackDeco[] = ["snow-holly", "lights", "ornaments", "branch", "snow-bauble", "stars", "icicles"];
+
+/** Lado (px) de cada celda en las franjas del Stack. */
+export const STACK_CELL = 3;
+
+export function stackDecoFor(index: number): StackDeco {
+  return STACK_DECOS[index % STACK_DECOS.length]!;
+}
