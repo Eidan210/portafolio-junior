@@ -30,6 +30,19 @@ for (const [name, base] of [
         if (y > total) continue;
         await page.evaluate((v) => window.scrollTo(0, v), y);
         await page.waitForTimeout(1500);
+        layers = [];
+        await cdp.send("LayerTree.disable");
+        const fresh = new Promise<void>((res) => {
+          const h = (e: { layers?: unknown[] }) => {
+            if (e.layers) {
+              cdp.off("LayerTree.layerTreeDidChange", h);
+              res();
+            }
+          };
+          cdp.on("LayerTree.layerTreeDidChange", h);
+        });
+        await cdp.send("LayerTree.enable");
+        await Promise.race([fresh, page.waitForTimeout(3000)]);
         const info = await page.evaluate(() => ({
           below: document.documentElement.classList.contains("xmas-below-hero"),
           nodes: document.getElementsByTagName("*").length,
@@ -39,7 +52,7 @@ for (const [name, base] of [
         }));
         const drawing = layers.filter((l) => l.drawsContent);
         const px = drawing.reduce((s, l) => s + l.width * l.height * 9, 0);
-        const big = [...drawing].sort((a, b) => b.width * b.height - a.width * a.height).slice(0, 8);
+        const big = [...drawing].sort((a, b) => b.width * b.height - a.width * a.height).slice(0, 10);
         const named: string[] = [];
         for (const l of big) {
           let why = "";
