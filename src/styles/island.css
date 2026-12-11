@@ -281,6 +281,23 @@ html[data-scene-cam] .island {
   z-index: 2;
 }
 
+/*
+ * La línea de progreso de la ruta. Sus extremos se desvanecen (máscara) para fundirse con las esquinas curvas de la
+ * cápsula en vez de terminar en seco, y el relleno se desliza dentro del riel con una punta clara, sin achatarse.
+ * La máscara va en el riel y no en `.island-track`, así el Clawd que viaja encima no se recorta.
+ */
+.island-rail {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.island-rail-fill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgb(217 119 87 / 0) 0%, var(--color-claude) 40%, var(--color-claude-light) 80%, var(--color-sky-light) 97%, #faf9f5);
+}
+
 /* Abierta o con un aviso, la cápsula gana una sombra más honda: «flota» más cerca de quien mira. */
 .island:is([data-nav="expanded"], [data-shape="notify"]) {
   box-shadow:
@@ -1019,6 +1036,13 @@ html:not([data-scene-cam]) .island[data-shape="notify"] .island-note .island-dot
 
 .island-note-text {
   margin-top: 0.4375rem;
+}
+
+/* En el teléfono caben también comentarios largos (los que pide el visitante): se desplazan dentro, sin crecer sin fin. */
+html.route-rail .island-note-text {
+  max-height: min(46dvh, 20rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .island-note-tools {
