@@ -323,6 +323,7 @@ export function Contact() {
   return (
     <section id="contacto" aria-labelledby="contact-title" className="shell px-4 py-24 sm:px-6">
       <SectionHeading
+        index={4}
         id="contact-title"
         eyebrow={contactUiCopy.eyebrow}
         title={

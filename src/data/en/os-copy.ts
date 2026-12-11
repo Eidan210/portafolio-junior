@@ -75,6 +75,10 @@ export const en: OsCopy = {
     spotlightActions: "Actions",
     spotlightEmpty: "Nothing matches that search.",
     spotlightHint: "↑ ↓ to move · Enter to open · Esc to close",
+    launchpad: "Launchpad",
+    launchpadAria: "Launchpad: every app and project",
+    launchpadSearch: "Search",
+    launchpadEmpty: "Nothing matches that search.",
     actionCv: "Download my résumé",
     actionMail: "Write me an email",
     actionGithub: "Open my GitHub",
@@ -83,6 +87,7 @@ export const en: OsCopy = {
     shortcutsTitle: "Keyboard shortcuts",
     shortcuts: [
       ["Ctrl K", "Search"],
+      ["F4", "Launchpad"],
       ["Esc", "Close the active window"],
       ["Esc again", "Back to the scene"],
       ["Tab", "Autocomplete in the Terminal"],

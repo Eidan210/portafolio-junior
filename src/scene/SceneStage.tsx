@@ -3,10 +3,11 @@
  * pista de uso. three.js se carga con `import()` solo cuando este componente se monta, así que quien no ve la escena
  * (o la apagó) no descarga nada.
  *
- * La calidad es siempre la máxima y no cambia durante la visita: ni sonda de cuadros por segundo, ni pasos de alivio, ni
- * temporizadores que la bajen. Lo único que hace es no dibujar mientras el escenario no está en pantalla o la pestaña está
- * oculta (no se ve, así que no baja nada de lo que se ve), dibujar a unos 60 cuadros por segundo aunque la pantalla vaya
- * a 144 (`pace.ts`) y esconder el fondo de la página mientras el escenario tapa la ventana entera. Si WebGL falla al crear el mundo, el hero vuelve al clásico
+ * La calidad es siempre la máxima y no cambia durante la visita: sombras, halo y detalle se quedan como están. Lo único
+ * adaptable es la resolución interna (`governor.ts`): si el equipo no llega al ritmo de forma sostenida, se pintan algo
+ * menos de píxeles por píxel CSS, y vuelven cuando sobra margen. Además, no dibuja mientras el escenario no está en pantalla o la pestaña está
+ * oculta (no se ve, así que no baja nada de lo que se ve), dibuja a unos 60 cuadros por segundo aunque la pantalla vaya
+ * a 144 (`pace.ts`) y esconde el fondo de la página mientras el escenario tapa la ventana entera. Si WebGL falla al crear el mundo, el hero vuelve al clásico
  * (`markSceneFailed`). `?q=media|baja` existe solo para las pruebas con render por software.
  */
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";

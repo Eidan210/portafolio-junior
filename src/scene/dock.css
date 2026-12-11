@@ -1,8 +1,10 @@
 /*
  * ---- Barra de tareas (dock) del hero con escena 3D ----
- * Vidrio oscuro como la ficha y la burbuja, iconos con degradado y brillo interior, y la magnificación de macOS: cada
- * icono lee `--m` (0 a 1, la cercanía del cursor, que pone SceneDock.tsx) y crece en ancho; el alto sigue por
- * `aspect-ratio`. La barra tiene alto fijo: lo que crece sobresale hacia arriba, no empuja la escena.
+ * Vidrio esmerilado como el dock de macOS, iconos tipo «squircle» con degradado y brillo interior, y la magnificación:
+ * SceneDock.tsx (con `@/lib/dockMotion`) escribe en cada icono un `transform` (escala desde la base, subida y
+ * desplazamiento) y, en la barra, `--extra` (lo que se ensancha el vidrio). Nada cambia de tamaño en el diseño: la
+ * barra tiene alto fijo y lo que crece sobresale hacia arriba, sin empujar la escena. `--s` y `--y` (escala y subida
+ * del icono) dejan al rótulo y al puntito con su tamaño y en su sitio.
  * Dónde se coloca (centro de la pantalla, hueco libre junto a la columna izquierda, o abajo del todo en móvil) se decide
  * al final de este archivo.
  */
@@ -36,22 +38,34 @@
 }
 
 .dock-bar {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: flex-end;
   gap: 0.5rem;
   max-width: 100%;
-  height: calc(var(--tile) + 1.375rem);
-  padding: 0.6875rem 0.75rem;
-  border-radius: 1.625rem;
-  background: rgb(28 27 25 / 0.62);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.2),
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 20px 44px -12px rgb(0 0 0 / 0.5),
-    0 4px 12px rgb(0 0 0 / 0.22);
+  height: calc(var(--tile) + 1.125rem);
+  padding: 0.5625rem 0.625rem;
+  border-radius: 1.375rem;
   pointer-events: auto;
+}
+
+/* El vidrio va aparte para poder ensancharse con la ola sin mover el diseño (solo cambia su `inset`). */
+.dock-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(var(--extra, 0px) / -2);
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.08)), rgb(44 42 39 / 0.38);
+  -webkit-backdrop-filter: blur(30px) saturate(1.9) brightness(1.06);
+  backdrop-filter: blur(30px) saturate(1.9) brightness(1.06);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 0 0 0.5px rgb(0 0 0 / 0.28),
+    0 18px 40px -14px rgb(0 0 0 / 0.55),
+    0 4px 12px rgb(0 0 0 / 0.18);
 }
 
 .dock-group {
@@ -75,30 +89,48 @@
   width: 1px;
   height: calc(var(--tile) * 0.72);
   margin-inline: 0.125rem;
-  background: rgb(255 255 255 / 0.2);
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.34) 18% 82%, transparent);
+  transform-origin: 50% 100%;
 }
 
 /* ---------- Iconos ---------- */
 .dock-tile {
-  --m: 0;
   position: relative;
   display: grid;
   flex: 0 1 auto;
   place-items: center;
-  width: calc(var(--tile) * (1 + var(--m) * 0.62));
+  width: var(--tile);
   min-width: 2.25rem;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 24%;
+  border-radius: 23%;
   color: #fff;
   cursor: pointer;
   background: linear-gradient(160deg, #4a4742, #262522);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.38),
     inset 0 -2px 4px rgb(0 0 0 / 0.24),
-    0 7px 14px -5px rgb(0 0 0 / 0.5);
-  transition: width 0.1s ease-out;
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.14),
+    0 6px 12px -5px rgb(0 0 0 / 0.5);
+  transform-origin: 50% 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mientras la ola está viva, cada icono va en su propia capa: la GPU solo recompone, no repinta. */
+.dock-bar[data-magnified] .dock-tile,
+.dock-bar[data-magnified] .dock-sep {
+  will-change: transform;
+}
+
+/* Brillo de cristal en la mitad de arriba, como los iconos de macOS. */
+.dock-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 52%);
+  pointer-events: none;
 }
 
 .dock-tile:focus-visible {
@@ -173,47 +205,51 @@
   filter: none;
 }
 
-/* ---------- Rótulo ---------- */
+/* ---------- Rótulo ---------- *
+ * Como el de macOS: una cápsula de vidrio oscuro con el nombre. Va dentro del icono, así que se contraescala (`--s`)
+ * para conservar su tamaño mientras el icono crece. */
 .dock-tip {
   position: absolute;
-  bottom: calc(100% + 0.7rem);
+  bottom: calc(100% + 0.6rem);
   left: 50%;
-  padding: 0.3rem 0.65rem;
-  border-radius: 0.6rem;
-  background: rgb(28 27 25 / 0.94);
-  color: var(--color-fg);
-  font-size: 0.75rem;
-  font-weight: 600;
+  padding: 0.28rem 0.7rem;
+  border-radius: 0.5rem;
+  background: rgb(30 29 27 / 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: 0.005em;
   white-space: nowrap;
   box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.16),
-    0 8px 20px rgb(0 0 0 / 0.35);
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.2),
+    0 0 0 0.5px rgb(0 0 0 / 0.3),
+    0 8px 20px rgb(0 0 0 / 0.3);
   opacity: 0;
-  translate: -50% 4px;
+  transform-origin: 50% 100%;
+  scale: calc(0.94 / var(--s, 1));
+  translate: -50% 3px;
   pointer-events: none;
   transition:
-    opacity 0.15s ease,
-    translate 0.2s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.dock-tip::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 1px;
-  background: inherit;
-  translate: -50% -50%;
-  rotate: 45deg;
+    opacity 0.14s ease,
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock-tile:hover .dock-tip,
 .dock-tile:focus-visible .dock-tip {
   opacity: 1;
+  scale: calc(1 / var(--s, 1));
   translate: -50% 0;
+}
+
+/* Mientras la ola se mueve, el rótulo sigue al icono sin retraso (la escala ya la lleva el muelle). */
+.dock-bar[data-magnified] .dock-tip {
+  transition:
+    opacity 0.14s ease,
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: none) {
@@ -231,13 +267,23 @@
   height: 4px;
   border-radius: 50%;
   background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 4px rgb(255 255 255 / 0.55);
   opacity: 0;
-  translate: -50% 0;
-  transition: opacity 0.2s ease;
+  /* Contra la escala y la subida del icono: el puntito se queda del mismo tamaño y pegado a la base del dock. */
+  scale: calc(0.4 / var(--s, 1));
+  translate: -50% calc((var(--y, 0px) - 0.5rem * (var(--s, 1) - 1)) / var(--s, 1));
+  transition:
+    opacity 0.3s ease,
+    scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock-tile[data-running] .dock-dot {
   opacity: 1;
+  scale: calc(1 / var(--s, 1));
+}
+
+.dock-bar[data-magnified] .dock-dot {
+  transition: opacity 0.3s ease;
 }
 
 /* ---------- Rebote al abrir (como al lanzar una app) ---------- */

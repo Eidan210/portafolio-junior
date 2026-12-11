@@ -21,7 +21,7 @@ export const DECO_PALETTE: Record<string, string> = {
   e: "#e2ded4", // sombra del blanco
 };
 
-export type DecoKind = "snowcap" | "lights" | "holly" | "bow" | "cane" | "branch" | "stars" | "icicles" | "hat" | "pine" | "ornaments" | "flakes" | "gift";
+export type DecoKind = "snowcap" | "lights" | "holly" | "bow" | "cane" | "branch" | "stars" | "icicles" | "hat" | "pine" | "ornaments" | "flakes" | "gift" | "bell";
 
 export type DecoLayer = { grid: readonly string[]; /** Clase extra, p. ej. para desfasar un parpadeo. */ cls?: string };
 export type Deco = { mode: "strip" | "piece"; layers: readonly DecoLayer[] };
@@ -206,6 +206,11 @@ export const DECOS: Record<DecoKind, Deco> = {
     mode: "piece",
     layers: [{ grid: rows("..WWW..", ".WW.WW.", "RRRWRRR", "RRRWRRR", "rrrWrrr", "rrrWrrr", "rrrrrrr") }],
   },
+  // Una campana dorada con su lazo rojo, que se mece colgada del borde.
+  bell: {
+    mode: "piece",
+    layers: [{ grid: rows(".RR.RR.", "..RdR..", "...Y...", "..YYy..", ".YYYYy.", ".YYYYy.", "YYYYYyy", "...y...") }],
+  },
 };
 
 /** Una decoración distinta por proyecto, según su tema. Un proyecto nuevo (sin entrada) toma una por su posición. */
@@ -222,6 +227,7 @@ export const DECO_FOR: Record<string, DecoKind> = {
   "taller-java": "pine",
   "libreria-jdbc-mvc": "ornaments",
   campustech: "flakes",
+  "campustech-hub": "bell",
   gastos: "gift",
 };
 

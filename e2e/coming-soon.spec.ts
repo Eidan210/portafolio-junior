@@ -8,7 +8,7 @@ test.describe("Anuncio de proyecto propio en camino", () => {
     await expect(aside).toBeVisible();
     await expect(aside.getByRole("heading", { name: "Mi proyecto propio más grande" })).toBeVisible();
     // No es una tarjeta del bento ni lleva botones de repositorio o demo: no se puede confundir con un proyecto real.
-    await expect(page.locator("#proyectos li[id^=proyecto-]")).toHaveCount(13);
+    await expect(page.locator("#proyectos li[id^=proyecto-]")).toHaveCount(14);
     await expect(aside.getByRole("link")).toHaveCount(0);
     await expect(aside.getByRole("button")).toHaveCount(0);
     // Las capas decorativas (maqueta difuminada y viñetas) no se anuncian a los lectores de pantalla.

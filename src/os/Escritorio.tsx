@@ -32,6 +32,7 @@ import { Notices } from "./Notices";
 import type { OsPrefs } from "./prefs.ts";
 import { dimOpacity, readPrefs, writePrefs } from "./prefs.ts";
 import { setVolume as setSoundVolume } from "./sound";
+import { Launchpad } from "./Launchpad";
 import { Spotlight } from "./Spotlight";
 import type { OsApi, Portal, PortalBox } from "./types.ts";
 import { APP_SIZES } from "./types.ts";
@@ -159,6 +160,9 @@ export default function Escritorio({ initialApp, initialCommand, origin = null, 
   const area = useRef<Area>({ w: 0, h: 0 });
   const handles = useRef(new Map<string, WinHandle>());
   const [spot, setSpot] = useState(false);
+  const [launch, setLaunch] = useState(false);
+  const launchRef = useRef(false);
+  launchRef.current = launch;
   const spotRef = useRef(spot);
   spotRef.current = spot;
   const [cc, setCc] = useState(false);
@@ -423,7 +427,15 @@ export default function Escritorio({ initialApp, initialCommand, origin = null, 
       if (!dialogRef.current?.open || e.defaultPrevented) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setLaunch(false);
         setSpot(true);
+      } else if (e.key === "F4" && !narrowRef.current) {
+        // F4 abre y cierra Launchpad, como en los teclados de Mac.
+        e.preventDefault();
+        setLaunch((v) => !v);
+      } else if (e.key === "Escape" && launchRef.current) {
+        e.preventDefault();
+        setLaunch(false);
       } else if (e.key === "Escape") {
         e.preventDefault();
         // Mantener Esc pulsado no debe ir cerrándolo todo hasta salir.
@@ -499,6 +511,7 @@ export default function Escritorio({ initialApp, initialCommand, origin = null, 
       data-night={night ? "" : undefined}
       data-narrow={narrow ? "" : undefined}
       data-cc={cc ? "" : undefined}
+      data-launch={launch && !narrow ? "" : undefined}
       aria-label={osCopy.dialogAria}
       onCancel={(e) => {
         // Esc no pasa por aquí (se atiende en `keydown`); sí el gesto «atrás» de Android o un lector de pantalla.
@@ -550,7 +563,21 @@ export default function Escritorio({ initialApp, initialCommand, origin = null, 
               ))}
             </div>
 
-            <Dock wins={wm.wins} bouncing={bouncing} onOpen={(app) => open(app)} onRestore={restore} />
+            <Dock
+              wins={wm.wins}
+              bouncing={bouncing}
+              launchpad={launch}
+              onOpen={(app) => {
+                setLaunch(false);
+                open(app);
+              }}
+              onRestore={(key) => {
+                setLaunch(false);
+                restore(key);
+              }}
+              onLaunchpad={() => setLaunch((v) => !v)}
+            />
+            {launch && <Launchpad api={api} onClose={() => setLaunch(false)} />}
             <Notices api={api} quiet={prefs.dnd} />
             {cc && <ControlCenter api={api} onClose={closeCc} />}
           </>

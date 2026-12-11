@@ -4,13 +4,16 @@
  * iconos se agrandan según la cercanía del cursor y llevan su rótulo; al abrir una ventana el icono rebota, y un
  * puntito marca la ventana abierta o minimizada. Si se oculta la ficha de presentación, su icono aparece al final.
  *
- * Son botones y enlaces reales (Tab, Intro, lector de pantalla): la magnificación es solo CSS y variables, y se
- * apaga con táctil y con movimiento reducido. Vive dentro del hero (`dock.css` lo coloca sin pisar la burbuja de Buddy).
+ * La magnificación es la de macOS: una ola que sigue al cursor con un muelle (`@/lib/dockMotion`), pintada solo con
+ * `transform` en un único cuadro de animación; los iconos se apartan para no pisarse y el vidrio se ensancha con ellos.
+ * Son botones y enlaces reales (Tab, Intro, lector de pantalla), y la ola se apaga con táctil y con movimiento reducido.
+ * Vive dentro del hero (`dock.css` lo coloca sin pisar la burbuja de Buddy).
  */
 import { useReducedMotionConfig } from "motion/react";
 import { Laptop, MessageSquareText, Monitor, Moon, Sun, Tablet } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo, useEffect, useRef, useState } from "react";
+import { createDockMotion, type DockMotion } from "@/lib/dockMotion";
 import { socialAria, useSocialLinks } from "@/components/social";
 import { dockCopy, sceneCopy } from "@/data/ui";
 import { useFinePointer, useMediaQuery } from "@/lib/hooks";
@@ -38,8 +41,10 @@ const WINDOWS: { id: PanelId; label: string; tone: string; icon: ReactNode }[] =
 ];
 
 const CLAWD = `${import.meta.env.BASE_URL}clawd/clawd-happy.png`;
-/** Radio (px) de influencia del cursor: más allá de él, el icono vuelve a su tamaño. */
-const REACH = 130;
+/** Cuánto crece el icono bajo el cursor, a qué distancia (px) deja de notarse y cuánto sube de más (px). */
+const MAX_SCALE = 1.6;
+const REACH = 140;
+const LIFT = 8;
 
 /** Memorizada: solo se vuelve a pintar cuando cambia lo que muestra (no con cada vuelo de la cámara ni el escritorio). */
 export const SceneDock = memo(function SceneDock({ open, minimized, cardHidden, night, onOpen, onShowCard, onToggleNight }: Props) {
@@ -53,13 +58,27 @@ export const SceneDock = memo(function SceneDock({ open, minimized, cardHidden, 
   const reduce = useReducedMotionConfig();
   const magnify = fine && !reduce;
   const barRef = useRef<HTMLDivElement>(null);
-  // Centros de los iconos sin agrandar, medidos al entrar el cursor: las distancias no «huyen» al crecer los iconos.
-  const centers = useRef<number[]>([]);
+  const motion = useRef<DockMotion | null>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || !magnify) return;
+    const m = createDockMotion(bar, {
+      items: ".dock-tile, .dock-sep",
+      isIcon: (el) => el.classList.contains("dock-tile"),
+      maxScale: MAX_SCALE,
+      range: REACH,
+      lift: LIFT,
+      vars: true,
+    });
+    motion.current = m;
+    return () => {
+      m.stop();
+      motion.current = null;
+    };
+  }, [magnify]);
   const [bounce, setBounce] = useState<string | null>(null);
   const bounceTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(bounceTimer.current), []);
-
-  const tiles = () => Array.from(barRef.current?.querySelectorAll<HTMLElement>(".dock-tile") ?? []);
 
   const kick = (key: string) => {
     if (reduce) return;
@@ -81,23 +100,9 @@ export const SceneDock = memo(function SceneDock({ open, minimized, cardHidden, 
         role="group"
         aria-label={dockCopy.aria}
         data-magnify={magnify ? "" : undefined}
-        onPointerEnter={(e) => {
-          if (!magnify || e.pointerType !== "mouse") return;
-          centers.current = tiles().map((t) => {
-            const r = t.getBoundingClientRect();
-            return r.left + r.width / 2;
-          });
-        }}
-        onPointerMove={(e) => {
-          if (!magnify || e.pointerType !== "mouse") return;
-          const x = e.clientX;
-          tiles().forEach((t, i) => {
-            const d = Math.abs(x - (centers.current[i] ?? x));
-            const k = Math.max(0, 1 - d / REACH);
-            t.style.setProperty("--m", (k * k * (3 - 2 * k)).toFixed(3));
-          });
-        }}
-        onPointerLeave={() => tiles().forEach((t) => t.style.setProperty("--m", "0"))}
+        onPointerEnter={(e) => e.pointerType === "mouse" && motion.current?.enter(e.clientX)}
+        onPointerMove={(e) => e.pointerType === "mouse" && motion.current?.move(e.clientX)}
+        onPointerLeave={() => motion.current?.leave()}
       >
         <ul className="dock-group" aria-label={dockCopy.windowsAria}>
           {windows.map((w) => {

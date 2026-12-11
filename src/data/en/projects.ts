@@ -46,6 +46,49 @@ export const en: ProjectsCopy = {
       },
     },
     {
+      id: "campustech-hub",
+      title: "CampusTech Hub",
+      repo: "campustech-workshops-hub",
+      summary:
+        "Full stack platform to publish technical workshops and mentoring sessions and enroll in them: a Spring Boot REST API with JWT and roles, PostgreSQL, and a framework-free web client. A four-person team project.",
+      stack: ["Java", "Spring Boot", "Spring Security", "JWT", "PostgreSQL", "JPA"],
+      role: "Workshops and enrollments: seats, workshop states, enrolling and canceling; plus the repo skeleton and the SQL schema.",
+      metrics: [
+        { value: "9", label: "workshop and enrollment endpoints" },
+        { value: "4", label: "workshop states" },
+        { value: "31", label: "team JUnit and MockMvc tests" },
+      ],
+      repoUrl: "https://github.com/Eidan210/campustech-workshops-hub",
+      category: "Backend · Spring Boot · Team",
+      buddy: {
+        challenge:
+          "A campus that publishes workshops needs nobody to enroll once the seats run out, a finished or canceled workshop to stop accepting people, and only an administrator to create workshops and accounts.",
+        architecture:
+          "A layered Spring Boot REST API (controllers with DTOs, transactional services, and JPA repositories) over PostgreSQL, secured with Spring Security and JWT with two roles, ADMIN and USER. The client is HTML, CSS, and JavaScript with fetch, no frameworks.",
+        takeaway:
+          "Eidan built workshops and enrollments: a workshop moves from scheduled to in progress or canceled, and from in progress to finished, with no skipping; enrolling takes a seat, canceling before it starts frees it, and a canceled enrollment can be reactivated.",
+      },
+      caseStudy: {
+        problem:
+          "A campus needed to publish technical workshops and mentoring sessions with limited seats, with no duplicate enrollments or overbooking, and with accounts that only an admin creates.",
+        solution:
+          "As a team of four we built a Spring Boot REST API with JWT and roles over PostgreSQL, plus a framework-free web client; I owned workshops and enrollments, the repository skeleton, and the SQL schema.",
+        decisions: [
+          "I made enrollment check its rules and take the seat in a single transaction, with the workshop locked during the operation, so two people can't grab the last seat at once.",
+          "I defined the allowed transitions between states: from scheduled to in progress or canceled, and from in progress to finished; an enrollment can only be canceled while the workshop is still scheduled.",
+          "In the schema, a unique constraint per user and workshop prevents duplicate enrollments, and available seats are computed instead of stored.",
+        ],
+        results: [
+          "I delivered 9 workshop and enrollment endpoints, protected by role and documented in Swagger along with the rest of the API.",
+          "The team left 31 JUnit and MockMvc tests in the backend.",
+        ],
+        learnings: [
+          "I practiced putting business rules in the service layer and the database, not just in the form.",
+          "We worked with one branch per teammate merged into develop through Pull Requests, with small, conventional commits.",
+        ],
+      },
+    },
+    {
       id: "preseleccion",
       title: "AI Candidate Screening",
       repo: "Proyecto_n8n",

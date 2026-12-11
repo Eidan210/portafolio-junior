@@ -58,10 +58,10 @@ const PALETTE = [
 ] as const;
 
 /**
- * Bento sin huecos para 13 proyectos, sin celdas que crezcan en vacío.
- * lg (3 col): destacado a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 1+1+1 · 2+1 = 15 celdas.
+ * Bento sin huecos para 14 proyectos, sin celdas que crezcan en vacío.
+ * lg (3 col): destacado a todo el ancho y después 2+1 · 1+2 · 1+1+1 · 1+1+1 · 1+1+1 = 15 celdas.
  * md (2 col): destacado · el segundo y el quinto a lo ancho (cada uno tras un número par de tarjetas sueltas) ·
- * y 8 tarjetas sueltas al final, 4 filas de 2.
+ * 8 tarjetas sueltas, 4 filas de 2, y el último a lo ancho.
  * Una celda ancha lleva una captura más apaisada (16/7) para no estirar la tarjeta.
  * Al añadir o quitar un proyecto hay que rehacer esta tabla: cada span de md también cuenta en lg.
  */
@@ -77,8 +77,9 @@ const LAYOUT: readonly { span: string; media: string }[] = [
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
   { span: "", media: "aspect-[16/9]" },
-  { span: "lg:col-span-2", media: "aspect-[16/9] lg:aspect-[16/7]" },
   { span: "", media: "aspect-[16/9]" },
+  { span: "", media: "aspect-[16/9]" },
+  { span: "md:col-span-2 lg:col-span-1", media: "aspect-[16/9] md:aspect-[16/7] lg:aspect-[16/9]" },
 ];
 
 /** Vista previa generativa para repos sin captura: decorativa, no simula una UI que no existe. */
@@ -117,7 +118,7 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
   return (
     <>
       <TiltCard max={featured ? 2 : 5} className={`group flex h-full flex-col overflow-hidden rounded-3xl ${featured ? "lg:flex-row" : ""}`}>
-        <div className={`relative overflow-hidden border-b border-white/10 ${LAYOUT[index]?.media ?? "aspect-[16/9]"}`}>
+        <div className={`project-media relative overflow-hidden border-b border-white/10 ${LAYOUT[index]?.media ?? "aspect-[16/9]"}`}>
           {project.image ? (
             <img
               src={project.image}
@@ -140,7 +141,12 @@ const ProjectCard = memo(function ProjectCard({ project, index }: { project: Pro
 
         <div className={`flex flex-1 flex-col p-5 sm:p-6 ${featured ? "lg:justify-center lg:p-8" : ""}`}>
           {featured && <p className="pixel-tag mb-3 self-start" style={FEATURED_TAG}>{projectsCopy.featuredTag}</p>}
-          <h3 className={`font-display font-bold ${featured ? "text-2xl" : "text-xl"}`}>{project.title}</h3>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className={`font-display font-bold ${featured ? "text-2xl" : "text-xl"}`}>{project.title}</h3>
+            <span className="project-index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          </div>
           <p className="mt-2 text-sm leading-relaxed text-muted">{project.summary}</p>
           {project.role && (
             <p className="mt-3 flex items-start gap-2 rounded-xl border border-olive/30 bg-olive/10 px-3 py-2 text-xs leading-relaxed text-muted">
@@ -229,6 +235,7 @@ export function Projects() {
       {/* De fondo, detrás de las tarjetas (z-index negativo dentro de la sección); solo en noviembre y diciembre. */}
       <XmasTree />
       <SectionHeading
+        index={3}
         id="projects-title"
         eyebrow={projectsCopy.eyebrow}
         title={
