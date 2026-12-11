@@ -541,7 +541,9 @@ html[data-scene-cam] .island {
 }
 
 /* Puntito «en vivo»: late despacio (con movimiento reducido globals.css lo deja quieto). La onda es una copia del punto
-   que crece y se apaga con `transform` y `opacity`: antes animaba un `box-shadow`, que se repinta en cada fotograma. */
+   que crece y se apaga con `transform` y `opacity`: antes animaba un `box-shadow`, que se repinta en cada fotograma.
+   Solo late mientras se ve: una animación de `transform` en bucle pide un fotograma nuevo en cada vuelta aunque su cara
+   esté oculta, y con la escena 3D en pantalla eso le quitaba tiempo de dibujo. */
 .island-dot {
   --dot: 217 119 87;
   position: relative;
@@ -559,6 +561,12 @@ html[data-scene-cam] .island {
   border-radius: inherit;
   background: rgb(var(--dot));
   opacity: 0;
+}
+
+html:not([data-scene-cam]) .island[data-shape="nav"][data-nav="compact"] .island-chip .island-dot::after,
+html:not([data-scene-cam]) .island[data-shape="nav"][data-nav="expanded"] .island-clock .island-dot::after,
+html:not([data-scene-cam]) .island[data-shape="pill"] .island-pill-face .island-dot::after,
+html:not([data-scene-cam]) .island[data-shape="notify"] .island-note .island-dot::after {
   animation: island-ping var(--island-pop, 2.4s) ease-out infinite;
 }
 
