@@ -233,8 +233,12 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
 
   // Cuándo salió el último comentario automático (ver `readWait`).
   const autoShownAt = useRef(-Infinity);
+  const autoLength = useRef(0);
   const say = useCallback((next: BuddyView) => {
-    if (next.type === "text" && next.auto) autoShownAt.current = performance.now();
+    if (next.type === "text" && next.auto) {
+      autoShownAt.current = performance.now();
+      autoLength.current = next.text.length;
+    }
     setView(next);
     window.clearTimeout(talkTimer.current);
     const length = viewLength(next);
@@ -342,7 +346,7 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
       const current = viewRef.current;
       if (current && !(current.type === "text" && current.auto)) return;
       // Un comentario automático recién salido se deja leer antes de relevarlo.
-      const wait = current ? readWait(autoShownAt.current, performance.now()) : 0;
+      const wait = current ? readWait(autoShownAt.current, performance.now(), autoLength.current) : 0;
       if (wait > 0) {
         t = window.setTimeout(attempt, wait);
         return;
@@ -354,8 +358,8 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [activeSection, stage, muted, minimized, say]);
 
-  // Las demás frases de la sección, mientras el visitante sigue bajando por ella (ver `nextLineDue`): en cuanto el comentario
-  // anterior ya se cerró y el visitante avanzó casi una pantalla más. Se mira cada cuarto de segundo mientras hay scroll,
+  // Las demás frases de la sección, mientras el visitante sigue bajando por ella (ver `nextLineDue`): en cuanto avanzó casi
+  // una pantalla más y el comentario anterior ya se pudo leer (o se cerró). Se mira cada cuarto de segundo mientras hay scroll,
   // sin esperar a que se detenga: en el teléfono se baja con el dedo casi sin pausas.
   useEffect(() => {
     if (!activeSection || stage === "hero" || muted || minimized) return;
@@ -364,7 +368,11 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
       if (t) return;
       t = window.setTimeout(() => {
         t = 0;
-        if (viewRef.current) return;
+        // Encima de otra cosa que no sea un comentario automático (el menú, un tour), nada; uno automático se releva en
+        // cuanto se pudo leer.
+        const current = viewRef.current;
+        if (current && !(current.type === "text" && current.auto)) return;
+        if (current && readWait(autoShownAt.current, performance.now(), autoLength.current) > 0) return;
         const script = sectionLines[activeSection];
         const said = seen.current.get(activeSection) ?? 0;
         const line = script.lines[said];
@@ -392,7 +400,7 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     let t = window.setTimeout(function attempt() {
       const current = viewRef.current;
       if (current && !(current.type === "text" && current.auto)) return;
-      const wait = current ? readWait(autoShownAt.current, performance.now()) : 0;
+      const wait = current ? readWait(autoShownAt.current, performance.now(), autoLength.current) : 0;
       if (wait > 0) {
         t = window.setTimeout(attempt, wait);
         return;
