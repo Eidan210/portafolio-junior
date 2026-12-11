@@ -11,7 +11,8 @@
  *    la isla, `IslandNote`, que vuelve a la forma anterior al cerrarse o caducar).
  *
  * La forma anima su ancho y su alto; cada cara tiene ya su tamaño final dentro de un recorte y se releva con un fundido
- * con desenfoque y escala, así el texto no se corta ni se reacomoda mientras la cápsula crece o se encoge. Pulsarla la
+ * y una escala (sin desenfoque, que se repinta en cada fotograma), así el texto no se corta ni se reacomoda mientras la
+ * cápsula crece o se encoge. Pulsarla la
  * comprime un poco y al cambiar de sección late (sin nada de esto con movimiento reducido).
  *
  * Conserva lo que ya tenía el menú: cada enlace es una parada de la ruta de Buddy (número en naranja si ya se visitó),
@@ -61,6 +62,8 @@ const LINKS: readonly { id: SectionId; icon: LucideIcon }[] = [
 ];
 
 const SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
+/** El relevo de la «actividad en vivo»: un muelle corto, con un rebote apenas visible. */
+const CHIP_SPRING = { type: "spring", stiffness: 520, damping: 32, mass: 0.8 } as const;
 /** Clawd con los brazos arriba: las manos (12 % superior del PNG) se agarran al borde de la cápsula. */
 const RIDER_SRC = `${import.meta.env.BASE_URL}clawd/clawd-hands-up.png`;
 /** Floridablanca no cambia de hora (UTC−5 todo el año): la hora de la isla es la de Eidan, no la del visitante. */
@@ -88,10 +91,10 @@ function IslandChip({ activeSection }: { activeSection: SectionId | null }) {
         <motion.span
           key={key}
           className="island-chip-body"
-          initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -10, filter: "blur(4px)" }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8, transition: { duration: 0.14, ease: "easeOut" } }}
+          transition={{ opacity: { duration: 0.2, ease: "easeOut" }, y: CHIP_SPRING }}
         >
           <span className="island-dot" aria-hidden="true" />
           {step !== null ? (
@@ -470,12 +473,12 @@ export function Nav() {
           // «encima». Con un aviso dentro el cursor solo pausa su cuenta (IslandNote).
           if (e.pointerType !== "mouse" || narrow || openedBy.current || note) return;
           window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => open("hover"), collapsed ? 160 : 110);
+          timer.current = window.setTimeout(() => open("hover"), collapsed ? 110 : 70);
         }}
         onPointerLeave={(e) => {
           if (e.pointerType !== "mouse") return;
           window.clearTimeout(timer.current);
-          if (openedBy.current === "hover") timer.current = window.setTimeout(() => close(), 260);
+          if (openedBy.current === "hover") timer.current = window.setTimeout(() => close(), 200);
         }}
         onPointerDown={(e) => {
           // Pulsar la píldora es desplegarla: que no se asome a mitad del clic (cambiaría lo que hay bajo el puntero).
@@ -609,14 +612,14 @@ export function Nav() {
                   // El alto lo pone la forma (muelle): el panel ya tiene su tamaño final y la cápsula lo descubre al crecer.
                   initial={reduce ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: 0.16, ease: "easeOut" } }}
-                  transition={reduce ? { duration: 0 } : { duration: 0.2, ease: "easeOut" }}
+                  exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: 0.12, ease: "easeOut" } }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.14, ease: "easeOut" }}
                 >
                   <motion.div
                     className="island-panel-inner"
-                    initial={reduce ? false : { opacity: 0, y: -6, filter: "blur(4px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={reduce ? { duration: 0 } : { duration: 0.32, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
+                    initial={reduce ? false : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.26, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
                   >
                     {narrow ? (
                       <>
@@ -686,7 +689,7 @@ export function Nav() {
 
           <PillFace ref={pillRef} active={shape === "pill"} activeSection={activeSection} onExpand={unfold} onFocus={onFaceFocus} onBlur={onFaceBlur} />
 
-          <IslandNote host={islandRef} enabled={!narrow} busy={busy} onShape={setNote} onFocusOut={onNoteFocusOut} />
+          <IslandNote host={islandRef} busy={busy} onShape={setNote} onFocusOut={onNoteFocusOut} />
         </div>
 
         {/* Progreso de lectura: la vía es el tramo recto del borde inferior de la cápsula (fuera del recorte: el mini Clawd

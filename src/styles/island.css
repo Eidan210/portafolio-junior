@@ -11,12 +11,12 @@
  *
  * La forma tiene ancho y alto explícitos (`--iw` / `--ih`) que cambian con un muelle `linear()` con ~8 % de rebote. Las
  * caras viven dentro de un recorte (`.island-clip`), cada una ya con su tamaño final, y se relevan con un fundido corto con
- * desenfoque y escala (blur 4 px → 0, escala 0,94 → 1): mientras la cápsula crece o se encoge el texto no se corta ni se
- * reacomoda, solo se va o aparece. Lo que CSS no sabe lo mide JS y lo deja en variables: el ancho de la píldora
+ * escala (0,96 → 1), sin desenfoque: un `filter` animado se repinta en cada fotograma y era lo que hacía ver la isla
+ * pesada. Mientras la cápsula crece o se encoge el texto no se corta ni se reacomoda, solo se va o aparece. Lo que CSS no sabe lo mide JS y lo deja en variables: el ancho de la píldora
  * (`--pill-w`), el alto del panel abierto (`--panel-h`) y el del aviso (`--note-h`).
  *
- * Por debajo de 900 px las paradas ya no caben: pasan a una hoja de baldosas dentro de la misma cápsula (y los avisos de
- * Buddy siguen en la burbuja de la ruta). Con movimiento reducido globals.css pone todas las transiciones a ~0.
+ * Por debajo de 900 px las paradas ya no caben: pasan a una hoja de baldosas dentro de la misma cápsula. Los avisos de
+ * Buddy salen en la isla en todas las pantallas (en el teléfono, arriba como una Live Activity, sin tapar el contenido). Con movimiento reducido globals.css pone todas las transiciones a ~0.
  */
 
 .island-wrap {
@@ -138,9 +138,9 @@ html[data-scene-cam] .island {
   /* El radio viaja con el alto (misma duración y misma curva): entre dos píldoras sigue siendo medio alto en cada
      fotograma, sin lados planos a mitad de camino; al abrirse o con un aviso, el alto crece y las esquinas quedan fijas. */
   transition:
-    width 0.7s var(--island-shape),
-    height 0.62s var(--island-shape),
-    border-radius 0.62s var(--island-shape),
+    width 0.5s var(--island-shape),
+    height 0.46s var(--island-shape),
+    border-radius 0.46s var(--island-shape),
     box-shadow 0.4s ease,
     scale var(--press-t) var(--press-ease);
 }
@@ -241,29 +241,26 @@ html[data-scene-cam] .island {
   translate: -50% 0;
 }
 
-/* Relevo entre caras: la que se va se funde rápido con desenfoque; la que llega espera un instante (a que la forma
-   arranque) y entra con escala y rebote. Fuera de su estado, cada cara queda oculta e inerte (Nav.tsx). */
+/* Relevo entre caras: la que se va se funde enseguida; la que llega entra casi a la vez que arranca la forma, con escala
+   y un rebote leve. Solo opacidad y escala (se componen en la GPU, sin repintar). Fuera de su estado, cada cara queda
+   oculta e inerte (Nav.tsx). */
 .island-face {
   opacity: 0;
-  filter: blur(4px);
-  scale: 0.94;
+  scale: 0.96;
   visibility: hidden;
   transition:
-    opacity 0.16s ease,
-    filter 0.16s ease,
-    scale 0.32s var(--island-ease),
-    visibility 0s 0.32s;
+    opacity 0.12s ease,
+    scale 0.24s var(--island-ease),
+    visibility 0s 0.24s;
 }
 
 .island-face[data-active] {
   opacity: 1;
-  filter: none;
   scale: none;
   visibility: visible;
   transition:
-    opacity 0.3s ease 0.1s,
-    filter 0.3s ease 0.1s,
-    scale 0.6s var(--island-spring) 0.06s,
+    opacity 0.22s ease 0.04s,
+    scale 0.45s var(--island-spring) 0.02s,
     visibility 0s;
 }
 
@@ -296,14 +293,15 @@ html[data-scene-cam] .island {
 @media (max-width: 899px) {
   .island-wrap {
     --island-full: min(26rem, 100cqw);
-    --island-floor: min(17.5rem, 100cqw);
+    --island-floor: min(20rem, 100cqw);
   }
   .island,
   .island[data-nav="expanded"] {
     --iw: 26rem;
   }
+  /* Compacta en el teléfono: lo bastante ancha para que el nombre de la sección se lea entero. */
   .island[data-nav="compact"] {
-    --iw: 17.5rem;
+    --iw: 20rem;
   }
 }
 
@@ -328,7 +326,7 @@ html[data-scene-cam] .island {
   column-gap: 0.5rem;
   height: var(--row-h);
   padding: 0 0.5rem 0 0.625rem;
-  transition: height 0.5s var(--island-ease);
+  transition: height 0.4s var(--island-ease);
 }
 
 .island :focus-visible {
@@ -344,7 +342,7 @@ html[data-scene-cam] .island {
   min-width: 0;
   padding-right: 0.5rem;
   border-radius: 999px;
-  transition: gap 0.5s var(--island-ease);
+  transition: gap 0.4s var(--island-ease);
 }
 
 .island-brand {
@@ -357,8 +355,8 @@ html[data-scene-cam] .island {
   line-height: 1.2;
   white-space: nowrap;
   transition:
-    max-width 0.6s var(--island-ease),
-    opacity 0.3s ease;
+    max-width 0.45s var(--island-ease),
+    opacity 0.24s ease;
 }
 
 .island-name {
@@ -417,22 +415,19 @@ html[data-scene-cam] .island {
   gap: 0.125rem;
   transform-origin: center;
   transition:
-    opacity 0.3s ease 0.1s,
-    transform 0.5s var(--island-ease) 0.05s,
-    filter 0.3s ease 0.1s,
+    opacity 0.24s ease 0.05s,
+    transform 0.4s var(--island-ease) 0.02s,
     visibility 0s;
 }
 
 .island[data-nav="compact"] .island-links {
   visibility: hidden;
   opacity: 0;
-  filter: blur(5px);
-  transform: scale(0.9);
+  transform: scale(0.94);
   transition:
-    opacity 0.18s ease,
-    transform 0.3s var(--island-ease),
-    filter 0.18s ease,
-    visibility 0s 0.18s;
+    opacity 0.14s ease,
+    transform 0.24s var(--island-ease),
+    visibility 0s 0.14s;
 }
 
 @media (max-width: 899px) {
@@ -500,24 +495,20 @@ html[data-scene-cam] .island {
   max-width: 100%;
   visibility: hidden;
   opacity: 0;
-  filter: blur(5px);
-  transform: scale(0.9);
+  transform: scale(0.94);
   transition:
-    opacity 0.18s ease,
-    transform 0.3s var(--island-ease),
-    filter 0.18s ease,
-    visibility 0s 0.18s;
+    opacity 0.14s ease,
+    transform 0.24s var(--island-ease),
+    visibility 0s 0.14s;
 }
 
 .island[data-nav="compact"] .island-chip {
   visibility: visible;
   opacity: 1;
-  filter: none;
   transform: none;
   transition:
-    opacity 0.3s ease 0.14s,
-    transform 0.55s var(--island-ease) 0.1s,
-    filter 0.3s ease 0.14s,
+    opacity 0.24s ease 0.06s,
+    transform 0.45s var(--island-spring) 0.04s,
     visibility 0s;
 }
 
@@ -549,24 +540,37 @@ html[data-scene-cam] .island {
   text-overflow: ellipsis;
 }
 
-/* Puntito «en vivo»: late despacio (con movimiento reducido globals.css lo deja quieto). */
+/* Puntito «en vivo»: late despacio (con movimiento reducido globals.css lo deja quieto). La onda es una copia del punto
+   que crece y se apaga con `transform` y `opacity`: antes animaba un `box-shadow`, que se repinta en cada fotograma. */
 .island-dot {
   --dot: 217 119 87;
+  position: relative;
   flex: none;
   width: 0.4375rem;
   height: 0.4375rem;
   border-radius: 999px;
   background: rgb(var(--dot));
+}
+
+.island-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--dot));
+  opacity: 0;
   animation: island-ping var(--island-pop, 2.4s) ease-out infinite;
 }
 
 @keyframes island-ping {
   0% {
-    box-shadow: 0 0 0 0 rgb(var(--dot) / 0.6);
+    opacity: 0.6;
+    transform: scale(1);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 0.45rem rgb(var(--dot) / 0);
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
@@ -630,7 +634,7 @@ html[data-scene-cam] .island {
     inset 0 1px 0 rgb(255 255 255 / 0.35),
     0 8px 20px -10px rgb(217 119 87 / 0.8);
   transition:
-    padding 0.5s var(--island-ease),
+    padding 0.4s var(--island-ease),
     box-shadow 0.25s ease,
     transform 0.2s var(--island-ease);
 }
@@ -652,9 +656,9 @@ html[data-scene-cam] .island {
   overflow: hidden;
   white-space: nowrap;
   transition:
-    max-width 0.5s var(--island-ease),
-    margin-left 0.5s var(--island-ease),
-    opacity 0.25s ease;
+    max-width 0.4s var(--island-ease),
+    margin-left 0.4s var(--island-ease),
+    opacity 0.2s ease;
 }
 
 /* Compacta, el CV es solo la flecha de descarga. */
@@ -888,8 +892,8 @@ html[data-scene-cam] .island {
 .island-actions > *,
 .island-clock,
 .island-panel-row > .island-action {
-  animation: island-rise 0.5s var(--island-ease) both;
-  animation-delay: calc(0.07s + var(--n, 0) * 0.04s);
+  animation: island-rise 0.4s var(--island-ease) both;
+  animation-delay: calc(0.03s + var(--n, 0) * 0.03s);
 }
 
 .island-tiles li:nth-child(2),
@@ -912,8 +916,7 @@ html[data-scene-cam] .island {
 @keyframes island-rise {
   from {
     opacity: 0;
-    filter: blur(4px);
-    transform: translateY(8px) scale(0.97);
+    transform: translateY(6px) scale(0.98);
   }
 }
 
@@ -941,7 +944,6 @@ html[data-scene-cam] .island {
 .island-pill-face .island-chip {
   visibility: visible;
   opacity: 1;
-  filter: none;
   transform: none;
   transition: none;
 }
