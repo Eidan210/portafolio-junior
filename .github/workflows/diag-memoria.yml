@@ -16,10 +16,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Compilar main y antes del PR 9
+      - name: Compilar antes y después del PR 10
         run: |
-          git worktree add ../main origin/main
-          git worktree add ../perf origin/perf/movil-memoria
+          git worktree add ../main f026a1b
+          git worktree add ../perf 0fa7d09
           for d in main perf; do (cd ../$d && ln -s $GITHUB_WORKSPACE/node_modules node_modules && npx vite build); done
       - name: Servir
         run: |
