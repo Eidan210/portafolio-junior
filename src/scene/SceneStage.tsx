@@ -54,6 +54,9 @@ type Props = {
   onSettled?: () => void;
 };
 
+/** Cuánto tiempo (ms) tiene que seguir lejos la escena antes de soltar la memoria de vídeo (ver el observador `near`). */
+const RELEASE_AFTER_MS = 1500;
+
 const SPOTS: { id: HotspotId; label: string; tip: string }[] = [
   { id: "monitor", label: sceneCopy.monitorLabel, tip: sceneCopy.monitorTip },
   { id: "tablet", label: sceneCopy.tabletLabel, tip: sceneCopy.tabletTip },
@@ -109,6 +112,8 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
     let cover: IntersectionObserver | null = null;
     let near: IntersectionObserver | null = null;
     let isNear = true;
+    let releaseTimer = 0;
+    let releaseIdle = 0;
     const quality = pickQuality();
     const html = document.documentElement;
     // Con el escenario en pantalla, el carril móvil se atenúa (CSS) para no cruzar la escena.
@@ -256,10 +261,33 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
     cover.observe(root);
     // A más de media pantalla de la vista el lienzo suelta su memoria de vídeo (`World.setNear`) y la recupera antes de
     // volver a asomar: mientras se lee el resto de la página, un teléfono no carga con los búferes de la escena.
+    //
+    // Soltar la memoria pide al navegador esperar a la tarjeta gráfica (cambiar el tamaño de los búferes), y justo al alejarse
+    // la página suele estar desplazándose: hecho en ese momento, el desplazamiento se quedaba quieto varios segundos. Así que
+    // se suelta cuando la escena lleva un rato lejos y el navegador está libre; recuperarla al volver sigue siendo inmediato.
+    const cancelRelease = () => {
+      clearTimeout(releaseTimer);
+      if (releaseIdle && typeof cancelIdleCallback === "function") cancelIdleCallback(releaseIdle);
+      releaseTimer = 0;
+      releaseIdle = 0;
+    };
     near = new IntersectionObserver(
       ([entry]) => {
         isNear = Boolean(entry?.isIntersecting);
-        world?.setNear(isNear);
+        cancelRelease();
+        if (isNear) {
+          world?.setNear(true);
+          return;
+        }
+        releaseTimer = window.setTimeout(() => {
+          releaseTimer = 0;
+          const release = () => {
+            releaseIdle = 0;
+            if (!isNear) world?.setNear(false);
+          };
+          if (typeof requestIdleCallback === "function") releaseIdle = requestIdleCallback(release, { timeout: 2000 });
+          else release();
+        }, RELEASE_AFTER_MS);
       },
       { rootMargin: "50% 0px" },
     );
@@ -309,6 +337,7 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
       io?.disconnect();
       cover?.disconnect();
       near?.disconnect();
+      cancelRelease();
       delete html.dataset.sceneView;
       html.removeAttribute("data-scene-covered");
       syncRef.current = null;

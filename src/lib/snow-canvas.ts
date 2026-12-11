@@ -7,9 +7,11 @@
  * bajar («A problem repeatedly occurred»). Un solo lienzo de la vista ocupa lo mismo que una pantalla (unos 12 MB en ese
  * iPhone) y dibuja los mismos copos, a la misma velocidad y con el mismo vaivén, a la densidad completa de la pantalla.
  *
- * Cada copo se dibuja una vez, al empezar, en un sprite pequeño a la densidad de la pantalla (cristales con su giro,
- * escala, opacidad y halo; puntos con su radio): en cada cuadro solo se copian sprites (`drawImage`), unos cientos, y lo
- * que cae fuera de la vista no se dibuja.
+ * Cada copo se dibuja una sola vez, a la densidad de la pantalla (cristales con su giro, escala, opacidad y halo; puntos
+ * con su radio), en un único lienzo compartido, el atlas: en cada cuadro solo se copian trozos de esa misma imagen
+ * (`drawImage`), unos cientos, y lo que cae fuera de la vista no se dibuja. Una sola imagen de origen, no un lienzo por
+ * copo: con cientos de lienzos sueltos el navegador tenía que subir cada uno a la tarjeta gráfica, y al aparecer la nieve
+ * la página se quedaba congelada varios segundos (en Chrome sin GPU, unos 9 s).
  */
 import { CRYSTAL, SNOW_TILE, flakeRadius, snowFlakes } from "./snow-tiles.ts";
 import type { Flake, SnowLayer } from "./snow-tiles.ts";
@@ -38,7 +40,8 @@ export const HERO_SNOW: SnowLayerSpec[] = (["near", "mid", "far"] as const).map(
   sway: { amp: 8, dur: 8 },
 }));
 
-type Sprite = { img: HTMLCanvasElement; half: number };
+/** Un copo en el atlas: esquina (px del atlas), lado (px del atlas) y medio lado en px CSS. */
+type Sprite = { sx: number; sy: number; px: number; half: number };
 type Placed = { x: number; y: number; r: number; sprite: Sprite };
 
 /** Curva `ease-in-out` del CSS (cubic-bezier .42, 0, .58, 1), muy cerca de un coseno. */
@@ -59,13 +62,38 @@ export function fallAt(t: number, size: number, period: number): number {
   return -size + p * size;
 }
 
-function sprite(f: Flake, dpr: number): Sprite {
-  const r = flakeRadius(f) + 1.5;
-  const px = Math.max(2, Math.ceil(2 * r * dpr));
-  const img = document.createElement("canvas");
-  img.width = img.height = px;
-  const ctx = img.getContext("2d")!;
-  ctx.setTransform(dpr, 0, 0, dpr, px / 2, px / 2);
+/** Lado, en px del atlas, del cuadro de un copo (con su halo y un margen para el trazo). */
+function spriteSide(f: Flake, dpr: number): number {
+  return Math.max(2, Math.ceil(2 * (flakeRadius(f) + 1.5) * dpr));
+}
+
+/**
+ * Coloca cuadrados de lado `sides[i]` en filas de `maxWidth` px como mucho, separados por `gap` px para que el filtrado al
+ * copiar un copo no recoja el de al lado. Devuelve la esquina de cada uno y el tamaño total.
+ */
+export function packSprites(sides: number[], maxWidth: number, gap = 2): { pos: { x: number; y: number }[]; width: number; height: number } {
+  const pos: { x: number; y: number }[] = [];
+  let x = 0;
+  let y = 0;
+  let row = 0;
+  let width = 0;
+  for (const side of sides) {
+    if (x > 0 && x + side > maxWidth) {
+      x = 0;
+      y += row + gap;
+      row = 0;
+    }
+    pos.push({ x, y });
+    width = Math.max(width, x + side);
+    x += side + gap;
+    row = Math.max(row, side);
+  }
+  return { pos, width: Math.max(1, width), height: Math.max(1, y + row) };
+}
+
+/** Dibuja un copo con su centro en (`cx`, `cy`), en px del lienzo. */
+function drawFlake(ctx: CanvasRenderingContext2D, f: Flake, dpr: number, cx: number, cy: number) {
+  ctx.setTransform(dpr, 0, 0, dpr, cx, cy);
   ctx.globalAlpha = f.o;
   ctx.fillStyle = "#faf9f5";
   ctx.strokeStyle = "#faf9f5";
@@ -73,7 +101,7 @@ function sprite(f: Flake, dpr: number): Sprite {
     ctx.beginPath();
     ctx.arc(0, 0, f.r, 0, Math.PI * 2);
     ctx.fill();
-    return { img, half: px / 2 / dpr };
+    return;
   }
   if (f.halo) {
     ctx.globalAlpha = 1;
@@ -106,7 +134,34 @@ function sprite(f: Flake, dpr: number): Sprite {
       ctx.fill();
     }
   }
-  return { img, half: px / 2 / dpr };
+}
+
+const LAYERS: SnowLayer[] = ["far", "mid", "near"];
+
+type Atlas = { img: HTMLCanvasElement; flakes: Record<SnowLayer, Placed[]> };
+let shared: { dpr: number; atlas: Atlas } | null = null;
+
+/** El atlas de los copos de las tres capas, a la densidad `dpr`; uno para toda la página (la del hero y la de abajo). */
+function atlasFor(dpr: number): Atlas {
+  if (shared?.dpr === dpr) return shared.atlas;
+  const all = LAYERS.flatMap((layer) => snowFlakes(layer).map((f) => ({ layer, f, side: spriteSide(f, dpr) })));
+  const { pos, width, height } = packSprites(
+    all.map((a) => a.side),
+    1024,
+  );
+  const img = document.createElement("canvas");
+  img.width = width;
+  img.height = height;
+  const ctx = img.getContext("2d")!;
+  const flakes: Record<SnowLayer, Placed[]> = { far: [], mid: [], near: [] };
+  all.forEach(({ layer, f, side }, i) => {
+    const p = pos[i]!;
+    drawFlake(ctx, f, dpr, p.x + side / 2, p.y + side / 2);
+    flakes[layer].push({ x: f.x, y: f.y, r: flakeRadius(f) + 1.5, sprite: { sx: p.x, sy: p.y, px: side, half: side / 2 / dpr } });
+  });
+  const atlas = { img, flakes };
+  shared = { dpr, atlas };
+  return atlas;
 }
 
 export type SnowPainter = {
@@ -123,11 +178,8 @@ export function createSnowPainter(canvas: HTMLCanvasElement, specs: SnowLayerSpe
   const ctx = canvas.getContext("2d")!;
   // La densidad de la pantalla tal cual (3 en un iPhone): el lienzo mide lo que la vista, así que no hace falta recortarla.
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const layers = specs.map((spec) => ({
-    spec,
-    size: SNOW_TILE[spec.layer],
-    flakes: snowFlakes(spec.layer).map((f): Placed => ({ x: f.x, y: f.y, r: flakeRadius(f) + 1.5, sprite: sprite(f, dpr) })),
-  }));
+  const atlas = atlasFor(dpr);
+  const layers = specs.map((spec) => ({ spec, size: SNOW_TILE[spec.layer], flakes: atlas.flakes[spec.layer] }));
   let w = 0;
   let h = 0;
 
@@ -163,7 +215,7 @@ export function createSnowPainter(canvas: HTMLCanvasElement, specs: SnowLayerSpe
               const y = ty + f.y;
               if (x + f.r < 0 || x - f.r > w || y + f.r < 0 || y - f.r > h) continue;
               const s = f.sprite;
-              ctx.drawImage(s.img, x - s.half, y - s.half, 2 * s.half, 2 * s.half);
+              ctx.drawImage(atlas.img, s.sx, s.sy, s.px, s.px, x - s.half, y - s.half, 2 * s.half, 2 * s.half);
             }
           }
         }
