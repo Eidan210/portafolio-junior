@@ -1,11 +1,11 @@
 /**
  * Anuncio al principio de «Proyectos destacados»: un proyecto propio, grande, en camino. A propósito no dice nombre,
  * stack, fecha ni porcentaje: lo único que se afirma es que está en construcción. La maqueta del fondo es solo textura
- * (bloques difuminados con un `filter` ESTÁTICO: nada dentro de esa capa se anima); delante, cuatro viñetas de Clawd
- * trabajando: programando, revisando un tablero con compañeros, tomando un café y pasando pruebas. Es un <aside> con su
- * propio encabezado, no una tarjeta más: sin botones de repo ni demo.
+ * (bloques difuminados con un `filter` ESTÁTICO: nada dentro de esa capa se anima); delante, la oficina de Clawd en
+ * una sola escena animada: uno programa, el jefe vigila, otro mira el tablero, otro duerme y dos chocan en el pasillo
+ * con el café. Es un <aside> con su propio encabezado, no una tarjeta más: sin botones de repo ni demo.
  *
- * Todo el movimiento es `transform` u `opacity`. Con movimiento reducido cada viñeta queda en su estado final y quieto
+ * Todo el movimiento es `transform` u `opacity`. Con movimiento reducido la oficina queda quieta, en un estado legible
  * (ver `@/styles/coming.css`: sin esa regla, cada animación se congelaría en su último fotograma).
  */
 import type { CSSProperties } from "react";
@@ -54,10 +54,9 @@ const BLOCKS = [
 /** Líneas de código del monitor: ancho (%) y color; se «teclean» con `scaleX` desde la izquierda. */
 const CODE_LINES = [
   { w: 62, c: "var(--color-claude-light)" },
-  { w: 44, c: "var(--color-sky-light)", indent: 8 },
-  { w: 70, c: "var(--color-olive-light)", indent: 8 },
-  { w: 38, c: "var(--color-amber)", indent: 8 },
-  { w: 28, c: "var(--color-claude-light)" },
+  { w: 44, c: "var(--color-sky-light)", indent: 10 },
+  { w: 70, c: "var(--color-olive-light)", indent: 10 },
+  { w: 30, c: "var(--color-claude-light)" },
 ] as const;
 
 /** Colores de las columnas y notas del tablero. */
@@ -67,16 +66,107 @@ const COLORS = [
   "var(--color-olive)",
 ] as const;
 
-function CodeScene() {
+/** La taza: la misma en la mesa del jefe, en la mano del que camina y en el aire tras el choque. */
+function Mug({ spill = false }: { spill?: boolean }) {
   return (
-    <div className="coming-scene" data-scene="code">
-      <span className="cs-desk" />
+    <svg
+      viewBox="0 0 10 9"
+      shapeRendering="crispEdges"
+      focusable="false"
+      className="block w-full"
+    >
+      <path fill="#faf9f5" d="M1 2h6v6H1zM7 3h2v1H7zM8 3h1v3H8zM7 5h2v1H7z" />
+      <path fill={spill ? "#8a5a36" : "#6b4226"} d="M2 2h4v1H2z" />
+      <path fill="#d97757" d="M1 6h6v2H1z" />
+    </svg>
+  );
+}
+
+/**
+ * Quien camina: tres caras apiladas (de ida, tras el choque y de vuelta) que se relevan con `opacity` en el mismo bucle
+ * que su paso. Un Clawd lleva el café en la mano hasta el choque.
+ */
+function Walker({
+  id,
+  faces,
+  mug = false,
+}: {
+  id: "a" | "b";
+  faces: readonly [string, string, string];
+  mug?: boolean;
+}) {
+  return (
+    <span className={`cs-walker cs-walker-${id}`}>
+      <span className="cs-step">
+        {faces.map((name, i) => (
+          <img
+            key={name}
+            src={`${BASE}clawd/${name}.png`}
+            alt=""
+            width={512}
+            height={512}
+            loading="lazy"
+            decoding="async"
+            className={`cs-face cs-face-${id}${i} [image-rendering:pixelated]`}
+          />
+        ))}
+        {mug && (
+          <span className="cs-held">
+            <Mug />
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * La oficina de Clawd, en un bucle de 14 s: uno programa, el jefe vigila desde su mesa, otro mira el tablero, otro duerme
+ * en la cama del fondo y, por el pasillo, dos Clawds caminan sin mirar, se chocan y el café sale volando hasta el suelo.
+ * Cada pieza se coloca en `cqw` (1 = 1 % del ancho de la oficina), así todo escala junto del móvil al escritorio.
+ */
+function Office() {
+  return (
+    <div className="coming-scene cs-office">
+      <span className="cs-floor" />
+
+      {/* Tablero del fondo: dos notas viajan de columna en columna mientras un Clawd lo mira. */}
+      <span className="cs-wboard">
+        {[0, 1, 2].map((col) => (
+          <span key={col} className="cs-col">
+            <span className="cs-col-head" style={{ background: COLORS[col] }} />
+            {col === 0 && (
+              <>
+                <span className="cs-note" style={{ background: COLORS[1] }} />
+                <span
+                  className="cs-note cs-wnote-a cs-anim"
+                  style={{ background: COLORS[0] }}
+                />
+              </>
+            )}
+            {col === 1 && (
+              <span
+                className="cs-note cs-wnote-b cs-anim"
+                style={{ background: COLORS[2] }}
+              />
+            )}
+          </span>
+        ))}
+      </span>
       <Sprite
-        name="clawd-coding"
-        style={at(4, 34, 7)}
-        className="cs-bob-fast"
+        name="clawd-looking-up"
+        style={at(63, 12, 15)}
+        className="cs-bob"
       />
-      <span className="cs-monitor" style={at(46, 46, 0)}>
+      <span
+        className="cs-glyph cs-anim"
+        style={at(74, 0, 0, { "--g-top": 30 } as CSSProperties)}
+      >
+        ?
+      </span>
+
+      {/* Quien programa: de pie frente a su pantalla, tecleando. */}
+      <span className="cs-at cs-screen" style={at(14, 17, 21)}>
         {CODE_LINES.map((l, i) => (
           <span
             key={i}
@@ -90,142 +180,103 @@ function CodeScene() {
           />
         ))}
       </span>
-      <span className="cs-stand" style={at(66, 6, 0)} />
       <span
-        className="cs-glyph cs-anim"
-        style={at(56, 0, 0, {
-          "--g-top": 15,
-          animationDelay: "0s",
-        } as CSSProperties)}
-      >
-        {"{ }"}
-      </span>
-      <span
-        className="cs-glyph cs-anim"
-        style={at(76, 0, 0, {
-          "--g-top": 11,
-          animationDelay: "-1.6s",
-        } as CSSProperties)}
-      >
-        {"</>"}
-      </span>
-    </div>
-  );
-}
-
-function BoardScene() {
-  return (
-    <div className="coming-scene" data-scene="board">
-      <span className="cs-board">
-        {[0, 1, 2].map((col) => (
-          <span key={col} className="cs-col">
-            <span className="cs-col-head" style={{ background: COLORS[col] }} />
-            {col === 0 && (
-              <>
-                <span className="cs-note" style={{ background: COLORS[1] }} />
-                <span
-                  className="cs-note cs-note-move cs-anim"
-                  style={{ background: COLORS[0] }}
-                />
-              </>
-            )}
-            {col === 1 && (
-              <span
-                className="cs-note cs-note-move2 cs-anim"
-                style={{ background: COLORS[2] }}
-              />
-            )}
-          </span>
-        ))}
-      </span>
-      <Sprite name="clawd-looking-up" style={at(5, 26, 0)} className="cs-bob" />
-      <Sprite
-        name="clawd-thinking"
-        style={at(36, 28, 0, { animationDelay: "-0.5s" } as CSSProperties)}
-        className="cs-bob"
+        className="cs-at cs-table"
+        style={at(11, 23, 15, { "--h": 6 } as CSSProperties)}
       />
       <Sprite
-        name="clawd-looking-up"
-        style={at(69, 26, 0, {
-          animationDelay: "-0.9s",
-          scale: "-1 1",
-        } as CSSProperties)}
-        className="cs-bob"
+        name="clawd-coding"
+        style={at(0, 13, 15)}
+        className="cs-bob-fast"
       />
-    </div>
-  );
-}
 
-function CoffeeScene() {
-  return (
-    <div className="coming-scene" data-scene="coffee">
-      <span className="cs-desk" />
-      <Sprite name="clawd-sunglasses" style={at(6, 34, 6)} className="cs-bob" />
-      <span className="cs-mug" style={at(58, 16, 8)}>
+      {/* El jefe: gafas de sol detrás de su mesa, con su café humeando. Al oír el choque le sale un «!». */}
+      <Sprite
+        name="clawd-sunglasses"
+        style={at(39, 14, 17)}
+        className="cs-boss"
+      />
+      <span
+        className="cs-at cs-table cs-boss-desk"
+        style={at(36, 22, 15, { "--h": 7 } as CSSProperties)}
+      >
+        <span className="cs-plate" />
+      </span>
+      <span className="cs-at cs-mug-desk" style={at(52, 3.4, 22)}>
         <span
           className="cs-steam cs-anim"
-          style={{ left: "22%", top: "-70%", animationDelay: "0s" }}
+          style={{ left: "10%", top: "-110%" }}
         />
         <span
           className="cs-steam cs-anim"
-          style={{ left: "46%", top: "-95%", animationDelay: "-0.9s" }}
+          style={{ left: "55%", top: "-140%", animationDelay: "-1.3s" }}
         />
-        <span
-          className="cs-steam cs-anim"
-          style={{ left: "66%", top: "-65%", animationDelay: "-1.7s" }}
-        />
+        <Mug />
+      </span>
+      <span className="cs-at cs-alert" style={at(44.5, 4, 33)}>
+        !
+      </span>
+
+      {/* Quien duerme: acostado en la cama del fondo, arropado, con sus «z» flotando. */}
+      <span
+        className="cs-at cs-bed-head"
+        style={at(79, 2.4, 15, { "--h": 9 } as CSSProperties)}
+      />
+      <span
+        className="cs-at cs-bed"
+        style={at(79, 20, 15, { "--h": 4 } as CSSProperties)}
+      />
+      <Sprite
+        name="clawd-sleeping"
+        style={at(80, 12, 17.5)}
+        className="cs-sleep"
+      />
+      <span
+        className="cs-at cs-blanket"
+        style={at(86.5, 12, 18.5, { "--h": 4.4 } as CSSProperties)}
+      />
+      <span className="cs-at cs-zz cs-anim" style={at(84, 3, 27)}>
+        z
+      </span>
+      <span
+        className="cs-at cs-zz cs-anim"
+        style={at(87, 3, 29, { animationDelay: "-1.4s" } as CSSProperties)}
+      >
+        z
+      </span>
+
+      {/* El pasillo: dos que caminan sin mirar. Chocan en el centro, se marean y el café acaba en el suelo. */}
+      <Walker
+        id="a"
+        faces={["clawd-looking-right", "clawd-dizzy", "clawd-looking-left"]}
+        mug
+      />
+      <Walker
+        id="b"
+        faces={["clawd-looking-left", "clawd-surprised", "clawd-looking-right"]}
+      />
+      <span className="cs-bump">
         <svg
-          viewBox="0 0 10 9"
+          viewBox="0 0 7 7"
           shapeRendering="crispEdges"
           focusable="false"
           className="block w-full"
         >
           <path
-            fill="#faf9f5"
-            d="M1 2h6v6H1zM7 3h2v1H7zM8 3h1v3H8zM7 5h2v1H7z"
+            fill="var(--color-amber)"
+            d="M3 0h1v2H3zM0 3h2v1H0zM5 3h2v1H5zM3 5h1v2H3zM1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1zM5 5h1v1H5zM2 2h3v3H2z"
           />
-          <path fill="#6b4226" d="M2 2h4v1H2z" />
-          <path fill="#d97757" d="M1 6h6v2H1z" />
         </svg>
       </span>
-    </div>
-  );
-}
-
-function TestsScene() {
-  return (
-    <div className="coming-scene" data-scene="tests">
-      <span className="cs-desk" />
-      <Sprite name="clawd-winking" style={at(5, 32, 6)} className="cs-bob" />
-      <span className="cs-term" style={at(44, 50, 0)}>
-        {[58, 74, 46].map((w, i) => (
-          <span key={i} className="cs-term-row">
-            <svg
-              viewBox="0 0 8 8"
-              shapeRendering="crispEdges"
-              focusable="false"
-              className="cs-check cs-anim"
-              style={{ animationDelay: `${i * 0.9}s` }}
-            >
-              <path
-                fill="var(--color-olive-light)"
-                d="M0 4h1v1h1v1h1V5h1V4h1V3h1V2h1V1h1v1H8v1H7v1H6v1H5v1H4v1H3v1H2V7H1V6H0z"
-              />
-            </svg>
-            <span className="cs-term-bar" style={{ width: `${w}%` }} />
-          </span>
-        ))}
+      <span className="cs-fly">
+        <Mug spill />
       </span>
+      <span className="cs-drop cs-drop-1" />
+      <span className="cs-drop cs-drop-2" />
+      <span className="cs-puddle" />
     </div>
   );
 }
-
-const SCENES = [
-  { key: "code", Scene: CodeScene },
-  { key: "board", Scene: BoardScene },
-  { key: "coffee", Scene: CoffeeScene },
-  { key: "tests", Scene: TestsScene },
-] as const;
 
 export function ComingSoon() {
   return (
@@ -307,19 +358,15 @@ export function ComingSoon() {
             </p>
           </div>
 
-          {/* Cuatro viñetas: Clawd y compañía, en obra. Decorativas. */}
+          {/* La oficina de Clawd y su equipo, en obra. Decorativa. */}
           <div
-            className="coming-site mx-auto grid w-full max-w-md grid-cols-2 gap-3 lg:mx-0 lg:w-[31rem] lg:max-w-none"
+            className="coming-site mx-auto w-full max-w-md lg:mx-0 lg:w-[31rem] lg:max-w-none"
             aria-hidden="true"
           >
-            {SCENES.map(({ key, Scene }) => (
-              <div key={key}>
-                <Scene />
-                <p className="mt-1.5 text-center font-pixel text-[0.55rem] tracking-[0.12em] text-subtle uppercase">
-                  {comingSoonCopy.scenes[key]}
-                </p>
-              </div>
-            ))}
+            <Office />
+            <p className="mt-2 text-center font-pixel text-[0.55rem] tracking-[0.12em] text-subtle uppercase">
+              {comingSoonCopy.office}
+            </p>
           </div>
         </div>
       </aside>

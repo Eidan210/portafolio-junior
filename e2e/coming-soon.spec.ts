@@ -11,7 +11,7 @@ test.describe("Anuncio de proyecto propio en camino", () => {
     await expect(page.locator("#proyectos li[id^=proyecto-]")).toHaveCount(14);
     await expect(aside.getByRole("link")).toHaveCount(0);
     await expect(aside.getByRole("button")).toHaveCount(0);
-    // Las capas decorativas (maqueta difuminada y viñetas) no se anuncian a los lectores de pantalla.
+    // Las capas decorativas (maqueta difuminada y oficina) no se anuncian a los lectores de pantalla.
     await expect(aside.locator(".coming-mock")).toHaveAttribute("aria-hidden", "true");
     await expect(aside.locator(".coming-site")).toHaveAttribute("aria-hidden", "true");
     // Y va primero: antes de la rejilla de proyectos.
@@ -21,8 +21,36 @@ test.describe("Anuncio de proyecto propio en camino", () => {
       return Boolean(ul.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
     });
     expect(before).toBe(true);
-    // Cuatro viñetas: programando, tablero, café y pruebas.
-    await expect(aside.locator(".coming-scene")).toHaveCount(4);
+    // Una sola oficina animada: quien programa, el jefe, quien mira el tablero, quien duerme y los dos del pasillo.
+    await expect(aside.locator(".coming-scene")).toHaveCount(1);
+    const office = aside.locator(".cs-office");
+    await expect(office.locator(".cs-walker")).toHaveCount(2);
+    for (const name of ["coding", "sunglasses", "looking-up", "sleeping", "dizzy", "surprised"]) {
+      await expect(office.locator(`img[src$="clawd-${name}.png"]`).first()).toBeAttached();
+    }
+  });
+
+  test("en la oficina los del pasillo caminan, chocan y se cae el café, todo en un mismo bucle", async ({ page }) => {
+    await page.goto("./");
+    const office = page.locator("#proximamente .cs-office");
+    await office.scrollIntoViewIfNeeded();
+    const anim = await office.evaluate((el) => {
+      const of = (sel: string) => getComputedStyle(el.querySelector(sel)!);
+      return {
+        walkA: of(".cs-walker-a").animationName,
+        walkB: of(".cs-walker-b").animationName,
+        fly: of(".cs-fly").animationName,
+        puddle: of(".cs-puddle").animationName,
+        durations: [".cs-walker-a", ".cs-walker-b", ".cs-fly", ".cs-puddle", ".cs-bump"].map((s) => of(s).animationDuration),
+      };
+    });
+    expect(anim).toEqual({
+      walkA: "cs-walk-a",
+      walkB: "cs-walk-b",
+      fly: "cs-fly",
+      puddle: "cs-puddle",
+      durations: ["14s", "14s", "14s", "14s", "14s"],
+    });
   });
 
   test("en diciembre el anuncio lleva un gorro en la esquina izquierda; en junio, no", async ({ page }) => {
@@ -64,7 +92,7 @@ test.describe("Anuncio de proyecto propio en camino", () => {
   test.describe("con movimiento reducido", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("cada viñeta queda en su estado final y quieta, no a medio hacer", async ({ page }) => {
+    test("la oficina queda quieta y legible, no a medio hacer", async ({ page }) => {
       await page.goto("./");
       const aside = page.locator("#proximamente");
       await aside.scrollIntoViewIfNeeded();
@@ -73,13 +101,18 @@ test.describe("Anuncio de proyecto propio en camino", () => {
         return {
           animated: all.filter((n) => getComputedStyle(n).animationName !== "none").length,
           lines: [...el.querySelectorAll(".cs-line")].map((n) => getComputedStyle(n).transform),
-          checks: [...el.querySelectorAll(".cs-check")].map((n) => getComputedStyle(n).opacity),
+          faces: [...el.querySelectorAll(".cs-face")].map((n) => getComputedStyle(n).opacity),
+          held: getComputedStyle(el.querySelector(".cs-held")!).opacity,
+          spill: [".cs-fly", ".cs-puddle", ".cs-bump"].map((s) => getComputedStyle(el.querySelector(s)!).opacity),
         };
       });
       expect(state.animated).toBe(0);
-      expect(state.lines).toHaveLength(5);
+      expect(state.lines).toHaveLength(4);
       for (const t of state.lines) expect(t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)").toBe(true);
-      expect(state.checks).toEqual(["1", "1", "1"]);
+      // Cada uno del pasillo con su cara de ida, la taza aún en la mano y sin choque.
+      expect(state.faces).toEqual(["1", "0", "0", "1", "0", "0"]);
+      expect(state.held).toBe("1");
+      expect(state.spill).toEqual(["0", "0", "0"]);
     });
   });
 

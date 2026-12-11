@@ -222,10 +222,10 @@ export const en: UiCopy = {
   comingSoonCopy: {
     tag: "★ On the way",
     title: "My biggest project of my own",
-    text: "I'm building a big project of my own, from start to finish. When it's ready, it shows up here; in the meantime, Clawd and crew are coding, reviewing the board and taking a coffee break.",
+    text: "I'm building a big project of my own, from start to finish. When it's ready, it shows up here; in the meantime, at Clawd's office one is coding, the boss keeps watch, one studies the board, one is asleep and somebody just spilled the coffee.",
     status: "Under construction",
     scaleCaption: (n: number) => `The ${n} below, one by one. This one aims to be the biggest.`,
-    scenes: { code: "Coding", board: "Reviewing the board", coffee: "Coffee break", tests: "Running tests" },
+    office: "Clawd's office",
     aria: "Announcement: a project of my own is on the way",
   },
   idCardCopy: {
