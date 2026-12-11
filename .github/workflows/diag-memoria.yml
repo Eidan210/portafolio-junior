@@ -18,12 +18,16 @@ jobs:
       - run: npm ci
       - name: Compilar main y antes del PR 9
         run: |
-          true
           git worktree add ../main origin/main
-          for d in main; do (cd ../$d && ln -s $GITHUB_WORKSPACE/node_modules node_modules && npx vite build); done
+          git worktree add ../perf origin/perf/movil-memoria
+          for d in main perf; do (cd ../$d && ln -s $GITHUB_WORKSPACE/node_modules node_modules && npx vite build); done
       - name: Servir
         run: |
-          true
-          (cd ../main && npx vite preview --port 4182 --strictPort >/dev/null 2>&1 &)
+          (cd ../main && npx vite preview --port 4181 --strictPort >/dev/null 2>&1 &)
+          (cd ../perf && npx vite preview --port 4182 --strictPort >/dev/null 2>&1 &)
           sleep 5
       - run: npx playwright test -c diag/playwright.diag.config.ts 2>&1 | grep -E "DIAG|passed|failed|Error" || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: diag-shots
