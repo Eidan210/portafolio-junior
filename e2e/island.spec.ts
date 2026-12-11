@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { profile } from "../src/data/profile";
+import { sectionLines } from "../src/data/buddy-script";
 import { buddyUiCopy, heroCopy, islandCopy, navCopy, stationLabels } from "../src/data/ui";
 
 /**
@@ -164,6 +165,31 @@ test.describe("Isla dinámica del menú", () => {
     await expect(page.getByRole("region", { name: buddyUiCopy.messageAria })).toContainText(buddyUiCopy.helpTitle);
     await expect(note).toHaveCount(0);
     await expect(shape(page)).toHaveAttribute("data-shape", "nav");
+  });
+
+  test("al seguir bajando por una sección, Buddy dice también sus demás frases, no solo la primera", async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem("buddy.muted", "false");
+      } catch {
+        /* sin localStorage */
+      }
+    });
+    await page.goto("./#sobre-mi");
+    await expect(page.locator("#sobre-mi")).toBeInViewport();
+    await page.evaluate(() => document.getElementById("proyectos")?.scrollIntoView({ block: "start", behavior: "instant" }));
+
+    const note = page.locator('.island [aria-label="Mensaje de Buddy"]');
+    const text = note.locator(".island-note-text");
+    await expect(note).toBeVisible({ timeout: 8000 });
+    await expect(text).toContainText(sectionLines.proyectos.lines[0]!.slice(0, 20));
+    await note.getByRole("button", { name: buddyUiCopy.closeAria }).click();
+    await expect(note).toHaveCount(0);
+
+    // Un poco más abajo, aún dentro de Proyectos: la siguiente frase.
+    await page.evaluate(() => window.scrollBy({ top: innerHeight, behavior: "instant" }));
+    await expect(note).toBeVisible({ timeout: 8000 });
+    await expect(text).toContainText(sectionLines.proyectos.lines[1]!.slice(0, 20), { timeout: 8000 });
   });
 
   test("al hacer scroll se compacta y la «actividad en vivo» dice en qué sección estás", async ({ page }) => {

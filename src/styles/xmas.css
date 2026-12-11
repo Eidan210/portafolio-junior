@@ -279,26 +279,61 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 
 /*
- * La vía de Clawd en teléfono y tablet (RouteTrack), de Navidad: en vez de la raya discontinua, un bastón de caramelo
- * (nieve con rayas rojas y verdes en diagonal) con su sombra azulada. El borde es transparente y el fondo, que por defecto
- * llega hasta el borde, pinta las rayas en esos 6 px. El relleno naranja del progreso sigue encima.
+ * La vía de Clawd en teléfono y tablet (RouteTrack), de Navidad: un bastón de caramelo (nieve con rayas rojas y verdes en
+ * diagonal) con una cadena de bombillas de colores a los lados, una a cada lado por turnos. El tramo recorrido lo cubre
+ * entero el relleno naranja, del mismo ancho que el bastón, así que la ruta es una sola: naranja hasta Clawd y de fiesta
+ * por delante (antes el relleno era más fino que el bastón y se veían dos líneas paralelas).
+ *
+ * El borde es transparente y el fondo pinta las rayas en esos 8 px: `background-origin: border-box`, porque la caja no tiene
+ * ancho propio (todo es borde) y con el origen por defecto el degradado no tenía dónde repetirse y salía blanco. Las
+ * bombillas son una imagen fija que se repite (sin animación): no cuestan nada al bajar.
  */
 [data-season="xmas"] [data-route-rail] .route-base,
 [data-season="xmas"] [data-route-track] .route-base {
   border-color: transparent;
   border-style: solid;
-  border-radius: 3px;
-  background: repeating-linear-gradient(-35deg, #faf9f5 0 7px, #e5504f 7px 11px, #faf9f5 11px 18px, #4f8a3c 18px 22px);
+  border-radius: 4px;
+  background: repeating-linear-gradient(-35deg, #faf9f5 0 7px, #e5504f 7px 11px, #faf9f5 11px 18px, #4f8a3c 18px 22px) border-box;
+}
+[data-season="xmas"] [data-route-rail] .route-base::after,
+[data-season="xmas"] [data-route-track] .route-base::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 [data-season="xmas"] [data-route-rail] .route-base {
-  left: -3px;
-  border-left-width: 6px;
-  box-shadow: 2px 0 0 #cfd9e6;
+  left: -4px;
+  border-left-width: 8px;
+}
+[data-season="xmas"] [data-route-rail] .route-base::after {
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  width: 20px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2056%27%20shape-rendering=%27crispEdges%27%3E%3Crect%20x=%275%27%20y=%275%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%271%27%20y=%274%27%20width=%274%27%20height=%274%27%20fill=%27%23e5504f%27/%3E%3Crect%20x=%271%27%20y=%277%27%20width=%274%27%20height=%271%27%20fill=%27%238e1b1b%27/%3E%3Crect%20x=%272%27%20y=%275%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2714%27%20y=%2719%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2715%27%20y=%2718%27%20width=%274%27%20height=%274%27%20fill=%27%23f2c14e%27/%3E%3Crect%20x=%2715%27%20y=%2721%27%20width=%274%27%20height=%271%27%20fill=%27%23b8862b%27/%3E%3Crect%20x=%2716%27%20y=%2719%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%275%27%20y=%2733%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%271%27%20y=%2732%27%20width=%274%27%20height=%274%27%20fill=%27%235aa9e6%27/%3E%3Crect%20x=%271%27%20y=%2735%27%20width=%274%27%20height=%271%27%20fill=%27%232f6fa3%27/%3E%3Crect%20x=%272%27%20y=%2733%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2714%27%20y=%2747%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2715%27%20y=%2746%27%20width=%274%27%20height=%274%27%20fill=%27%236cc070%27/%3E%3Crect%20x=%2715%27%20y=%2749%27%20width=%274%27%20height=%271%27%20fill=%27%233f7f45%27/%3E%3Crect%20x=%2716%27%20y=%2747%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3C/svg%3E") 0 0 / 20px 56px repeat-y;
 }
 [data-season="xmas"] [data-route-track] .route-base {
-  top: -3px;
-  border-top-width: 6px;
-  box-shadow: 0 2px 0 #cfd9e6;
+  top: -4px;
+  border-top-width: 8px;
+}
+[data-season="xmas"] [data-route-track] .route-base::after {
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2056%2020%27%20shape-rendering=%27crispEdges%27%3E%3Crect%20x=%275%27%20y=%275%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%274%27%20y=%271%27%20width=%274%27%20height=%274%27%20fill=%27%23e5504f%27/%3E%3Crect%20x=%277%27%20y=%271%27%20width=%271%27%20height=%274%27%20fill=%27%238e1b1b%27/%3E%3Crect%20x=%275%27%20y=%272%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2719%27%20y=%2714%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2718%27%20y=%2715%27%20width=%274%27%20height=%274%27%20fill=%27%23f2c14e%27/%3E%3Crect%20x=%2721%27%20y=%2715%27%20width=%271%27%20height=%274%27%20fill=%27%23b8862b%27/%3E%3Crect%20x=%2719%27%20y=%2716%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2733%27%20y=%275%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2732%27%20y=%271%27%20width=%274%27%20height=%274%27%20fill=%27%235aa9e6%27/%3E%3Crect%20x=%2735%27%20y=%271%27%20width=%271%27%20height=%274%27%20fill=%27%232f6fa3%27/%3E%3Crect%20x=%2733%27%20y=%272%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2747%27%20y=%2714%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2746%27%20y=%2715%27%20width=%274%27%20height=%274%27%20fill=%27%236cc070%27/%3E%3Crect%20x=%2749%27%20y=%2715%27%20width=%271%27%20height=%274%27%20fill=%27%233f7f45%27/%3E%3Crect%20x=%2747%27%20y=%2716%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3C/svg%3E") 0 0 / 56px 20px repeat-x;
+}
+/* El tramo recorrido: naranja, del ancho del bastón y encima de él, con un brillo a lo largo (no se deforma al crecer). */
+[data-season="xmas"] [data-route-rail] .route-fill {
+  left: -4px;
+  width: 8px;
+  background: linear-gradient(90deg, #b8573a, #e8956f 35%, #d97757 65%, #b8573a);
+}
+[data-season="xmas"] [data-route-track] .route-fill {
+  top: -4px;
+  height: 8px;
+  background: linear-gradient(180deg, #e8956f, #d97757 40%, #b8573a);
 }
 
 /*

@@ -307,7 +307,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
           <nav aria-label={buddyUiCopy.routeAria} className="relative size-full">
             <div ref={lineRef} className="absolute inset-y-6 left-1/2 w-0">
               <span className="route-base absolute inset-y-0 -left-px border-l-2 border-dashed border-white/20" aria-hidden="true" />
-              <div ref={fillRef} className="absolute inset-y-0 -left-px w-0.5 origin-top bg-claude" style={{ transform: "scaleY(0)" }} aria-hidden="true" />
+              <div ref={fillRef} className="route-fill absolute inset-y-0 -left-px w-0.5 origin-top bg-claude" style={{ transform: "scaleY(0)" }} aria-hidden="true" />
               <div ref={fxRootRef} className="absolute inset-0 overflow-visible" aria-hidden="true" />
               {stations}
               {walker}
@@ -334,7 +334,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
       <nav aria-label={buddyUiCopy.routeAria} className="glass glass-dense pointer-events-auto relative mx-auto h-[4.75rem] max-w-md rounded-2xl px-8">
         <div ref={lineRef} className="absolute inset-x-8 bottom-4">
           <span className="route-base absolute inset-x-0 -top-px border-t-2 border-dashed border-white/20" aria-hidden="true" />
-          <div ref={fillRef} className="absolute inset-x-0 -top-px h-0.5 origin-left bg-claude" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
+          <div ref={fillRef} className="route-fill absolute inset-x-0 -top-px h-0.5 origin-left bg-claude" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
           <div ref={fxRootRef} className="absolute inset-0 overflow-visible" aria-hidden="true" />
           {stations}
           {walker}

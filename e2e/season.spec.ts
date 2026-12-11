@@ -247,3 +247,30 @@ test.describe("Navidad de «Sobre mí» hacia abajo", () => {
     await expect(page.locator("#stack .xmas-snowlip").first()).toBeHidden();
   });
 });
+
+test.describe("Ruta de Clawd en el teléfono, de Navidad", () => {
+  test("en diciembre la ruta es una sola: el relleno naranja cubre el bastón entero y por delante lleva luces", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "movil");
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    await page.evaluate((): void => {
+      document.getElementById("stack")?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    const rail = page.locator("[data-route-rail]");
+    await expect(rail).toBeAttached();
+
+    const base = rail.locator(".route-base");
+    const fill = rail.locator(".route-fill");
+    const box = (loc: typeof base) => loc.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: Math.round(r.left), width: Math.round(r.width) };
+    });
+    // Mismo ancho y mismo sitio: no se ven dos líneas paralelas.
+    await expect.poll(async () => JSON.stringify(await box(fill))).toBe(JSON.stringify(await box(base)));
+    expect((await box(base)).width).toBe(8);
+    // El bastón pinta sus rayas (el degradado se repite sobre el borde) y lleva su cadena de bombillas.
+    await expect(base).toHaveCSS("background-origin", "border-box");
+    await expect(base).toHaveCSS("background-image", /repeating-linear-gradient/);
+    await expect.poll(() => base.evaluate((el) => getComputedStyle(el, "::after").backgroundImage)).toMatch(/data:image\/svg\+xml/);
+  });
+});
