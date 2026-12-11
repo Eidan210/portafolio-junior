@@ -10,56 +10,30 @@
  * Fija bajo la barra de navegación (z-40) y por debajo de ella. El ancho mínimo de 90rem mantiene el mismo
  * tamaño de bombilla en todos los anchos hasta 1440 px: en móvil se ve el tramo central de la guirnalda.
  */
-/* El mosaico de copos (600 × 600) que comparten la nieve del hero y la nevada del resto de la página. */
-[data-season="xmas"] {
-  --xmas-snow: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20600%20600%27%3E%3Cdefs%3E%3Cg%20id%3D%27s%27%20fill%3D%27none%27%20stroke%3D%27%23faf9f5%27%20stroke-width%3D%271%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20transform%3D%27rotate%280%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%2860%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28120%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28180%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28240%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3Cpath%20transform%3D%27rotate%28300%29%27%20d%3D%27M0%200V-11M0-6.5l-2.4-2.2M0-6.5l2.4-2.2%27%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20fill%3D%27%23faf9f5%27%3E%3Ccircle%20cx%3D%2748%27%20cy%3D%27300%27%20r%3D%272.2%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27236%27%20cy%3D%27330%27%20r%3D%271.8%27%20opacity%3D%270.75%27%2F%3E%3Ccircle%20cx%3D%27372%27%20cy%3D%27530%27%20r%3D%272.0%27%20opacity%3D%270.8%27%2F%3E%3Ccircle%20cx%3D%27420%27%20cy%3D%2758%27%20r%3D%271.7%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27560%27%20cy%3D%27300%27%20r%3D%272.3%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27470%27%20r%3D%271.6%27%20opacity%3D%270.7%27%2F%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2730%27%20r%3D%271.0%27%20opacity%3D%270.55%27%2F%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%27250%27%20r%3D%271.1%27%20opacity%3D%270.5%27%2F%3E%3Ccircle%20cx%3D%27520%27%20cy%3D%27540%27%20r%3D%271.0%27%20opacity%3D%270.6%27%2F%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%27180%27%20r%3D%270.9%27%20opacity%3D%270.45%27%2F%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27200%27%20r%3D%271.1%27%20opacity%3D%270.55%27%2F%3E%3Ccircle%20cx%3D%27580%27%20cy%3D%2760%27%20r%3D%270.9%27%20opacity%3D%270.5%27%2F%3E%3C%2Fg%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28170%20210%29%20rotate%280%29%20scale%281.0%29%27%20opacity%3D%270.92%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28470%20420%29%20rotate%2822%29%20scale%280.85%29%27%20opacity%3D%270.85%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28300%2096%29%20rotate%2840%29%20scale%280.72%29%27%20opacity%3D%270.78%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%28526%2092%29%20rotate%2815%29%20scale%280.6%29%27%20opacity%3D%270.7%27%2F%3E%3Cuse%20href%3D%27%23s%27%20transform%3D%27translate%2888%20500%29%20rotate%2830%29%20scale%280.95%29%27%20opacity%3D%270.82%27%2F%3E%3C%2Fsvg%3E");
-}
-
 /*
  * Nevada del resto de la página (XmasDecor → PageSnow): solo con el hero fuera de pantalla. Capa fija y fina por encima
- * del contenido pero sin recibir clics, más tenue que la del hero para no competir con el texto. Solo `transform`.
+ * del contenido pero sin recibir clics, más tenue que la del hero para no competir con el texto.
  */
 .xmas-page-snow { display: none; }
 [data-season="xmas"].xmas-below-hero .xmas-page-snow {
   display: block;
   position: fixed;
-  inset: 0;
+  /* Alto de la vista grande (sin barras del navegador): el lienzo no cambia de tamaño cuando Safari las esconde. */
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100lvh;
   z-index: 20;
   overflow: hidden;
   pointer-events: none;
   contain: strict;
   animation: xmas-snow-in 1.2s ease-out both;
 }
-/*
- * Tres capas con su tesela (`snow-tiles.ts`, puestas como variables por XmasDecor): lejos caen despacio y tenues, cerca
- * rápido y con halo. Cada una baja exactamente una tesela por bucle (`--tile`), así que el bucle no tiene salto.
- */
-[data-season="xmas"].xmas-below-hero .xmas-snow-layer {
-  position: absolute;
-  top: 0;
-  left: -24px;
-  right: -24px;
-  height: calc(100% + var(--tile));
-  will-change: transform;
-  background-size: var(--tile) var(--tile);
-}
-[data-season="xmas"].xmas-below-hero .xmas-snow-far {
-  --tile: 450px;
-  opacity: 0.55;
-  background-image: var(--xmas-snow-far);
-  animation: xmas-fall-tile 70s linear infinite;
-}
-[data-season="xmas"].xmas-below-hero .xmas-snow-mid {
-  --tile: 600px;
-  opacity: 0.5;
-  background-image: var(--xmas-snow);
-  animation: xmas-fall-tile 40s linear infinite, xmas-sway 8s ease-in-out infinite alternate;
-}
-[data-season="xmas"].xmas-below-hero .xmas-snow-near {
-  --tile: 900px;
-  opacity: 0.45;
-  background-image: var(--xmas-snow-near);
-  animation: xmas-fall-tile 30s linear infinite, xmas-sway-wide 11s ease-in-out -3s infinite alternate;
+/* Un lienzo del tamaño de la vista con las tres capas de copos (`SnowCanvas`, `lib/snow-canvas.ts`). */
+[data-season="xmas"] .xmas-page-snow canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 @keyframes xmas-snow-in {
   from { opacity: 0; }
@@ -123,47 +97,34 @@
 /* ---- Nieve del hero ---- */
 
 /*
- * `overflow-y: clip` recorta la nieve a la caja del hero: sin él, la capa del 200 % bajaría a la sección
- * siguiente y alargaría la página. Solo es vertical: la entrada de Clawd sale por los lados.
+ * `overflow-y: clip`: nada de la decoración del hero baja a la sección siguiente ni alarga la página. Solo es vertical: la entrada de Clawd sale por los lados.
  */
 [data-season="xmas"] #inicio {
   overflow-y: clip;
 }
 
 /*
- * Una capa con las tres teselas de `snow-tiles.ts` superpuestas: cristales grandes con halo, cristales de tres dibujos
- * con puntos medianos y polvo de puntos lejanos. Cae con `transform`, exactamente una tesela por bucle, y se balancea
- * con `translate` (otra propiedad y otra animación; el compositor las combina sin repintar). Sobran 20 px a cada lado
- * para que el balanceo no deje un hueco en el borde.
+ * La nieve del hero (`HeroSnow`): una capa detrás del contenido, a todo el ancho de la vista y tan alta como el hero; el
+ * lienzo va `sticky` arriba y mide como mucho una pantalla, así que un hero más alto que la vista no lo agranda.
  */
-[data-season="xmas"] #inicio::before {
-  content: "";
+.xmas-hero-snow { display: none; }
+[data-season="xmas"] .xmas-hero-snow {
+  display: block;
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 50%;
-  width: calc(100vw + 40px);
-  margin-left: calc(-50vw - 20px);
-  /* Una tesela de 1800 px repite exacta las tres capas (900, 600 y 450 px): cae una entera por bucle, sin salto. El
-     `::after` no sirve para una segunda capa: en el hero 3D es la transición al resto de la página (scene.css). */
-  --tile: 1800px;
-  height: calc(100% + var(--tile));
+  width: 100vw;
+  margin-left: -50vw;
   z-index: -1;
   pointer-events: none;
-  contain: paint;
-  will-change: transform;
-  background-image: var(--xmas-snow-near, none), var(--xmas-snow), var(--xmas-snow-far, none);
-  background-size: 900px 900px, 600px 600px, 450px 450px;
-  animation: xmas-fall-tile 108s linear infinite, xmas-sway 8s ease-in-out infinite alternate;
 }
-
-@keyframes xmas-fall-tile {
-  from { transform: translate3d(0, calc(-1 * var(--tile)), 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-@keyframes xmas-sway-wide {
-  from { translate: -16px 0; }
-  to { translate: 16px 0; }
+[data-season="xmas"] .xmas-hero-snow canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: min(100%, 100lvh);
 }
 
 @keyframes xmas-sway {
@@ -807,7 +768,6 @@ html.route-lanes[data-season="xmas"] #stack::before {
 @media (prefers-reduced-motion: reduce) {
   html[data-season="xmas"]:not(.motion-ok) .xmas-bulb,
   html[data-season="xmas"]:not(.motion-ok) #contact-title::after,
-  html[data-season="xmas"]:not(.motion-ok) #inicio::before,
   html[data-season="xmas"]:not(.motion-ok) .xmas-halo,
   html[data-season="xmas"]:not(.motion-ok) #stack::before,
   html[data-season="xmas"]:not(.motion-ok) #proyectos::before,
