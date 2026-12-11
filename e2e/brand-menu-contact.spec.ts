@@ -49,8 +49,9 @@ test.describe("Menú de Buddy", () => {
     await expect(bubble.getByRole("button", { name: buddyUiCopy.backToOptionsAria })).toHaveCount(0);
 
     await bubble.getByRole("button", { name: new RegExp(buddyUiCopy.secretsTileLabel) }).click();
-    // El título abre el texto, y el Typewriter lo repite en su capa invisible: el primero es el que se ve.
-    await expect(bubble.getByText(buddyUiCopy.secretsTitle).first()).toBeVisible();
+    // En el teléfono el título abre el texto de la isla, y el Typewriter lo repite antes en su capa invisible: el
+    // último es el que se ve.
+    await expect(bubble.getByText(buddyUiCopy.secretsTitle).last()).toBeVisible();
     if (phone) {
       await expect(page.locator("[data-route-bubble] .buddy-bubble")).toHaveCount(0);
       await page.getByRole("banner").getByRole("button", { name: islandCopy.chatAria }).click();
@@ -60,7 +61,7 @@ test.describe("Menú de Buddy", () => {
     await expect(bubble.getByText(buddyUiCopy.helpTitle)).toBeVisible();
 
     await bubble.getByRole("button", { name: new RegExp(buddyUiCopy.bigTileLabel) }).click();
-    await expect(bubble.getByText(buddyUiCopy.bigTitle).first()).toBeVisible();
+    await expect(bubble.getByText(buddyUiCopy.bigTitle).last()).toBeVisible();
     await bubble.getByRole("button", { name: buddyUiCopy.bigAction }).click();
     await expect(page.locator("#proximamente")).toBeInViewport();
   });
