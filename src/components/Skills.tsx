@@ -176,8 +176,11 @@ export function Skills() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: reduce ? 1 : 0.9 }}
                 transition={{ duration: 0.35, delay: reduce ? 0 : Math.min(i, 8) * 0.03, ease: [0.16, 1, 0.3, 1] }}
+                className="relative"
               >
                 <TechSlot tech={tech} onSelect={explain} />
+                {/* Nieve sobre el borde de cada tecnología: solo en Navidad (xmas.css), sin clics. */}
+                <span className="xmas-snowlip" aria-hidden="true" />
               </motion.li>
             ))}
           </AnimatePresence>
