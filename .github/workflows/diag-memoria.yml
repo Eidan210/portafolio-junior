@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       - name: Compilar antes y después del PR 10
         run: |
-          git worktree add ../main f026a1b
+          git worktree add ../main origin/main
           git worktree add ../perf origin/fix/nieve-atlas
           for d in main perf; do (cd ../$d && ln -s $GITHUB_WORKSPACE/node_modules node_modules && npx vite build); done
       - name: Servir
