@@ -96,6 +96,40 @@ test.describe("Anuncio de proyecto propio en camino", () => {
     }
   });
 
+  test("el jefe asoma las gafas sobre su mesa y quien duerme está arropado, con los ojos sobre la manta", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    const office = page.locator("#proximamente .cs-office");
+    await office.scrollIntoViewIfNeeded();
+    const fit = await office.evaluate((el) => {
+      const r = (sel: string) => el.querySelector(sel)!.getBoundingClientRect();
+      const boss = r(".cs-boss");
+      const desk = r(".cs-boss-desk");
+      const hat = r(".cs-santa");
+      const sleep = r(".cs-sleep");
+      const blanket = r(".cs-blanket");
+      const pillow = r(".cs-pillow");
+      // En los dibujos de 32 filas: las gafas del jefe acaban en la fila 22 y los ojos de quien duerme, en la 24.
+      return {
+        glassesAboveDesk: boss.top + (22 / 32) * boss.height <= desk.top + 1,
+        hatOnHead: hat.bottom >= boss.top + (12 / 32) * boss.height && hat.bottom <= boss.top + (16 / 32) * boss.height,
+        eyesAboveBlanket: sleep.top + (24 / 32) * sleep.height <= blanket.top + 1,
+        bodyUnderBlanket: sleep.bottom > blanket.top,
+        headOnPillow: pillow.top < blanket.top && pillow.left < sleep.left + sleep.width / 2 && pillow.right > sleep.left + sleep.width / 2,
+        lyingUpright: getComputedStyle(el.querySelector(".cs-sleep")!).transform === "none",
+      };
+    });
+    expect(fit).toEqual({
+      glassesAboveDesk: true,
+      hatOnHead: true,
+      eyesAboveBlanket: true,
+      bodyUnderBlanket: true,
+      headOnPillow: true,
+      lyingUpright: true,
+    });
+  });
+
   test("en inglés se traduce", async ({ page }) => {
     await page.goto("./?lang=en");
     const aside = page.locator("#proximamente");
