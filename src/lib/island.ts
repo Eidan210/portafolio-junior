@@ -1,8 +1,9 @@
 /**
  * Lo que la isla del menú comparte con el resto de la página, sin pasar por el contexto de Buddy:
  *
- *  - `WIDE_ISLAND`: desde 900 px la isla es la barra ancha (con chevron) y los avisos automáticos de Buddy viven dentro de
- *    ella. Por debajo siguen en la burbuja de la ruta (carril del móvil o barra de la tableta), junto a Clawd.
+ *  - `isAutoNote`: los comentarios que Buddy dice solo viven dentro de la isla en todas las pantallas (`IslandNote`). La
+ *    burbuja de la ruta se queda con lo que pide el visitante (su menú, el chat), así en el teléfono un comentario ya no
+ *    tapa el contenido de abajo.
  *  - `requestIslandCollapse`: «Explorar libremente» encoge la isla a su píldora para dejar ver la escena. Es un evento de
  *    ventana: el hero no necesita conocer la isla, ni la isla volver a pintarse con el estado del hero.
  *  - `useSceneCam`: mientras la cámara de la escena está dentro de una pantalla la isla se aparta (`data-scene-cam` en
@@ -10,8 +11,6 @@
  */
 import { useEffect, useState } from "react";
 import type { BuddyView } from "@/buddy/BuddyProvider";
-
-export const WIDE_ISLAND = "(min-width: 900px)";
 
 /** Comentario que Buddy dice solo (paradas, ruta completada, frases sueltas): un aviso, no algo que pidió el visitante. */
 export const isAutoNote = (view: BuddyView): boolean => view.type === "text" && Boolean(view.auto);

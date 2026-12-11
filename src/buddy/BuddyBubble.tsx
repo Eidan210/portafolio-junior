@@ -3,8 +3,8 @@
  * Clawd caminando por la ruta (carriles, barra y carril del móvil); solo cambia
  * dónde se ancla (`className`) y desde qué esquina crece (`origin`).
  *
- * `show` filtra las vistas que le tocan: con la isla ancha los avisos automáticos los dice la isla (`IslandNote`, con
- * sus propios temporizadores) y la burbuja se queda con lo que pide el visitante.
+ * `show` filtra las vistas que le tocan: los avisos automáticos los dice la isla (`IslandNote`, con sus propios
+ * temporizadores) en todas las pantallas y la burbuja se queda con lo que pide el visitante.
  */
 import { AnimatePresence, animate, motion, useReducedMotionConfig } from "motion/react";
 import { ChevronLeft, MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";

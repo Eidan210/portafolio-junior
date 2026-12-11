@@ -110,12 +110,14 @@ test.describe("Isla dinámica del menú", () => {
     await page.goto("./");
     await page.getByRole("button", { name: heroCopy.exploreFreely }).first().click();
     await expect(shape(page)).toHaveAttribute("data-shape", /pill|notify/);
-    // En escritorio Buddy dice ahí mismo, dentro de la isla, cómo seguir; al cerrarlo la isla vuelve a la píldora.
+    // Buddy dice ahí mismo, dentro de la isla, cómo seguir (en el teléfono también); al cerrarlo vuelve a la píldora.
     const note = page.locator('.island [aria-label="Mensaje de Buddy"]');
+    await expect(note).toBeVisible({ timeout: 8000 });
     if (!(await page.evaluate(() => matchMedia("(max-width: 899px)").matches))) {
       await expect(note).toContainText(heroCopy.lanesPrompt.slice(0, 20));
-      await note.getByRole("button", { name: buddyUiCopy.closeAria }).click();
     }
+    await note.getByRole("button", { name: buddyUiCopy.closeAria }).click();
+    await expect(note).toHaveCount(0);
     await expect(shape(page)).toHaveAttribute("data-shape", "pill");
 
     await page.evaluate(() => document.getElementById("sobre-mi")?.scrollIntoView({ block: "start", behavior: "instant" }));
@@ -123,8 +125,7 @@ test.describe("Isla dinámica del menú", () => {
     await expect(island(page)).toHaveAttribute("data-state", "compact");
   });
 
-  test("en escritorio los avisos de Buddy salen dentro de la isla: cambia de forma, trae chat y cerrar, y al cerrarse vuelve", async ({ page, isMobile }) => {
-    test.skip(isMobile, "En pantallas estrechas los avisos siguen en la burbuja de la ruta");
+  test("los avisos de Buddy salen dentro de la isla (también en el móvil): cambia de forma, trae chat y cerrar, y al cerrarse vuelve", async ({ page }) => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("buddy.muted", "false");
