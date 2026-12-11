@@ -7,8 +7,8 @@ const SITES = [
   { name: "antes", port: 4181 },
   { name: "atlas", port: 4182 },
 ];
-for (const site of SITES) {
-  test(`traza ${site.name}`, async () => {
+for (const run of [1, 2, 3]) for (const site of SITES) {
+  test(`traza ${site.name} ${run}`, async () => {
     const browser = await chromium.launch({ channel: "chrome", args: ARGS });
     const ctx = await browser.newContext({ ...desktop, viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
