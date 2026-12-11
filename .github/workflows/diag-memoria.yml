@@ -1,0 +1,29 @@
+name: Diagnóstico memoria móvil
+on:
+  push:
+    branches: ["diag/**"]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Compilar main y antes del PR 9
+        run: |
+          git worktree add ../antes 7702bc1
+          git worktree add ../main origin/main
+          for d in antes main; do (cd ../$d && ln -s $GITHUB_WORKSPACE/node_modules node_modules && npx vite build); done
+      - name: Servir
+        run: |
+          (cd ../antes && npx vite preview --port 4181 --strictPort >/dev/null 2>&1 &)
+          (cd ../main && npx vite preview --port 4182 --strictPort >/dev/null 2>&1 &)
+          sleep 5
+      - run: npx playwright test -c diag/playwright.diag.config.ts 2>&1 | grep -E "DIAG|passed|failed|Error" || true
