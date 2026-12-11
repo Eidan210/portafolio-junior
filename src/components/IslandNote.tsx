@@ -8,8 +8,8 @@
  * se entera de si hay aviso y de qué ancho (`onShape`). El alto lo mide el propio aviso y lo deja en `--note-h` sobre la
  * forma, sin pasar por React; el ancho es fijo por tipo, así el texto ya está en su sitio mientras la forma crece.
  *
- * Sale en todas las pantallas: en el teléfono el comentario aparece arriba, dentro de la isla, en vez de una tarjeta
- * abajo que tapaba el contenido. Entra y sale solo con opacidad, escala y un desplazamiento corto (sin desenfoque, que se
+ * Sale en todas las pantallas: en el teléfono cualquier comentario (también el que pide el visitante) aparece arriba,
+ * dentro de la isla, en vez de una tarjeta abajo que tapaba el contenido. Entra y sale solo con opacidad, escala y un desplazamiento corto (sin desenfoque, que se
  * repinta en cada fotograma) y un muelle rápido, para que se sienta como la de verdad.
  *
  * Si la isla está en uso (abierta, con el foco de teclado dentro o apartada por la cámara) el aviso espera: su cuenta no
@@ -24,7 +24,7 @@ import { BuddyAvatar } from "@/buddy/BuddyAvatar";
 import { BuddyPanel, viewKey } from "@/buddy/BuddyPanel";
 import { useBuddy } from "@/buddy/BuddyProvider";
 import type { BuddyView } from "@/buddy/BuddyProvider";
-import { isAutoNote } from "@/lib/island";
+import { isIslandNote } from "@/lib/island";
 
 export type NoteShape = "note" | "note-wide" | null;
 
@@ -43,8 +43,8 @@ type Props = {
 };
 
 export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
-  const { view, minimized, close } = useBuddy();
-  const note: TextView | null = view && view.type === "text" && isAutoNote(view) ? view : null;
+  const { view, minimized, close, routeMode } = useBuddy();
+  const note: TextView | null = view && view.type === "text" && isIslandNote(view, routeMode) ? view : null;
   const visible = !busy && !minimized && note !== null;
   const shape: NoteShape = visible && note ? (note.actions ? "note-wide" : "note") : null;
   const [holding, setHolding] = useState(false);
@@ -57,7 +57,8 @@ export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
   // Se retira solo; el cursor o el foco dentro pausan la cuenta.
   useEffect(() => {
     if (!visible || !note || holding) return;
-    const t = window.setTimeout(close, 6500 + note.text.length * 35);
+    // Lo que pidió el visitante (en el teléfono) se queda un poco más: lo está leyendo a propósito.
+    const t = window.setTimeout(close, note.auto ? 6500 + note.text.length * 35 : 9000 + note.text.length * 45);
     return () => window.clearTimeout(t);
   }, [visible, note, holding, close]);
 
