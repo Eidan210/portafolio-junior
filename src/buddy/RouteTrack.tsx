@@ -23,8 +23,7 @@ import { FxLayer } from "@/buddy/fx";
 import { PixelSpark } from "@/buddy/pixel-props";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
 import type { BuddyMood } from "@/lib/types";
-import { useMediaQuery } from "@/lib/hooks";
-import { WIDE_ISLAND, isAutoNote } from "@/lib/island";
+import { isAutoNote } from "@/lib/island";
 
 /** Con la isla ancha (tableta apaisada o escritorio con movimiento reducido) los avisos automáticos los dice la isla:
  *  la burbuja sobre la barra se queda con lo que pide el visitante. */
@@ -51,7 +50,6 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
   const [walk, setWalk] = useState<Direction | null>(null);
   const [override, setOverride] = useState<BuddyMood | null>(null);
   const [typing, setTyping] = useState(false);
-  const wideIsland = useMediaQuery(WIDE_ISLAND);
   const overrideTimer = useRef(0);
   const busy = useRef(false);
 
@@ -320,7 +318,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
             data-route-bubble
             className={`pointer-events-none fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-14 z-40 transition-transform duration-300 ${typing ? "translate-y-[150%]" : ""}`}
           >
-            <BuddyBubble origin="bottom left" className="mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-bl-md" />
+            <BuddyBubble show={notNote} origin="bottom left" className="mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-bl-md" />
           </div>
         )}
       </>
@@ -329,7 +327,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
 
   return (
     <div data-route-track className={`pointer-events-none fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 transition-transform duration-300 ${typing ? "translate-y-[150%]" : ""}`}>
-      <BuddyBubble show={wideIsland ? notNote : undefined} origin="bottom center" className="absolute right-0 bottom-[calc(100%+0.75rem)] left-0 mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-b-md" />
+      <BuddyBubble show={notNote} origin="bottom center" className="absolute right-0 bottom-[calc(100%+0.75rem)] left-0 mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-b-md" />
 
       <nav aria-label={buddyUiCopy.routeAria} className="glass glass-dense pointer-events-auto relative mx-auto h-[4.75rem] max-w-md rounded-2xl px-8">
         <div ref={lineRef} className="absolute inset-x-8 bottom-4">

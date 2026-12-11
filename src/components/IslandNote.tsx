@@ -8,6 +8,10 @@
  * se entera de si hay aviso y de qué ancho (`onShape`). El alto lo mide el propio aviso y lo deja en `--note-h` sobre la
  * forma, sin pasar por React; el ancho es fijo por tipo, así el texto ya está en su sitio mientras la forma crece.
  *
+ * Sale en todas las pantallas: en el teléfono el comentario aparece arriba, dentro de la isla, en vez de una tarjeta
+ * abajo que tapaba el contenido. Entra y sale solo con opacidad, escala y un desplazamiento corto (sin desenfoque, que se
+ * repinta en cada fotograma) y un muelle rápido, para que se sienta como la de verdad.
+ *
  * Si la isla está en uso (abierta, con el foco de teclado dentro o apartada por la cámara) el aviso espera: su cuenta no
  * corre hasta que se ve.
  */
@@ -26,21 +30,22 @@ export type NoteShape = "note" | "note-wide" | null;
 
 type TextView = Extract<BuddyView, { type: "text" }>;
 
+/** Muelle del aviso al entrar: rápido y con un rebote corto, como una Live Activity. */
+const NOTE_SPRING = { type: "spring", stiffness: 520, damping: 30, mass: 0.9 } as const;
+
 type Props = {
   /** La forma de la isla: recibe `--note-h`. */
   host: RefObject<HTMLDivElement | null>;
-  /** Isla ancha (≥ 900 px): por debajo los avisos siguen en la burbuja de la ruta. */
-  enabled: boolean;
   busy: boolean;
   onShape: (shape: NoteShape) => void;
   /** El aviso se va con el foco dentro: la isla lo devuelve a su control equivalente. */
   onFocusOut: () => void;
 };
 
-export function IslandNote({ host, enabled, busy, onShape, onFocusOut }: Props) {
+export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
   const { view, minimized, close } = useBuddy();
   const note: TextView | null = view && view.type === "text" && isAutoNote(view) ? view : null;
-  const visible = enabled && !busy && !minimized && note !== null;
+  const visible = !busy && !minimized && note !== null;
   const shape: NoteShape = visible && note ? (note.actions ? "note-wide" : "note") : null;
   const [holding, setHolding] = useState(false);
   const focusInside = useRef(false);
@@ -115,20 +120,20 @@ function NoteFace({ ref, note, hold }: FaceProps) {
       aria-hidden={present ? undefined : true}
       inert={!present}
       className="island-layer island-note"
-      initial={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", scale: 0.94 }}
-      animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -4 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={
         reduce
           ? { opacity: 0, transition: { duration: 0 } }
-          : { opacity: 0, filter: "blur(4px)", scale: 0.96, transition: { duration: 0.16, ease: "easeOut" } }
+          : { opacity: 0, scale: 0.97, y: -2, transition: { duration: 0.12, ease: "easeOut" } }
       }
       transition={
         reduce
           ? { duration: 0 }
           : {
-              opacity: { duration: 0.3, delay: 0.1, ease: "easeOut" },
-              filter: { duration: 0.3, delay: 0.1, ease: "easeOut" },
-              scale: { type: "spring", stiffness: 380, damping: 24, delay: 0.06 },
+              opacity: { duration: 0.2, delay: 0.04, ease: "easeOut" },
+              scale: NOTE_SPRING,
+              y: NOTE_SPRING,
             }
       }
       {...hold}
@@ -142,10 +147,10 @@ function NoteFace({ ref, note, hold }: FaceProps) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={viewKey(note)}
-            initial={reduce ? false : { opacity: 0, filter: "blur(4px)", scale: 0.97 }}
-            animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
-            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, filter: "blur(4px)", scale: 0.98 }}
-            transition={{ duration: reduce ? 0 : 0.16, ease: "easeOut" }}
+            initial={reduce ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4 }}
+            transition={{ duration: reduce ? 0 : 0.14, ease: "easeOut" }}
             className="island-note-text"
           >
             <BuddyPanel view={note} compact />

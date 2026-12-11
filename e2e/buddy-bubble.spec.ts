@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("cerrar la burbuja con el puntero encima no deja la pausa pegada y con hover no se retira", async ({ page }, testInfo) => {
+test("en el móvil los comentarios de Buddy salen en la isla: cerrarlos con el puntero encima no deja la pausa pegada y con hover no se retiran", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "movil");
   test.slow();
 
@@ -13,7 +13,8 @@ test("cerrar la burbuja con el puntero encima no deja la pausa pegada y con hove
     document.getElementById("stack")?.scrollIntoView({ block: "start", behavior: "instant" });
   });
 
-  const bubble = page.locator('[aria-label="Mensaje de Buddy"]');
+  // El comentario automático sale arriba, dentro de la isla (no en una tarjeta abajo que tape el contenido).
+  const bubble = page.locator('.island [aria-label="Mensaje de Buddy"]');
   await expect(bubble).toBeVisible({ timeout: 8000 });
 
   // Pausa para esperar que la animación de escala y entrada termine de asentar la posición de la X
@@ -24,8 +25,8 @@ test("cerrar la burbuja con el puntero encima no deja la pausa pegada y con hove
   await closeBtn.click();
   await expect(bubble).not.toBeVisible();
 
-  // Mueve el cursor a una posición neutra fuera de la barra
-  await page.mouse.move(20, 140);
+  // Mueve el cursor a una posición neutra, lejos de la isla y de la barra
+  await page.mouse.move(206, 560);
 
   // Navega a la siguiente sección (proyectos)
   await page.evaluate((): void => {
@@ -53,6 +54,6 @@ test("cerrar la burbuja con el puntero encima no deja la pausa pegada y con hove
   await expect(bubble).toBeVisible();
 
   // Al retirar el puntero, la cuenta se reanuda y la burbuja se cierra sola
-  await page.mouse.move(20, 140);
+  await page.mouse.move(206, 560);
   await expect(bubble).not.toBeVisible({ timeout: 16000 });
 });
