@@ -428,14 +428,14 @@ function Office() {
         className="cs-bob-fast"
       />
 
-      {/* El jefe: gafas de sol detrás de su mesa, con su café humeando. Al oír el choque le sale un «!». */}
+      {/* El jefe: gafas de sol y brazos sobre su mesa, con su café humeando. Al oír el choque le sale un «!». */}
       <Sprite
         name="clawd-sunglasses"
-        style={at(39, 14, 17)}
+        style={at(39, 17, 17.75)}
         className="cs-boss"
       />
       {xmas && (
-        <span className="cs-at cs-santa" style={at(42.6, 7.2, 24.6)}>
+        <span className="cs-at cs-santa" style={at(42.2, 8.4, 27.6)}>
           <Pixels grid={SANTA_HAT} />
         </span>
       )}
@@ -456,7 +456,7 @@ function Office() {
         />
         <Mug />
       </span>
-      <span className="cs-at cs-alert" style={at(44.5, 4, 33)}>
+      <span className="cs-at cs-alert" style={at(45.5, 4, 36.5)}>
         !
       </span>
 
@@ -478,30 +478,30 @@ function Office() {
         </>
       )}
 
-      {/* Quien duerme: acostado en la cama del fondo, arropado, con sus «z» flotando. */}
+      {/* Quien duerme: arropado de frente en la cama del fondo, con la cabeza en la almohada y sus «z» flotando. */}
       <span
         className="cs-at cs-bed-head"
-        style={at(79, 2.4, 15, { "--h": 9 } as CSSProperties)}
+        style={at(80, 18, 16, { "--h": 13.5 } as CSSProperties)}
       />
       <span
-        className="cs-at cs-bed"
-        style={at(79, 20, 15, { "--h": 4 } as CSSProperties)}
+        className="cs-at cs-pillow"
+        style={at(82.6, 13.4, 22.6, { "--h": 3.4 } as CSSProperties)}
       />
       <Sprite
         name="clawd-sleeping"
-        style={at(80, 12, 17.5)}
+        style={at(82, 14, 19.5)}
         className="cs-sleep"
       />
       <span
         className="cs-at cs-blanket"
-        style={at(86.5, 12, 18.5, { "--h": 4.4 } as CSSProperties)}
+        style={at(79.5, 19, 15.8, { "--h": 6.7 } as CSSProperties)}
       />
-      <span className="cs-at cs-zz cs-anim" style={at(84, 3, 27)}>
+      <span className="cs-at cs-zz cs-anim" style={at(92, 3, 28)}>
         z
       </span>
       <span
         className="cs-at cs-zz cs-anim"
-        style={at(87, 3, 29, { animationDelay: "-1.4s" } as CSSProperties)}
+        style={at(95, 3, 30, { animationDelay: "-1.4s" } as CSSProperties)}
       >
         z
       </span>
