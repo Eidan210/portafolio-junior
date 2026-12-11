@@ -246,9 +246,6 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   /** Velocidades del paralaje: la cámara sigue al puntero con un muelle (arranca y frena suave, sin tirones). */
   let vx = 0;
   let vy = 0;
-  /** Último movimiento del puntero (ms) y cuánto pesa la deriva en reposo (0 a 1). */
-  let lastPointer = -Infinity;
-  let idleK = 0;
   let width = 1;
   let height = 1;
 
@@ -562,15 +559,10 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   /** `now` en ms (reloj de pared, el de `requestAnimationFrame` y `performance.now()`). */
   const update = (now: number, dt: number) => {
     const t = now / 1000;
-    // Sin puntero (táctil) o con el ratón quieto unos segundos, la cámara deriva despacio en una curva suave, como si
-    // respirara: la escena sigue viva sin que nadie la toque. Al mover el ratón, la deriva se apaga y manda el puntero.
-    const idle = !still && now - lastPointer > 3500 ? 1 : 0;
-    idleK += (idle - idleK) * (1 - Math.pow(idle ? 0.35 : 0.002, dt));
-    const driftX = idleK * (0.22 * Math.sin(t * 0.23) + 0.08 * Math.sin(t * 0.61 + 1.3));
-    const driftY = idleK * (0.14 * Math.sin(t * 0.19 + 0.7));
-    // Cámara con paralaje: un muelle crítico hacia el puntero (más la deriva).
-    const mx = springStep({ x: sx, v: vx }, pxn + driftX, dt, 7);
-    const my = springStep({ x: sy, v: vy }, pyn + driftY, dt, 7);
+    // Cámara con paralaje: un muelle crítico hacia el puntero. Con el ratón quieto la cámara se queda quieta: las pantallas
+    // pulsables y lo que se abre desde ellas no deben moverse solas (una deriva en reposo las dejaba en marcha siempre).
+    const mx = springStep({ x: sx, v: vx }, pxn, dt, 7);
+    const my = springStep({ x: sy, v: vy }, pyn, dt, 7);
     sx = mx.x;
     vx = mx.v;
     sy = my.x;
@@ -697,7 +689,6 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     pointer(nx, ny) {
       pxn = Math.max(-1, Math.min(1, nx));
       pyn = Math.max(-1, Math.min(1, ny));
-      lastPointer = performance.now();
       mascot.setPointer(pxn);
       if (still && active) {
         sx = pxn;
