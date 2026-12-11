@@ -31,6 +31,7 @@ export function BuddyBubble({ className = "", origin, show }: Props) {
   const reduce = useReducedMotionConfig();
   const [holding, setHolding] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // Esta instancia solo existe para las vistas que `show` le deja: la otra ni pinta ni cuenta el tiempo.
   const visible = Boolean(view) && !minimized && (!show || (view !== null && show(view)));
@@ -81,9 +82,9 @@ export function BuddyBubble({ className = "", origin, show }: Props) {
           transition={{ type: "spring", stiffness: 380, damping: 30 }}
           style={{ transformOrigin: origin }}
           {...hold}
-          className={`glass buddy-bubble pointer-events-auto overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl p-4 pt-3 ${className}`}
+          className={`glass buddy-bubble pointer-events-auto flex flex-col overflow-hidden rounded-3xl p-4 pt-3 ${className}`}
         >
-          <header className="mb-2 flex items-center gap-1">
+          <header className="mb-2 flex shrink-0 items-center gap-1">
             {/* Atrás a las opciones: solo en las vistas que se piden (no en los comentarios automáticos ni en el propio menú). */}
             {view.type !== "menu" && !(view.type === "text" && view.auto) && (
               <button type="button" className={iconBtn} aria-label={buddyUiCopy.backToOptionsAria} title={buddyUiCopy.backToOptionsAria} onClick={() => say({ type: "menu" })}>
@@ -113,19 +114,23 @@ export function BuddyBubble({ className = "", origin, show }: Props) {
               <X className="size-4" aria-hidden="true" />
             </button>
           </header>
-          {/* Relevo del contenido: sin él, pedir otro proyecto cambiaba el texto de golpe y no se notaba el cambio.
-              Cuando el anterior termina de salir, la burbuja vuelve arriba: lo nuevo no empieza a media lectura. */}
-          <AnimatePresence mode="wait" initial={false} onExitComplete={() => ref.current?.scrollTo({ top: 0 })}>
-            <motion.div
-              key={contentKey}
-              initial={{ opacity: 0, x: reduce ? 0 : 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: reduce ? 0 : -16 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-            >
-              <BuddyPanel view={view} />
-            </motion.div>
-          </AnimatePresence>
+          {/* Solo el contenido se desplaza: la cabecera (atrás, silenciar, cerrar) queda siempre a mano y la barra,
+              fina y del tono del vidrio, corre por el margen derecho sin pegarse al borde ni a las esquinas. */}
+          <div ref={scrollRef} className="buddy-scroll -my-1 -mr-3 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain py-1 pr-3">
+            {/* Relevo del contenido: sin él, pedir otro proyecto cambiaba el texto de golpe y no se notaba el cambio.
+                Cuando el anterior termina de salir, la burbuja vuelve arriba: lo nuevo no empieza a media lectura. */}
+            <AnimatePresence mode="wait" initial={false} onExitComplete={() => scrollRef.current?.scrollTo({ top: 0 })}>
+              <motion.div
+                key={contentKey}
+                initial={{ opacity: 0, x: reduce ? 0 : 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: reduce ? 0 : -16 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+              >
+                <BuddyPanel view={view} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </BubbleSection>
       )}
     </AnimatePresence>

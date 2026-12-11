@@ -103,6 +103,45 @@
     --glass-blur: 24px;
   }
 
+  /* Desplazamiento de la burbuja: barra fina, sin carril y casi transparente; se aviva al pasar el puntero.
+     Abajo, un fundido corto avisa que hay más y se apaga al llegar al final (solo donde hay scroll-timeline). */
+  .buddy-scroll {
+    --buddy-fade: 0px;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+  }
+
+  .buddy-scroll:hover,
+  .buddy-scroll:focus-within {
+    scrollbar-color: rgb(255 255 255 / 0.26) transparent;
+  }
+
+  /* Navegadores sin scrollbar-color (Safari antiguo): el mismo aspecto con los pseudo-elementos. */
+  .buddy-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .buddy-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .buddy-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .buddy-scroll:hover::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .buddy-scroll {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - var(--buddy-fade)), transparent);
+      animation: buddy-scroll-fade linear both;
+      animation-timeline: scroll(self);
+    }
+  }
+
   /* Mini Clawd de la tirolesa del nav: contorno fino; la sombra de .clawd-img no escala a 24 px. */
   .nav-rider {
     image-rendering: pixelated;
@@ -130,6 +169,22 @@
   /* Ruta: trazo punteado que "fluye" y estaciones que se encienden al llegar. */
   .route-dash {
     animation: route-flow 1.6s linear infinite;
+  }
+}
+
+@property --buddy-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes buddy-scroll-fade {
+  from,
+  92% {
+    --buddy-fade: 1.75rem;
+  }
+  to {
+    --buddy-fade: 0px;
   }
 }
 

@@ -166,7 +166,7 @@ function MenuView() {
 
   const [copied, setCopied] = useState(false);
   const shortcutBtn =
-    "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:border-claude/45 hover:bg-white/[0.1]";
+    "inline-flex min-h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-fg transition-colors hover:border-claude/45 hover:bg-white/[0.1]";
 
   return (
     <div className="grid gap-2.5">
@@ -230,7 +230,7 @@ function MenuView() {
               </span>
               <span className="min-w-0">
                 <span className="block text-sm leading-tight font-semibold text-fg">{label}</span>
-                <span className="block truncate text-xs text-subtle">{hint}</span>
+                <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-subtle">{hint}</span>
               </span>
             </button>
           </motion.li>
@@ -238,7 +238,7 @@ function MenuView() {
       </ul>
 
       {/* Atajos: lo que más se busca, a un toque y sin salir del menú. */}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={buddyUiCopy.shortcutsLabel}>
+      <div className="flex items-center gap-2" role="group" aria-label={buddyUiCopy.shortcutsLabel}>
         <button
           type="button"
           className={shortcutBtn}
