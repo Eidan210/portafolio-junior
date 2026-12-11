@@ -33,7 +33,7 @@ for (const pace of PACES)
           last = txt;
         }).observe(document, { subtree: true, childList: true, characterData: true });
       });
-      await page.goto("http://localhost:4181/?escena=0");
+      await page.goto("http://localhost:4182/?escena=0");
       await page.waitForTimeout(2500);
       const total = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       const secs = await page.evaluate(() =>
@@ -50,3 +50,21 @@ for (const pace of PACES)
       await browser.close();
     });
   }
+
+test("foto de la ruta en el celular", async () => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  const ctx = await browser.newContext(phone);
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+  await page.addInitScript(() => { try { sessionStorage.setItem("portafolio.skip-intro", "1"); localStorage.setItem("buddy.muted", "true"); } catch {} });
+  for (const [port, name] of [[4181, "main"], [4182, "ruta"]] as const) {
+    await page.goto(`http://localhost:${port}/?escena=0`);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { const el = document.getElementById("stack")!; scrollTo({ top: el.offsetTop - 200, behavior: "instant" }); });
+    await page.waitForTimeout(2500);
+    const png = await page.screenshot({ clip: { x: 0, y: 60, width: 160, height: 780 } });
+    const b = png.toString("base64");
+    for (let i = 0; i < b.length; i += 3000) console.log(`IMG${name} ${String(i / 3000).padStart(3, "0")} ${b.slice(i, i + 3000)}`);
+  }
+  await browser.close();
+});
