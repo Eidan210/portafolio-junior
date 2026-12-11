@@ -279,19 +279,26 @@
 }
 .cs-walker-a { animation-name: cs-walk-a; }
 .cs-walker-b { animation-name: cs-walk-b; }
+/* Nunca salen del todo de la escena: un borde queda dentro, apagado. Si quedaran enteros fuera de su recorte, el
+   vigilante de animaciones fuera de la vista (`lib/offscreen.ts`) no notaría que vuelven a estar cerca y los dejaría
+   en pausa al bajar hasta aquí. Entran y salen con un fundido en vez de aparecer por el borde. */
 @keyframes cs-walk-a {
-  0% { transform: translateX(-14cqw); }
+  0% { transform: translateX(-10cqw); opacity: 0; }
+  5% { opacity: 1; }
   36% { transform: translateX(38cqw); }
   39% { transform: translateX(33cqw); }
   62% { transform: translateX(33cqw); }
-  92%, 100% { transform: translateX(-14cqw); }
+  87% { opacity: 1; }
+  92%, 100% { transform: translateX(-10cqw); opacity: 0; }
 }
 @keyframes cs-walk-b {
-  0% { transform: translateX(102cqw); }
+  0% { transform: translateX(98cqw); opacity: 0; }
+  5% { opacity: 1; }
   36% { transform: translateX(50cqw); }
   39% { transform: translateX(55cqw); }
   62% { transform: translateX(55cqw); }
-  92%, 100% { transform: translateX(102cqw); }
+  87% { opacity: 1; }
+  92%, 100% { transform: translateX(98cqw); opacity: 0; }
 }
 .cs-step {
   position: relative;
