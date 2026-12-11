@@ -7,8 +7,8 @@ const { defaultBrowserType: _b, ...desktop } = devices["Desktop Chrome"];
 test.use({ ...desktop, viewport: { width: 1440, height: 900 } });
 
 const SITES = [
-  { name: "antes", port: 4181 },
-  { name: "despues", port: 4182 },
+  { name: "main", port: 4181 },
+  { name: "atlas", port: 4182 },
 ];
 for (const site of SITES) {
   for (const run of [1, 2, 3]) {
