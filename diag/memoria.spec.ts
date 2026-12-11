@@ -1,74 +1,68 @@
 import { test } from "@playwright/test";
 
-// Diagnóstico temporal: capas compuestas y memoria al bajar por la página en un teléfono (390×844, DPR 3).
-for (const [name, base] of [
-  ["antes-pr9", "http://localhost:4181/"],
-  ["main", "http://localhost:4182/"],
-] as const) {
-  for (const escena of ["0", "1"]) {
-    test(`${name} escena=${escena}`, async ({ browser }) => {
-      test.setTimeout(240_000);
-      const ctx = await browser.newContext({
-        viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 3,
-        isMobile: true,
-        hasTouch: true,
-        locale: "es-CO",
-        reducedMotion: "no-preference",
-      });
-      const page = await ctx.newPage();
-      const cdp = await ctx.newCDPSession(page);
-      await cdp.send("LayerTree.enable");
-      let layers: { layerId: string; width: number; height: number; drawsContent: boolean; offsetX: number; offsetY: number }[] = [];
-      cdp.on("LayerTree.layerTreeDidChange", (e) => {
-        if (e.layers) layers = e.layers as typeof layers;
-      });
-      await page.goto(`${base}?escena=${escena}`);
-      await page.waitForTimeout(6000);
-      const total = await page.evaluate(() => document.documentElement.scrollHeight);
-      for (const y of [0, 700, 1400, 2200, 3200, 4500, 6000, 8000, 10000, total]) {
-        if (y > total) continue;
-        await page.evaluate((v) => window.scrollTo(0, v), y);
-        await page.waitForTimeout(1500);
-        layers = [];
-        await cdp.send("LayerTree.disable");
-        const fresh = new Promise<void>((res) => {
-          const h = (e: { layers?: unknown[] }) => {
-            if (e.layers) {
-              cdp.off("LayerTree.layerTreeDidChange", h);
-              res();
-            }
-          };
-          cdp.on("LayerTree.layerTreeDidChange", h);
-        });
-        await cdp.send("LayerTree.enable");
-        await Promise.race([fresh, page.waitForTimeout(3000)]);
-        const info = await page.evaluate(() => ({
-          below: document.documentElement.classList.contains("xmas-below-hero"),
-          nodes: document.getElementsByTagName("*").length,
-          anims: document.getAnimations().filter((a) => a.playState === "running").length,
-          heap: Math.round(((performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0) / 1e6),
-          canvases: [...document.querySelectorAll("canvas")].map((c) => `${c.width}x${c.height}`).join(","),
-        }));
-        const drawing = layers.filter((l) => l.drawsContent);
-        const px = drawing.reduce((s, l) => s + l.width * l.height * 9, 0);
-        const big = [...drawing].sort((a, b) => b.width * b.height - a.width * a.height).slice(0, 10);
-        const named: string[] = [];
-        for (const l of big) {
-          let why = "";
-          try {
-            const r = (await cdp.send("LayerTree.compositingReasons", { layerId: l.layerId })) as { compositingReasonIds?: string[] };
-            why = (r.compositingReasonIds ?? []).slice(0, 3).join("|");
-          } catch {
-            why = "?";
+// Diagnóstico temporal: qué elementos se vuelven capas compuestas en un teléfono (390×844, DPR 3) y por qué.
+type L = { layerId: string; parentLayerId?: string; backendNodeId?: number; width: number; height: number; drawsContent: boolean };
+for (const [name, base] of [["main", "http://localhost:4182/"]] as const) {
+  test(`${name}`, async ({ browser }) => {
+    test.setTimeout(240_000);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "es-CO", reducedMotion: "no-preference" });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await page.goto(`${base}?escena=0`);
+    await page.waitForTimeout(6000);
+    for (const y of [0, 2200, 8000]) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(1500);
+      let layers: L[] = [];
+      const fresh = new Promise<void>((res) => {
+        const h = (e: { layers?: L[] }) => {
+          if (e.layers) {
+            layers = e.layers;
+            cdp.off("LayerTree.layerTreeDidChange", h);
+            res();
           }
-          named.push(`${Math.round(l.width)}x${Math.round(l.height)}@${Math.round(l.offsetY)}[${why}]`);
+        };
+        cdp.on("LayerTree.layerTreeDidChange", h);
+      });
+      await cdp.send("LayerTree.enable");
+      await Promise.race([fresh, page.waitForTimeout(3000)]);
+      const drawing = layers.filter((l) => l.drawsContent);
+      const byReason = new Map<string, { n: number; area: number }>();
+      const rows: { area: number; desc: string }[] = [];
+      for (const l of drawing) {
+        let why = "?";
+        try {
+          const r = (await cdp.send("LayerTree.compositingReasons", { layerId: l.layerId })) as { compositingReasonIds?: string[] };
+          why = (r.compositingReasonIds ?? []).join("|") || "-";
+        } catch {}
+        const k = byReason.get(why) ?? { n: 0, area: 0 };
+        k.n++;
+        k.area += l.width * l.height;
+        byReason.set(why, k);
+        let node = "";
+        if (l.backendNodeId) {
+          try {
+            const { nodeIds } = (await cdp.send("DOM.pushNodesByBackendIdsToFrontend", { backendNodeIds: [l.backendNodeId] })) as { nodeIds: number[] };
+            const id = nodeIds[0];
+            if (id) {
+              const { node: n } = (await cdp.send("DOM.describeNode", { nodeId: id })) as { node: { localName: string; pseudoType?: string; attributes?: string[] } };
+              const a = n.attributes ?? [];
+              const get = (k: string) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : ""; };
+              node = `${n.localName}${n.pseudoType ? "::" + n.pseudoType : ""}${get("id") ? "#" + get("id") : ""}.${(get("class") ?? "").split(/\s+/).slice(0, 4).join(".")}`;
+            }
+          } catch {}
         }
-        console.log(
-          `DIAG ${name} esc=${escena} y=${y}/${total} below=${info.below} layers=${drawing.length} areaMB@dpr3=${Math.round((px * 4) / 1e6)} nodes=${info.nodes} anims=${info.anims} heap=${info.heap}MB canvas=${info.canvases} big=${named.join(" ")}`,
-        );
+        rows.push({ area: l.width * l.height, desc: `${Math.round(l.width)}x${Math.round(l.height)} ${why} ${node.slice(0, 120)}` });
       }
-      await ctx.close();
-    });
-  }
+      console.log(`DIAG y=${y} layers=${drawing.length} area(css px)=${Math.round(rows.reduce((s, r) => s + r.area, 0) / 1e6)}M`);
+      for (const [k, v] of [...byReason].sort((a, b) => b[1].area - a[1].area)) console.log(`DIAG   reason ${k}: n=${v.n} area=${(v.area / 1e6).toFixed(2)}M`);
+      for (const r of rows.sort((a, b) => b.area - a.area).slice(0, 25)) console.log(`DIAG   ${r.desc}`);
+      // muestra de capas pequeñas por overlap
+      const small = rows.filter((r) => /Overlap|Squash/.test(r.desc)).slice(-15);
+      for (const r of small) console.log(`DIAG   ovl ${r.desc}`);
+      await cdp.send("LayerTree.disable");
+    }
+    await ctx.close();
+  });
 }
