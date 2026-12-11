@@ -436,6 +436,128 @@
   52%, 100% { opacity: 0; transform: none; }
 }
 
+/*
+ * --- La pared del fondo: reloj, ventana a Londres de noche y, en Navidad, guirnalda, nieve tras el cristal, gorro y
+ * arbolito. Todo pixel-art o degradados; se anima solo con `transform` u `opacity`. ---
+ */
+.cs-clock {
+  position: absolute;
+  left: 4cqw;
+  top: 8cqw;
+  width: 8cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.6cqw solid #5b4636;
+  background:
+    radial-gradient(circle, #faf9f5 0 56%, transparent 57%),
+    repeating-conic-gradient(from -5deg, #5b4636 0 10deg, #faf9f5 10deg 90deg);
+  box-shadow: 0 0.5cqw 0 rgb(0 0 0 / 0.25);
+}
+.cs-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 0.6cqw;
+  margin-left: -0.3cqw;
+  border-radius: 0.3cqw;
+  background: #141413;
+  transform-origin: 50% 100%;
+  animation: cs-tick 14s linear infinite;
+}
+.cs-hand-m { height: 3cqw; }
+.cs-hand-h { height: 2cqw; animation-duration: 168s; animation-delay: -42s; }
+.cs-clock-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1cqw;
+  height: 1cqw;
+  margin: -0.5cqw 0 0 -0.5cqw;
+  border-radius: 50%;
+  background: var(--color-claude);
+}
+@keyframes cs-tick {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cs-window {
+  position: absolute;
+  left: 20cqw;
+  top: 7cqw;
+  width: 17cqw;
+  height: 12cqw;
+  overflow: hidden;
+  border-radius: 0.6cqw;
+  border: 0.6cqw solid #5b4636;
+  background:
+    radial-gradient(circle at 80% 24%, #faf3d4 0 1.1cqw, rgb(250 243 212 / 0.25) 1.2cqw 1.9cqw, transparent 2cqw),
+    linear-gradient(#0e1424, #223155 70%, #3a4870);
+  box-shadow: 0 0.5cqw 0 rgb(0 0 0 / 0.25);
+}
+.cs-skyline {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+}
+/* Copos tras el cristal: dos rejillas de puntos (6 y 4 cqw) que repiten cada 12 cqw, así el bucle cae sin salto. */
+.cs-win-snow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% + 12cqw);
+  z-index: 2;
+  background-image:
+    radial-gradient(circle at 22% 30%, #faf9f5 0 0.32cqw, transparent 0.42cqw),
+    radial-gradient(circle at 72% 78%, rgb(250 249 245 / 0.8) 0 0.24cqw, transparent 0.34cqw);
+  background-size: 6cqw 6cqw, 4cqw 4cqw;
+  animation: cs-win-snow 5s linear infinite;
+}
+@keyframes cs-win-snow {
+  from { transform: translateY(-12cqw); }
+  to { transform: translateY(0); }
+}
+.cs-win-bars {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.3cqw), #5b4636 0 calc(50% + 0.3cqw), transparent 0),
+    linear-gradient(transparent calc(42% - 0.3cqw), #5b4636 0 calc(42% + 0.3cqw), transparent 0);
+}
+.cs-win-sill {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  height: 1cqw;
+  border-radius: 0.5cqw 0.5cqw 0 0;
+  background: #faf9f5;
+  box-shadow: inset 0 -0.3cqw 0 #cfd9e6;
+}
+
+.cs-garland {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 58cqw;
+}
+.cs-bulbs { animation: cs-bulbs 1.6s steps(1, jump-end) infinite; }
+.cs-bulbs-1 { animation-delay: -0.8s; }
+@keyframes cs-bulbs {
+  0% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.cs-santa { z-index: 2; transform: rotate(-6deg); transform-origin: 50% 100%; }
+.cs-tree { z-index: 1; }
+.cs-tree-lights {
+  position: absolute;
+  inset: 0;
+  animation: cs-bulbs 1.6s steps(1, jump-end) infinite;
+}
+.cs-tree-lights-b { animation-delay: -0.8s; }
+.cs-gifts { z-index: 2; }
+
 /* Indicador de «en obra»: seis bloques que se encienden en cadena (indeterminado). */
 .coming-led {
   animation: coming-led 1.4s ease-in-out infinite both;
@@ -484,4 +606,5 @@
   html:not(.motion-ok) .cs-zz { opacity: 0.7; }
   html:not(.motion-ok) .cs-steam { opacity: 0.45; }
   html:not(.motion-ok) .cs-sleep { transform: rotate(-90deg); }
+  html:not(.motion-ok) .cs-hand-h { transform: rotate(90deg); }
 }

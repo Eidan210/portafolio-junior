@@ -72,6 +72,30 @@ test.describe("Anuncio de proyecto propio en camino", () => {
     await expect(june.locator("#proximamente + .xmas-deco-hat")).toHaveCount(0);
   });
 
+  test("la oficina tiene reloj y ventana a Londres; en Navidad, además, guirnalda, nieve, gorro y árbol", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    const office = page.locator("#proximamente .cs-office");
+    await office.scrollIntoViewIfNeeded();
+    for (const sel of [".cs-clock", ".cs-window", ".cs-garland", ".cs-win-snow", ".cs-santa", ".cs-tree", ".cs-gifts"]) {
+      await expect(office.locator(sel)).toHaveCount(1);
+    }
+    await expect(office.locator(".cs-garland")).toBeVisible();
+    await expect(office.locator(".cs-tree")).toBeVisible();
+    // El minutero gira en el mismo bucle de 14 s que el pasillo.
+    await expect(office.locator(".cs-hand-m")).toHaveCSS("animation-duration", "14s");
+
+    const june = await page.context().newPage();
+    await june.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await june.goto("./");
+    const juneOffice = june.locator("#proximamente .cs-office");
+    await expect(juneOffice.locator(".cs-clock")).toHaveCount(1);
+    await expect(juneOffice.locator(".cs-window")).toHaveCount(1);
+    for (const sel of [".cs-garland", ".cs-win-snow", ".cs-santa", ".cs-tree", ".cs-gifts"]) {
+      await expect(juneOffice.locator(sel)).toHaveCount(0);
+    }
+  });
+
   test("en inglés se traduce", async ({ page }) => {
     await page.goto("./?lang=en");
     const aside = page.locator("#proximamente");

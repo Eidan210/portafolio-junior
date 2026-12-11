@@ -230,9 +230,9 @@ src/
     IdCard.tsx            Carnet con foto: cordón en V que oscila, caída con muelle, brillo y giro 3D accesible
     XmasTree.tsx          Árbol de Navidad pixel-art: de fondo en Proyectos (luces y nieve cayendo) y grande y difuminado en Contacto (`backdrop`, todo estático) — SVG en línea, solo en temporada
     XmasSnowman.tsx       Escena de Contacto en temporada: muñeco de nieve (botón que sueña con vivir en el Reino Unido), y desde 1024 px una calle de Londres de noche en pixel-art (Big Ben, Tower Bridge, London Eye, cabina, autobús, farolas; `data/xmas-london.ts`)
-    ComingSoon.tsx        Anuncio grande de un proyecto propio en camino: titular enorme, cinta de obra, escala frente a los proyectos reales y cuatro viñetas de Clawd trabajando (sin nombre ni datos inventados)
+    ComingSoon.tsx        Anuncio grande de un proyecto propio en camino: titular enorme, cinta de obra, escala frente a los proyectos reales y la oficina de Clawd (reloj, ventana a Londres de noche y, en temporada, guirnalda, nieve tras el cristal, gorro del jefe y árbol con regalos), sin nombre ni datos inventados
     XmasCardDecor.tsx     Detalle navideño propio de cada tarjeta de Proyectos: nieve, luces, acebo, lazo… (pixel-art SVG, solo en temporada)
-    XmasRouteForest.tsx   Bosque nevado y adornos colgados sobre la curva de la ruta de Clawd en escritorio ancho (solo en temporada)
+    XmasRouteForest.tsx   La ruta de Clawd en escritorio ancho, de Navidad: banco de nieve, cadena de luces, una calle de Londres en cada cruce (pinos, cabina, autobús, taxi, guardia, buzón, farolas, regalos; `data/xmas-route-props.ts`), piezas sueltas junto a cada tramo y adornos colgados (solo en temporada)
     Contact.tsx           Contacto honesto: envío automático confirmado o Gmail con el mensaje escrito
     KonamiEgg.tsx         Guiño del código Konami: gafas de sol y confeti pixel
     WesternEgg.tsx        Guiño «arthur»: modo Salvaje Oeste (`lib/western.ts`, `styles/western.css`)
@@ -260,7 +260,7 @@ src/
   styles/island.css       Isla dinámica: una forma que recorta caras de tamaño final, muelles `linear()`, pulsación, hoja de teléfono, foco del cursor y nacimiento
   styles/idcard.css       Carnet de «Sobre mí»: cordón, giro 3D, brillo
   styles/coming.css       Anuncio «proyecto propio en camino»: maqueta difuminada (estática), la oficina de Clawds y movimiento reducido
-  styles/xmas.css         Toda la decoración navideña, bajo `[data-season="xmas"]`
+  styles/xmas.css         Toda la decoración navideña, bajo `[data-season="xmas"]`: nevada en tres capas con paralaje (teselas de `lib/snow-tiles.ts`), nieve pixelada con carámbanos en el Stack y vía de bastón de caramelo en móvil
 tests/                    133 tests de la lógica pura con node:test (sin red; dobles para fetch, window.open y el documento)
 e2e/                      Pruebas E2E con Playwright: flujos clave en escritorio y móvil, sobre el build
 scripts/github-stats.mjs  Cifras de GitHub con la API GraphQL (si falla, conserva las últimas)

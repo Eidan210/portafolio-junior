@@ -3,7 +3,9 @@
  * stack, fecha ni porcentaje: lo único que se afirma es que está en construcción. La maqueta del fondo es solo textura
  * (bloques difuminados con un `filter` ESTÁTICO: nada dentro de esa capa se anima); delante, la oficina de Clawd en
  * una sola escena animada: uno programa, el jefe vigila, otro mira el tablero, otro duerme y dos chocan en el pasillo
- * con el café. Es un <aside> con su propio encabezado, no una tarjeta más: sin botones de repo ni demo.
+ * con el café; en la pared, un reloj que corre y una ventana a Londres de noche. En noviembre y diciembre la oficina se
+ * viste de Navidad: nieva al otro lado de la ventana, una guirnalda de luces cruza la pared, el jefe lleva gorro y hay un
+ * árbol con regalos. Es un <aside> con su propio encabezado, no una tarjeta más: sin botones de repo ni demo.
  *
  * Todo el movimiento es `transform` u `opacity`. Con movimiento reducido la oficina queda quieta, en un estado legible
  * (ver `@/styles/coming.css`: sin esa regla, cada animación se congelaría en su último fotograma).
@@ -12,6 +14,8 @@ import type { CSSProperties } from "react";
 import { XmasCardDecor } from "@/components/XmasCardDecor";
 import { projects } from "@/data/projects";
 import { comingSoonCopy } from "@/data/ui";
+import { isChristmasSeason } from "@/lib/season";
+import { pathsByColor } from "@/lib/pixel-svg";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -82,6 +86,234 @@ function Mug({ spill = false }: { spill?: boolean }) {
   );
 }
 
+/** Colores del pixel-art de la oficina (`.` es transparente). */
+const OFFICE_PALETTE: Record<string, string> = {
+  W: "#faf9f5",
+  S: "#cfd9e6",
+  R: "#e5504f",
+  r: "#b83b3b",
+  G: "#4f8a3c",
+  g: "#2f6b2a",
+  B: "#7a5d47",
+  Y: "#ffd27a",
+  A: "#6f9fe0",
+  K: "#141a2b",
+  L: "#e9c46a",
+};
+
+/** Londres de noche por la ventana: el Big Ben a la izquierda, el London Eye en medio y bloques con ventanas encendidas. */
+const SKYLINE = [
+  "....K.........................",
+  "...KKK........................",
+  "...KYK........................",
+  "...KKK..........KKK...........",
+  "...KKK.........K...K..........",
+  "...KLK........K..K..K.........",
+  "...KKK....KK..K.KKK.K...KKKK..",
+  "..KKKKK...KK..K..K..K...KLKK..",
+  "..KKLKK.KKKKK..K.K.K....KKKK..",
+  "KKKKKKKKKLKKKK..KKK..KKKKKLKKK",
+  "KKLKKKKKKKKKLKKKKKKKKLKKKKKKKK",
+  "KKKKKKKLKKKKKKKKLKKKKKKKKKKKKK",
+];
+
+/** Gorro de Navidad del jefe, con la borla caída hacia la derecha. */
+const SANTA_HAT = [
+  "..........WW.",
+  ".........WWWW",
+  "......RRRRWW.",
+  ".....RRRRr...",
+  "....RRRRRr...",
+  "...RRRRRRRr..",
+  "..RRRRRRRRr..",
+  "WWWWWWWWWWWWW",
+  "SWWWWWWWWWWWS",
+];
+
+/** El arbolito de la oficina; sus luces van aparte (dos tandas que se turnan). */
+const TREE = [
+  ".....Y.....",
+  "....YYY....",
+  ".....G.....",
+  "....GGg....",
+  "...GGGGg...",
+  "....GGg....",
+  "...GGGGg...",
+  "..GGGGGGg..",
+  "...GGGGg...",
+  "..GGGGGGg..",
+  ".GGGGGGGGg.",
+  "GGGGGGGGGGg",
+  "....BBB....",
+  "....BBB....",
+];
+const TREE_LIGHTS_A = [
+  "...........",
+  "...........",
+  "...........",
+  "...........",
+  "....R......",
+  "...........",
+  "......A....",
+  "...Y.......",
+  "...........",
+  ".......R...",
+  "..A........",
+  "......Y....",
+  "...........",
+  "...........",
+];
+const TREE_LIGHTS_B = [
+  "...........",
+  "...........",
+  "...........",
+  ".....A.....",
+  "...........",
+  "....Y......",
+  "...........",
+  "......R....",
+  "....A......",
+  "...R.......",
+  "........Y..",
+  "..R.....A..",
+  "...........",
+  "...........",
+];
+
+/** Regalos al pie del árbol. */
+const GIFTS = [
+  ".YY.YY.....",
+  "RRRYRRR.Y.Y",
+  "RRRYRRR.GYG",
+  "YYYYYYY.YYY",
+  "RRRYRRR.GYG",
+];
+
+/** Un dibujo de celdas como SVG nítido, del ancho de su contenedor. */
+function Pixels({
+  grid,
+  className = "",
+}: {
+  grid: readonly string[];
+  className?: string;
+}) {
+  const w = grid[0]?.length ?? 0;
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${grid.length}`}
+      shapeRendering="crispEdges"
+      focusable="false"
+      className={`block w-full ${className}`}
+    >
+      {pathsByColor(
+        grid.map((r) => [...r]),
+        OFFICE_PALETTE,
+      ).map((path) => (
+        <path key={path.fill} fill={path.fill} d={path.d} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Guirnalda de la pared (de la esquina hasta el tablero, 58 % del ancho): un cable que cuelga en cinco ondas y diez
+ * bombillas de cuatro colores, colgadas justo del cable, que se encienden en dos tandas. Unidades del SVG = 1cqw.
+ */
+const GARLAND_W = 58;
+const GARLAND_SEG = GARLAND_W / 5;
+/** Altura del cable en `x`: cada onda es una curva cuadrática con el punto de control a media onda, 5,4 más abajo. */
+const sag = (x: number) => {
+  const t = (x % GARLAND_SEG) / GARLAND_SEG;
+  return 1 + 10.8 * t * (1 - t);
+};
+const GARLAND_WIRE = Array.from({ length: 5 }, (_, i) => {
+  const mid = ((i + 0.5) * GARLAND_SEG).toFixed(1);
+  const end = ((i + 1) * GARLAND_SEG).toFixed(1);
+  return `Q${mid} 6.4 ${end} 1`;
+}).join(" ");
+const GARLAND_BULBS = Array.from({ length: 10 }, (_, i) => {
+  const x = GARLAND_SEG / 4 + i * (GARLAND_SEG / 2);
+  const c = ["#e5504f", "#7fb069", "#ffd27a", "#6f9fe0"][i % 4]!;
+  return { x, y: sag(x), c };
+});
+
+function Garland() {
+  return (
+    <span className="cs-garland">
+      <svg
+        viewBox={`0 0 ${GARLAND_W} 8`}
+        focusable="false"
+        className="block w-full"
+      >
+        <path
+          d={`M0 1 ${GARLAND_WIRE}`}
+          fill="none"
+          stroke="#3b4a33"
+          strokeWidth={0.35}
+        />
+        {[0, 1].map((group) => (
+          <g key={group} className={`cs-bulbs cs-bulbs-${group} cs-anim`}>
+            {GARLAND_BULBS.filter((_, i) => i % 2 === group).map((b) => (
+              <g key={b.x}>
+                <circle
+                  cx={b.x}
+                  cy={b.y + 1.6}
+                  r={1.6}
+                  fill={b.c}
+                  opacity={0.3}
+                />
+                <rect
+                  x={b.x - 0.55}
+                  y={b.y + 0.3}
+                  width={1.1}
+                  height={1.8}
+                  rx={0.45}
+                  fill={b.c}
+                />
+              </g>
+            ))}
+          </g>
+        ))}
+        {GARLAND_BULBS.map((b) => (
+          <rect
+            key={b.x}
+            x={b.x - 0.4}
+            y={b.y - 0.1}
+            width={0.8}
+            height={0.5}
+            fill="#3b4a33"
+          />
+        ))}
+      </svg>
+    </span>
+  );
+}
+
+/** La ventana del fondo: Londres de noche; en temporada navideña, además, nieva al otro lado del cristal. */
+function OfficeWindow({ snow }: { snow: boolean }) {
+  return (
+    <span className="cs-window">
+      {snow && <span className="cs-win-snow cs-anim" />}
+      <span className="cs-skyline">
+        <Pixels grid={SKYLINE} />
+      </span>
+      <span className="cs-win-bars" />
+      {snow && <span className="cs-win-sill" />}
+    </span>
+  );
+}
+
+/** Reloj de pared: el minutero da una vuelta cada 14 s (el mismo bucle que el pasillo) y la aguja corta, cada 12 vueltas. */
+function Clock() {
+  return (
+    <span className="cs-clock">
+      <span className="cs-hand cs-hand-h cs-anim" />
+      <span className="cs-hand cs-hand-m cs-anim" />
+      <span className="cs-clock-pin" />
+    </span>
+  );
+}
+
 /**
  * Quien camina: tres caras apiladas (de ida, tras el choque y de vuelta) que se relevan con `opacity` en el mismo bucle
  * que su paso. Un Clawd lleva el café en la mano hasta el choque.
@@ -126,9 +358,15 @@ function Walker({
  * Cada pieza se coloca en `cqw` (1 = 1 % del ancho de la oficina), así todo escala junto del móvil al escritorio.
  */
 function Office() {
+  const xmas = isChristmasSeason();
   return (
     <div className="coming-scene cs-office">
       <span className="cs-floor" />
+
+      {/* La pared: reloj, ventana a Londres y, en Navidad, la guirnalda de luces. */}
+      <Clock />
+      <OfficeWindow snow={xmas} />
+      {xmas && <Garland />}
 
       {/* Tablero del fondo: dos notas viajan de columna en columna mientras un Clawd lo mira. */}
       <span className="cs-wboard">
@@ -196,6 +434,11 @@ function Office() {
         style={at(39, 14, 17)}
         className="cs-boss"
       />
+      {xmas && (
+        <span className="cs-at cs-santa" style={at(42.6, 7.2, 24.6)}>
+          <Pixels grid={SANTA_HAT} />
+        </span>
+      )}
       <span
         className="cs-at cs-table cs-boss-desk"
         style={at(36, 22, 15, { "--h": 7 } as CSSProperties)}
@@ -216,6 +459,24 @@ function Office() {
       <span className="cs-at cs-alert" style={at(44.5, 4, 33)}>
         !
       </span>
+
+      {/* El arbolito de Navidad entre el jefe y el tablero, con sus luces y los regalos al pie. */}
+      {xmas && (
+        <>
+          <span className="cs-at cs-tree" style={at(55.6, 6.6, 15)}>
+            <Pixels grid={TREE} />
+            <span className="cs-tree-lights cs-anim">
+              <Pixels grid={TREE_LIGHTS_A} />
+            </span>
+            <span className="cs-tree-lights cs-tree-lights-b cs-anim">
+              <Pixels grid={TREE_LIGHTS_B} />
+            </span>
+          </span>
+          <span className="cs-at cs-gifts" style={at(57.6, 5.5, 14.6)}>
+            <Pixels grid={GIFTS} />
+          </span>
+        </>
+      )}
 
       {/* Quien duerme: acostado en la cama del fondo, arropado, con sus «z» flotando. */}
       <span

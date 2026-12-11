@@ -3,8 +3,9 @@
  * y diciembre (`isChristmasSeason`, la misma regla que `data-season` en <html>). Su estilo y el resto de la
  * decoración navideña están en `@/styles/xmas.css`, bajo `[data-season="xmas"]`.
  */
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { isChristmasSeason } from "@/lib/season";
+import { snowTileUrl } from "@/lib/snow-tiles";
 
 /** Colores de la paleta: rojo, verde, azul y ámbar. Cada bombilla toma uno en orden. */
 const COLORS = ["xmas-red", "xmas-green", "xmas-blue", "xmas-amber"] as const;
@@ -33,7 +34,20 @@ const BULBS = Array.from({ length: SPANS * BULB_T.length }, (_, i) => {
 });
 
 export function XmasDecor() {
-  if (!isChristmasSeason()) return null;
+  const season = isChristmasSeason();
+  // Las tres teselas de nieve (lejos, medio y cerca) como variables CSS en <html>: las usan la nieve del hero y la de la
+  // página. Antes del primer pintado, para que la nevada no aparezca primero con la tesela de respaldo de xmas.css.
+  useLayoutEffect(() => {
+    if (!season) return;
+    const style = document.documentElement.style;
+    style.setProperty("--xmas-snow-far", snowTileUrl("far"));
+    style.setProperty("--xmas-snow", snowTileUrl("mid"));
+    style.setProperty("--xmas-snow-near", snowTileUrl("near"));
+    return () => {
+      for (const v of ["--xmas-snow-far", "--xmas-snow", "--xmas-snow-near"]) style.removeProperty(v);
+    };
+  }, [season]);
+  if (!season) return null;
   return (
     <>
       <Garland />
@@ -45,6 +59,7 @@ export function XmasDecor() {
 /**
  * Nevada de toda la página, de «Sobre mí» hacia abajo: el hero ya tiene la suya, así que esta capa solo existe
  * (`html.xmas-below-hero`) cuando el hero salió de la pantalla. Un IntersectionObserver, sin escuchar el scroll.
+ * Tres capas de copos a distinta velocidad (lejos, medio y cerca) dan profundidad; cada una cae con `transform`.
  */
 function PageSnow() {
   useEffect(() => {
@@ -63,7 +78,13 @@ function PageSnow() {
       html.classList.remove("xmas-below-hero");
     };
   }, []);
-  return <div className="xmas-page-snow" aria-hidden="true" />;
+  return (
+    <div className="xmas-page-snow" aria-hidden="true">
+      <i className="xmas-snow-layer xmas-snow-far" />
+      <i className="xmas-snow-layer xmas-snow-mid" />
+      <i className="xmas-snow-layer xmas-snow-near" />
+    </div>
+  );
 }
 
 function Garland() {
