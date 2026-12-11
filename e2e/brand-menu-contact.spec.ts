@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { buddyUiCopy, comingSoonCopy, contactUiCopy, navCopy } from "../src/data/ui";
+import { buddyUiCopy, comingSoonCopy, contactUiCopy, islandCopy, navCopy } from "../src/data/ui";
 import { projects } from "../src/data/projects";
 
 // Logo con el nombre, anuncio grande, menú de Buddy ampliado y redactor de contacto.
@@ -35,7 +35,9 @@ test.describe("Anuncio grande", () => {
 });
 
 test.describe("Menú de Buddy", () => {
-  test("tiene el proyecto grande y los secretos, atajos, y un botón para volver a las opciones", async ({ page }) => {
+  test("tiene el proyecto grande y los secretos, atajos, y un botón para volver a las opciones", async ({ page }, testInfo) => {
+    // En el teléfono los comentarios salen arriba, en la isla: allí se vuelve a las opciones con su botón de hablar.
+    const phone = testInfo.project.name === "movil";
     await page.goto("./#sobre-mi");
     await expect(page.locator("#sobre-mi")).toBeInViewport();
     await page.getByRole("button", { name: buddyUiCopy.openMenu }).click();
@@ -47,12 +49,18 @@ test.describe("Menú de Buddy", () => {
     await expect(bubble.getByRole("button", { name: buddyUiCopy.backToOptionsAria })).toHaveCount(0);
 
     await bubble.getByRole("button", { name: new RegExp(buddyUiCopy.secretsTileLabel) }).click();
-    await expect(bubble.getByText(buddyUiCopy.secretsTitle)).toBeVisible();
-    await bubble.getByRole("button", { name: buddyUiCopy.backToOptionsAria }).click();
+    // El título abre el texto, y el Typewriter lo repite en su capa invisible: el primero es el que se ve.
+    await expect(bubble.getByText(buddyUiCopy.secretsTitle).first()).toBeVisible();
+    if (phone) {
+      await expect(page.locator("[data-route-bubble] .buddy-bubble")).toHaveCount(0);
+      await page.getByRole("banner").getByRole("button", { name: islandCopy.chatAria }).click();
+    } else {
+      await bubble.getByRole("button", { name: buddyUiCopy.backToOptionsAria }).click();
+    }
     await expect(bubble.getByText(buddyUiCopy.helpTitle)).toBeVisible();
 
     await bubble.getByRole("button", { name: new RegExp(buddyUiCopy.bigTileLabel) }).click();
-    await expect(bubble.getByText(buddyUiCopy.bigTitle)).toBeVisible();
+    await expect(bubble.getByText(buddyUiCopy.bigTitle).first()).toBeVisible();
     await bubble.getByRole("button", { name: buddyUiCopy.bigAction }).click();
     await expect(page.locator("#proximamente")).toBeInViewport();
   });
