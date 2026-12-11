@@ -1,6 +1,10 @@
-# Portafolio Buddy — Eidan Alexander Carreño
+<div align="center">
 
-Mi portafolio personal: una web *one-page* con la paleta de Anthropic, estética *glass* + pixel art y una mascota guía, **Buddy** (Clawd). Buddy entra en escena, salta a una ruta que recorre toda la página siguiendo el scroll, recoge una chispa por sección y explica cada proyecto y tecnología con evidencia.
+<a href="https://eidan210.github.io/portafolio-junior/">
+  <img src="docs/assets/banner.svg" alt="Portafolio Buddy de Eidan Alexander Carreño" width="100%"/>
+</a>
+
+<br/>
 
 [![Demo en vivo](https://img.shields.io/badge/demo-GitHub_Pages-d97757?style=flat-square&logo=githubpages&logoColor=white)](https://eidan210.github.io/portafolio-junior/)
 [![Despliegue](https://github.com/Eidan210/portafolio-junior/actions/workflows/deploy.yml/badge.svg)](https://github.com/Eidan210/portafolio-junior/actions/workflows/deploy.yml)
@@ -11,6 +15,24 @@ Mi portafolio personal: una web *one-page* con la paleta de Anthropic, estética
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Motion](https://img.shields.io/badge/Motion-14-FFF312?style=flat-square&logo=framer&logoColor=black)
 ![Último commit](https://img.shields.io/github/last-commit/Eidan210/portafolio-junior?style=flat-square&label=último%20commit)
+
+**Mi portafolio one-page, con Clawd como guía.**<br/>
+Buddy recorre la página contigo y cuenta cada proyecto con evidencia.
+
+[El problema](#el-problema) ·
+[Tecnologías](#tecnologías) ·
+[Funciones](#funciones-clave) ·
+[Evidencias](#evidencias) ·
+[Instalación](#instalación-y-uso) ·
+[Aprendizajes](#aprendizajes)
+
+</div>
+
+---
+
+## Sobre el proyecto
+
+Mi portafolio personal: una web *one-page* con la paleta de Anthropic, estética *glass* + pixel art y una mascota guía, **Buddy** (Clawd). Buddy entra en escena, salta a una ruta que recorre toda la página siguiendo el scroll, recoge una chispa por sección y explica cada proyecto y tecnología con evidencia.
 
 ![Intro a pantalla completa: Clawd llega desde el hiperespacio, saluda y vuela al hero](docs/intro.webp)
 
@@ -38,6 +60,11 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 
 ## Funciones clave
 
+<img src="docs/assets/features.svg" alt="Doce funciones clave: idioma, resumen, entradas de Buddy, ruta, escena 3D, escritorio, proyectos, terminal en vivo, stack, isla, contacto y accesibilidad" width="100%"/>
+
+<details>
+<summary><b>Ver el detalle de cada función</b></summary>
+
 - **En español e inglés:** se elige por el idioma del navegador; el botón ES/EN del menú cambia de idioma sin perder la sección y `?lang=en` deja un enlace compartible.
 - **Resumen en 30 segundos:** para quien evalúa con prisa, un botón del inicio abre rol, stack con evidencia, tres proyectos destacados, cifras y contacto, sin animaciones.
 - **Entrada de Buddy rotativa:** ocho coreografías en escritorio (a pantalla completa) y siete en móvil; cada visita estrena una, y en escritorio el saludo final también rota entre seis poses y frases.
@@ -62,7 +89,14 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 - **Guiños:** el código Konami (↑↑↓↓←→←→BA) le pone gafas de sol a Clawd y suelta confeti; escribir «arthur» (en cualquier parte, fuera de un campo de formulario) lleva toda la página al Salvaje Oeste: paleta de cuero y polvo, titulares con serif de cartel, sombrero de vaquero para Clawd y el carnet, y una bola de heno que cruza la pantalla (otra vez «arthur» lo apaga); los enlaces rotos llevan a una 404 con Clawd perdido.
 - **Accesible por defecto:** respeta `prefers-reduced-motion`, una sola región `aria-live` y áreas táctiles de 44 px.
 
+</details>
+
 ### Buddy en detalle
+
+<img src="docs/assets/buddy-flow.svg" alt="Entrada, hero, ruta que sigue el scroll, una chispa por sección y meta con confeti" width="100%"/>
+
+<details>
+<summary><b>Ver Buddy paso a paso</b></summary>
 
 1. **Entrada:** cada visita estrena otra, rotando con `localStorage` (por plataforma). Con `?entrada=` se fuerza una: `ensamblado`, `caida`, `teletransporte`, `lluvia`, `paracaidas`, `hiperespacio`, `meteorito` u `ovni`.
    - **Ensamblado:** los pixeles reales del PNG vuelan hasta formarlo.
@@ -83,6 +117,8 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 5. **Menú (clic en Clawd):** hub con el progreso de la ruta, tour, FAQ, skills, proyectos, contacto, "Sorpréndeme" y preferencias. "Sorpréndeme" solo da datos curiosos, en una baraja que no repite ninguno hasta mostrarlos todos ni da el mismo dos veces seguidas.
 6. **Nav:** cada enlace es una parada numerada que se marca al visitarla, con pill de hover y modo compacto. El progreso de lectura es el borde inferior del pill, que se llena; un mini Clawd cuelga de él como en una tirolesa y se balancea con la velocidad del scroll. Al llegar al final de la página se suelta, abre un paracaídas pixel con rebote y baja balanceándose hasta posarse sobre el borde del footer (en móvil, por encima de la barra de ruta): la cúpula se desinfla, saluda con un "¡Hola!" y se va caminando por el borde más cercano. Al volver a subir reaparece en la vía. Con movimiento reducido solo se desvanece.
 7. **Mensajes:** lo que Buddy dice por iniciativa propia se retira solo tras un tiempo de lectura proporcional al texto, para no tapar el contenido (por ejemplo, el formulario en móvil); en pantallas de 900 px o más sale dentro de la isla y el tiempo se detiene mientras el cursor o el foco están en el aviso. Lo que pide el visitante (el menú de Buddy y sus respuestas) sale en la burbuja junto a Clawd y queda abierto hasta que lo cierre.
+
+</details>
 
 ## Evidencias
 
@@ -118,6 +154,9 @@ flowchart LR
     R --> F["fx.ts<br/>pools DOM + Web Animations"]
     D --> C["Hero · Skills · Projects<br/>Contact · ProfileCode"]
 ```
+
+<details>
+<summary><b>Ver la estructura de carpetas</b></summary>
 
 ```
 src/
@@ -237,7 +276,12 @@ public/
   404.html                Página 404 con Clawd perdido (GitHub Pages la sirve en cualquier ruta rota)
 ```
 
+</details>
+
 ### Decisiones técnicas
+
+<details>
+<summary><b>Ver las 61 decisiones</b></summary>
 
 | Decisión | Por qué |
 |---|---|
@@ -303,6 +347,8 @@ public/
 | Terminal en vivo sin la espera de `React.lazy` (`Projects.tsx`) | El mismo retén de 300 ms de React 19 hacía que «Probar en vivo» abriera el diálogo unos 340 ms después del clic. Ahora su código se precarga al pasar el cursor o enfocar el botón y, si ya llegó, el diálogo se pinta sin suspender: del clic al diálogo abierto, de 339–356 a 52–107 ms (Chromium sin GPU). Pyodide y el JS de cada programa siguen descargándose solo al ejecutarlos. |
 | Medidor de fluidez con `?perf=1` (`lib/perfMeter.ts`) | Para comprobar los cuadros por segundo en el equipo de cada quien: una etiqueta fija en la esquina con los fps, el tiempo entre cuadros (mediana, p95 y el peor), los cuadros saltados según el intervalo de la pantalla (60, 120 o 144 Hz) y, donde el navegador las informa, las tareas largas de los últimos 10 s. Mide con `requestAnimationFrame` (lo que se ve), no recibe clics, los lectores de pantalla la ignoran y, sin el parámetro, ni se descarga. |
 
+</details>
+
 ### Diseño
 
 - **Paleta de Anthropic:** Dark `#141413`, Light `#faf9f5`, Orange `#d97757`, Blue `#6a9bcc`, Green `#788c5d`, grises `#b0aea5` / `#e8e6dc`. Los tokens son semánticos (`claude`, `sky`, `olive`, `sand`, `stone`). El texto naranja pequeño usa `claude-light` por contraste (ver la nota medida en `globals.css`).
@@ -345,6 +391,8 @@ Para ver una entrada concreta sin esperar a la rotación, añade `?entrada=` a l
 
 ### Despliegue
 
+<img src="docs/assets/deploy-flow.svg" alt="Pull request, tests, build y E2E, merge a main y publicación en GitHub Pages" width="100%"/>
+
 `.github/workflows/deploy.yml` pasa los tests, actualiza las cifras de GitHub, compila y corre las pruebas E2E en cada pull request (check de CI); al fusionar en `main` (y cada lunes, para refrescar las cifras) publica `dist/` en GitHub Pages (origen de Pages: **GitHub Actions**). Si una prueba E2E falla, no se publica. `.github/workflows/lighthouse.yml` mide el build con Lighthouse y falla si rendimiento, accesibilidad, buenas prácticas o SEO bajan de su umbral. `base: "./"` deja las rutas relativas, así que el mismo build sirve en el subpath `/portafolio-junior/` o en un dominio propio.
 
 Se conservan las URL públicas del sitio anterior: `cv/CV-Eidan-Carreno.pdf` y `img/og-image.png`. La versión estática anterior (HTML, CSS y JS) queda en el tag [`v1-estatico`](https://github.com/Eidan210/portafolio-junior/tree/v1-estatico).
@@ -367,3 +415,8 @@ Se conservan las URL públicas del sitio anterior: `cv/CV-Eidan-Carreno.pdf` y `
 ## Créditos
 
 Ilustraciones de Clawd: [Icons by Icons8](https://icons8.com/icons/set/anthropic-claude-icon); la licencia gratuita exige este enlace, que está en el footer. Clawd es la mascota de Claude (Anthropic). El gorro de Navidad es un añadido propio: se superpone como fondo (`public/clawd/santa-hat.png`) y no modifica los PNG de Icons8. Logos de tecnologías: Simple Icons y Devicon.
+
+<div align="center">
+<br/>
+<sub>Desarrollado por <b>Eidan Alexander Carreño Cuadros</b> (<a href="https://github.com/Eidan210">@Eidan210</a>) · Campuslands · <a href="https://eidan210.github.io/portafolio-junior/">Ver mi portafolio</a></sub>
+</div>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 150" width="1000" height="150" role="img" aria-labelledby="t d">
+  <title id="t">De un pull request a GitHub Pages</title>
+  <desc id="d">Tests, cifras, build, E2E y despliegue</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="tip" d="M0 0 L10 5 L0 10 Z"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; text-anchor: middle; }
+    .box { fill: #ffffff; stroke-width: 2.5; }
+    .label { fill: #111827; font-size: 18px; font-weight: 700; }
+    .sub { fill: #6b7280; font-size: 13px; }
+    .tip { fill: #9ca3af; }
+    .line { stroke: #9ca3af; stroke-width: 2.5; fill: none; stroke-dasharray: 7 6; animation: dash 1.4s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -13; } }
+    @media (prefers-reduced-motion: reduce) { .line { animation: none; } }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #161b22; }
+      .label { fill: #f0f6fc; }
+      .sub { fill: #9ca3af; }
+      .tip { fill: #6b7280; }
+      .line { stroke: #6b7280; }
+    }
+  </style>
+  <g class="line">
+    <path d="M175 75 H207" marker-end="url(#arrow)"/>
+    <path d="M380 75 H412" marker-end="url(#arrow)"/>
+    <path d="M586 75 H618" marker-end="url(#arrow)"/>
+    <path d="M791 75 H823" marker-end="url(#arrow)"/>
+  </g>
+  <rect class="box" x="4" y="30" width="171" height="90" rx="14" stroke="#6a9bcc"/>
+  <text class="label" x="90" y="70">Pull request</text>
+  <text class="sub" x="90" y="94">check de CI</text>
+  <rect class="box" x="209" y="30" width="171" height="90" rx="14" stroke="#788c5d"/>
+  <text class="label" x="295" y="70">Tests</text>
+  <text class="sub" x="295" y="94">npm test</text>
+  <rect class="box" x="414" y="30" width="171" height="90" rx="14" stroke="#d97757"/>
+  <text class="label" x="500" y="70">Build y E2E</text>
+  <text class="sub" x="500" y="94">Playwright</text>
+  <rect class="box" x="620" y="30" width="171" height="90" rx="14" stroke="#3d3d3a"/>
+  <text class="label" x="705" y="70">Merge a main</text>
+  <text class="sub" x="705" y="94">fusionar</text>
+  <rect class="box" x="825" y="30" width="171" height="90" rx="14" stroke="#788c5d"/>
+  <text class="label" x="910" y="70">GitHub Pages</text>
+  <text class="sub" x="910" y="94">sitio publicado</text>
+</svg>
