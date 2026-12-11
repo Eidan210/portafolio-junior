@@ -3,6 +3,7 @@
  * y diciembre (`isChristmasSeason`, la misma regla que `data-season` en <html>). Su estilo y el resto de la
  * decoración navideña están en `@/styles/xmas.css`, bajo `[data-season="xmas"]`.
  */
+import { useEffect } from "react";
 import { isChristmasSeason } from "@/lib/season";
 
 /** Colores de la paleta: rojo, verde, azul y ámbar. Cada bombilla toma uno en orden. */
@@ -33,6 +34,39 @@ const BULBS = Array.from({ length: SPANS * BULB_T.length }, (_, i) => {
 
 export function XmasDecor() {
   if (!isChristmasSeason()) return null;
+  return (
+    <>
+      <Garland />
+      <PageSnow />
+    </>
+  );
+}
+
+/**
+ * Nevada de toda la página, de «Sobre mí» hacia abajo: el hero ya tiene la suya, así que esta capa solo existe
+ * (`html.xmas-below-hero`) cuando el hero salió de la pantalla. Un IntersectionObserver, sin escuchar el scroll.
+ */
+function PageSnow() {
+  useEffect(() => {
+    const hero = document.getElementById("inicio");
+    const html = document.documentElement;
+    if (!hero) {
+      html.classList.add("xmas-below-hero");
+      return () => html.classList.remove("xmas-below-hero");
+    }
+    const io = new IntersectionObserver(([e]) => html.classList.toggle("xmas-below-hero", e ? !e.isIntersecting : false), {
+      rootMargin: "0px 0px -60% 0px",
+    });
+    io.observe(hero);
+    return () => {
+      io.disconnect();
+      html.classList.remove("xmas-below-hero");
+    };
+  }, []);
+  return <div className="xmas-page-snow" aria-hidden="true" />;
+}
+
+function Garland() {
   // Pura decoración: sin texto ni función, así que se oculta a los lectores de pantalla.
   return (
     <svg className="xmas-garland" viewBox="0 0 1440 40" aria-hidden="true" focusable="false">

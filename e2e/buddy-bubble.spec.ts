@@ -57,3 +57,20 @@ test("en el móvil los comentarios de Buddy salen en la isla: cerrarlos con el p
   await page.mouse.move(206, 560);
   await expect(bubble).not.toBeVisible({ timeout: 16000 });
 });
+
+test("en el móvil lo que pide el visitante (tocar una tecnología) también sale en la isla, no en una tarjeta abajo", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "movil");
+
+  await page.goto("./#stack");
+  const stack = page.locator("#stack");
+  await expect(stack).toBeInViewport();
+  // Si ya salió un comentario automático, se descarta para que el de la tecnología sea el único.
+  const note = page.locator('.island [aria-label="Mensaje de Buddy"]');
+  if (await note.isVisible()) await note.locator('[aria-label="Cerrar mensaje"]').click();
+
+  await stack.getByRole("button", { name: /^Claude/ }).click();
+  await expect(note).toBeVisible({ timeout: 8000 });
+  await expect(note).toContainText("Claude");
+  // La tarjeta de abajo no repite el comentario.
+  await expect(page.locator('[data-route-bubble] [aria-label="Mensaje de Buddy"]')).toHaveCount(0);
+});

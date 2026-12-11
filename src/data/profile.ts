@@ -2,9 +2,8 @@
  * Perfil personal. Fuente: CV `CV-Eidan-Carreno.pdf` y `Portafolio v3/data`
  * (verificado 2026-09-23); la etapa de Spring Boot, la nota de CampusTech Hub, el certificado con Eurecat y la meta
  * profesional los contó Eidan (actualizado 2026-12-10); repos y contribuciones, de `github-stats.json`, que
- * el CI actualiza con la API de GitHub en cada build. LinkedIn: antes se omitía a propósito; Eidan pidió
- * ponerlo en la barra de tareas del inicio, y la URL no está en el CV ni en el repositorio. `linkedin` queda
- * vacío hasta que la dé: con él vacío, el dock no pinta ese icono (nunca se inventa una URL).
+ * el CI actualiza con la API de GitHub en cada build. LinkedIn: la URL la dio Eidan (2026-12-11) para la isla, el
+ * dock y el resto de enlaces sociales; si algún día queda vacía, esos iconos desaparecen solos (nunca se inventa una URL).
  */
 import githubStats from "@/data/github-stats.json" with { type: "json" };
 import { pick } from "@/i18n/lang";
@@ -25,7 +24,7 @@ const es = {
     githubUser: "Eidan210",
     github: "https://github.com/Eidan210",
     /** URL completa del perfil de LinkedIn (https://www.linkedin.com/in/…); vacía = sin icono en el dock. */
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/eidan-alexander-carreño-cuadros-19b260403",
     // Misma ruta que el sitio anterior: los enlaces ya compartidos al CV siguen funcionando.
     cv: "./cv/CV-Eidan-Carreno.pdf",
     availability: "Disponible para roles Junior · Pasantías · Proyectos",

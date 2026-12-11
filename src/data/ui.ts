@@ -237,10 +237,10 @@ const es = {
   comingSoonCopy: {
     tag: "★ En camino",
     title: "Mi proyecto propio más grande",
-    text: "Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí; mientras tanto, Clawd y compañía programan, revisan el tablero y se toman un café.",
+    text: "Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí; mientras tanto, en la oficina de Clawd uno programa, el jefe vigila, otro mira el tablero, otro duerme y a alguien se le acaba de caer el café.",
     status: "En obra",
     scaleCaption: (n: number) => `Los ${n} de abajo, uno a uno. Este apunta a ser el más grande.`,
-    scenes: { code: "Programando", board: "Revisando el tablero", coffee: "Pausa de café", tests: "Pasando pruebas" },
+    office: "La oficina de Clawd",
     aria: "Anuncio: proyecto propio en camino",
   },
   idCardCopy: {

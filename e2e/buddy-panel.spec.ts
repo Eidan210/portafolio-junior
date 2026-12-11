@@ -25,7 +25,8 @@ test("«Sorpréndeme» da siempre un dato curioso, nunca la explicación de un p
       const fact = await shownFact();
       return fact !== "" && fact !== previous;
     }).toBe(true);
-    await expect(bubble.getByText(buddyUiCopy.surpriseTitle)).toBeVisible();
+    // En el teléfono sale en la isla, en una fila: el título abre el texto (y el Typewriter lo repite en su capa invisible).
+    await expect(bubble.getByText(buddyUiCopy.surpriseTitle).last()).toBeVisible();
     await expect(bubble.getByText(buddyUiCopy.buddyExplainsEyebrow)).toHaveCount(0);
     previous = await shownFact();
     await bubble.getByRole("button", { name: buddyUiCopy.surpriseAnother }).click();

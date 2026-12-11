@@ -263,6 +263,8 @@ export function Nav() {
   const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
   // El envoltorio mide lo mismo que la vía: trasladarlo un % de su propio ancho lo lleva a ese % de la vía.
   const riderX = useTransform(progress, (v) => `${v * 100}%`);
+  /* El relleno de la línea se desliza (no se estira): así su punta queda redonda y brillante, nunca un corte achatado. */
+  const fillX = useTransform(progress, (v) => `${(v - 1) * 100}%`);
   // En los extremos el mini Clawd taparía el logo o el botón de CV: aparece solo mientras avanza.
   // Con reduced motion conserva el fundido al final; con paracaídas solo funde en la entrada.
   const riderOpacityStandard = useTransform(progress, [0, 0.03], [0, 1]);
@@ -695,8 +697,9 @@ export function Nav() {
         {/* Progreso de lectura: la vía es el tramo recto del borde inferior de la cápsula (fuera del recorte: el mini Clawd
             cuelga por debajo). Sigue a la forma en todos sus estados. */}
         <div ref={trackRef} className="island-track pointer-events-none absolute inset-x-7 -bottom-px h-0.5" aria-hidden="true">
-          <span className="absolute inset-0 rounded-full bg-white/10" />
-          <motion.span className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-claude-light via-claude to-sky" style={{ scaleX: progress }} />
+          <span className="island-rail absolute inset-0">
+            <motion.span className="island-rail-fill absolute inset-0" style={{ x: fillX }} />
+          </span>
           <motion.div className="absolute top-0 left-0 w-full" style={{ x: riderX, opacity: riderOpacity }}>
             <motion.div
               animate={isRiderHidden ? { opacity: 0, scale: 0.4 } : { opacity: 1, scale: 1 }}

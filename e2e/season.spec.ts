@@ -190,3 +190,28 @@ test.describe("Página 404 en temporada", () => {
     await expect(page.locator("#favicon")).toHaveAttribute("href", /favicon-xmas\.svg$/);
   });
 });
+
+test.describe("Navidad de «Sobre mí» hacia abajo", () => {
+  test("en diciembre nieva en el resto de la página y los paneles de Sobre mí y el Stack llevan su adorno", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    // Arriba del todo, la nevada de la página no está: el hero ya tiene la suya.
+    await expect(page.locator(".xmas-page-snow")).toBeHidden();
+    await page.locator("#sobre-mi").scrollIntoViewIfNeeded();
+    await expect(page.locator(".xmas-page-snow")).toBeVisible();
+    await expect(page.locator(".xmas-page-snow")).toHaveCSS("pointer-events", "none");
+
+    // Biografía, objetivo, trayectoria y los cuatro principios.
+    expect(await page.locator("#sobre-mi .xmas-deco").count()).toBeGreaterThanOrEqual(7);
+    await page.locator("#stack").scrollIntoViewIfNeeded();
+    await expect(page.locator("#stack .xmas-snowlip").first()).toBeVisible();
+  });
+
+  test("en junio no hay nevada ni adornos", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
+    await page.goto("./");
+    await page.locator("#stack").scrollIntoViewIfNeeded();
+    await expect(page.locator(".xmas-page-snow")).toHaveCount(0);
+    await expect(page.locator("#stack .xmas-snowlip").first()).toBeHidden();
+  });
+});

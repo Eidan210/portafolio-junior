@@ -8,6 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Distinto del 4173 de `npm run preview`, para no chocar con una vista previa abierta.
 const PORT = 4174;
+const SCENE = /scene\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "e2e",
@@ -30,7 +31,10 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: "escritorio", use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } } },
-    { name: "movil", use: { ...devices["Pixel 7"], channel: "chrome" } },
+    { name: "escritorio", testIgnore: SCENE, use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } } },
+    { name: "movil", testIgnore: SCENE, use: { ...devices["Pixel 7"], channel: "chrome" } },
+    // La escena 3D con WebGL por software (SwiftShader): sus pruebas de escritorio y de teléfono van en un solo worker, una
+    // detrás de otra, para que nunca haya dos Chrome renderizando por CPU a la vez (ver e2e/scene.spec.ts).
+    { name: "escena", testMatch: SCENE, workers: 1, use: { channel: "chrome" } },
   ],
 });

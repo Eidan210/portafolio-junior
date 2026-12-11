@@ -23,11 +23,13 @@ import { FxLayer } from "@/buddy/fx";
 import { PixelSpark } from "@/buddy/pixel-props";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
 import type { BuddyMood } from "@/lib/types";
-import { isAutoNote } from "@/lib/island";
+import { isAutoNote, isIslandNote } from "@/lib/island";
 
 /** Con la isla ancha (tableta apaisada o escritorio con movimiento reducido) los avisos automáticos los dice la isla:
  *  la burbuja sobre la barra se queda con lo que pide el visitante. */
 const notNote = (v: BuddyView) => !isAutoNote(v);
+/** En el teléfono la tarjeta de abajo se queda solo con los paneles: todo comentario de texto sale en la isla. */
+const notRailNote = (v: BuddyView) => !isIslandNote(v, "rail");
 
 const SIZE = 46;
 /** Clawd en el carril vertical del móvil: cabe en la columna de 2,5 rem que se le reserva al contenido. */
@@ -304,7 +306,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
         >
           <nav aria-label={buddyUiCopy.routeAria} className="relative size-full">
             <div ref={lineRef} className="absolute inset-y-6 left-1/2 w-0">
-              <span className="absolute inset-y-0 -left-px border-l-2 border-dashed border-white/20" aria-hidden="true" />
+              <span className="route-base absolute inset-y-0 -left-px border-l-2 border-dashed border-white/20" aria-hidden="true" />
               <div ref={fillRef} className="absolute inset-y-0 -left-px w-0.5 origin-top bg-claude" style={{ transform: "scaleY(0)" }} aria-hidden="true" />
               <div ref={fxRootRef} className="absolute inset-0 overflow-visible" aria-hidden="true" />
               {stations}
@@ -318,7 +320,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
             data-route-bubble
             className={`pointer-events-none fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-14 z-40 transition-transform duration-300 ${typing ? "translate-y-[150%]" : ""}`}
           >
-            <BuddyBubble show={notNote} origin="bottom left" className="mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-bl-md" />
+            <BuddyBubble show={notRailNote} origin="bottom left" className="mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-bl-md" />
           </div>
         )}
       </>
@@ -331,7 +333,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
 
       <nav aria-label={buddyUiCopy.routeAria} className="glass glass-dense pointer-events-auto relative mx-auto h-[4.75rem] max-w-md rounded-2xl px-8">
         <div ref={lineRef} className="absolute inset-x-8 bottom-4">
-          <span className="absolute inset-x-0 -top-px border-t-2 border-dashed border-white/20" aria-hidden="true" />
+          <span className="route-base absolute inset-x-0 -top-px border-t-2 border-dashed border-white/20" aria-hidden="true" />
           <div ref={fillRef} className="absolute inset-x-0 -top-px h-0.5 origin-left bg-claude" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
           <div ref={fxRootRef} className="absolute inset-0 overflow-visible" aria-hidden="true" />
           {stations}

@@ -4,6 +4,11 @@ import { aboutCopy } from "@/data/ui";
 import { GlowPanel, Reveal, TiltCard } from "@/components/interactive";
 import { IdCard } from "@/components/IdCard";
 import { SectionHeading } from "@/components/SectionHeading";
+import { XmasCardDecor } from "@/components/XmasCardDecor";
+import type { DecoKind } from "@/data/xmas-deco";
+
+/** Un adorno distinto por principio, en Navidad. */
+const PRINCIPLE_DECOS: readonly DecoKind[] = ["bell", "bow", "pine", "gift"];
 
 export function About() {
   return (
@@ -28,26 +33,33 @@ export function About() {
         <IdCard />
 
         <Reveal className="grid gap-6">
-          <GlowPanel className="rounded-3xl p-6 sm:p-8">
-            <div className="grid gap-4 text-base leading-relaxed text-muted">
-              {profile.bio.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
-              ))}
-            </div>
-          </GlowPanel>
-          <GlowPanel className="flex gap-4 rounded-3xl p-6">
-            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-claude/15 text-claude-light">
-              <Target className="size-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="font-display font-bold">{aboutCopy.objectiveTitle}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{profile.objective}</p>
-            </div>
-          </GlowPanel>
+          {/* En Navidad cada panel lleva su adorno (luces, acebo…), como hermano: no se recorta ni recibe clics. */}
+          <div className="relative">
+            <GlowPanel className="rounded-3xl p-6 sm:p-8">
+              <div className="grid gap-4 text-base leading-relaxed text-muted">
+                {profile.bio.map((p) => (
+                  <p key={p.slice(0, 24)}>{p}</p>
+                ))}
+              </div>
+            </GlowPanel>
+            <XmasCardDecor id="bio" index={0} kind="lights" />
+          </div>
+          <div className="relative">
+            <GlowPanel className="flex gap-4 rounded-3xl p-6">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-claude/15 text-claude-light">
+                <Target className="size-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-display font-bold">{aboutCopy.objectiveTitle}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{profile.objective}</p>
+              </div>
+            </GlowPanel>
+            <XmasCardDecor id="objetivo" index={1} kind="holly" />
+          </div>
         </Reveal>
       </div>
 
-      <Reveal delay={0.1} className="mt-6">
+      <Reveal delay={0.1} className="relative mt-6">
         <GlowPanel className="rounded-3xl p-6 sm:p-8">
           <h3 className="mb-6 font-display text-lg font-bold">{aboutCopy.trajectoryTitle}</h3>
           {/*
@@ -69,18 +81,20 @@ export function About() {
             ))}
           </ol>
         </GlowPanel>
+        <XmasCardDecor id="trayectoria" index={2} kind="snowcap" />
       </Reveal>
 
       <h3 className="sr-only">{aboutCopy.philosophyTitle}</h3>
-      <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="principles mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {principles.map((p, i) => (
           <li key={p.claim}>
-            <Reveal delay={i * 0.08} className="h-full">
+            <Reveal delay={i * 0.08} className="relative h-full">
               <TiltCard className="h-full rounded-3xl p-6">
                 <p className="text-xs font-semibold tracking-wider text-subtle uppercase">{p.area}</p>
                 <p className="mt-2 font-display text-lg leading-snug font-bold">{p.claim}</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{p.detail}</p>
               </TiltCard>
+              <XmasCardDecor id={`principio-${i}`} index={i} kind={PRINCIPLE_DECOS[i % PRINCIPLE_DECOS.length]} />
             </Reveal>
           </li>
         ))}

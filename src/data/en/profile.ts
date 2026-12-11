@@ -15,7 +15,7 @@ export const en: ProfileCopy = {
     email: "eidanalexander210@gmail.com",
     githubUser: "Eidan210",
     github: "https://github.com/Eidan210",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/eidan-alexander-carreño-cuadros-19b260403",
     cv: "./cv/CV-Eidan-Carreno.pdf",
     availability: "Available for Junior roles · Internships · Projects",
     contactEndpoint: "",

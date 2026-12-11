@@ -6,7 +6,7 @@
  * `show` filtra las vistas que le tocan: los avisos automáticos los dice la isla (`IslandNote`, con sus propios
  * temporizadores) en todas las pantallas y la burbuja se queda con lo que pide el visitante.
  */
-import { AnimatePresence, animate, motion, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, animate, motion, useIsPresent, useReducedMotionConfig } from "motion/react";
 import { ChevronLeft, MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { buddyUiCopy } from "@/data/ui";
@@ -19,6 +19,12 @@ const iconBtn =
   "grid size-8 place-items-center rounded-full text-subtle transition-colors hover:bg-white/10 hover:text-fg";
 
 type Props = { className?: string; origin: string; show?: (view: BuddyView) => boolean };
+
+/** Saliendo ya no es la burbuja: ni se nombra como región ni se puede enfocar mientras se funde (igual que la isla). */
+function BubbleSection({ "aria-label": label, ...props }: React.ComponentProps<typeof motion.section>) {
+  const present = useIsPresent();
+  return <motion.section {...props} aria-label={present ? label : undefined} aria-hidden={present ? undefined : true} inert={!present} />;
+}
 
 export function BuddyBubble({ className = "", origin, show }: Props) {
   const { view, muted, minimized, mood, say, close, setMuted, setMinimized } = useBuddy();
@@ -65,7 +71,7 @@ export function BuddyBubble({ className = "", origin, show }: Props) {
   return (
     <AnimatePresence>
       {visible && view && (
-        <motion.section
+        <BubbleSection
           ref={ref}
           key="bubble"
           aria-label={buddyUiCopy.messageAria}
@@ -120,7 +126,7 @@ export function BuddyBubble({ className = "", origin, show }: Props) {
               <BuddyPanel view={view} />
             </motion.div>
           </AnimatePresence>
-        </motion.section>
+        </BubbleSection>
       )}
     </AnimatePresence>
   );
