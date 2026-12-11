@@ -112,6 +112,8 @@ function sprite(f: Flake, dpr: number): Sprite {
 export type SnowPainter = {
   /** Ajusta el lienzo a su tamaño en pantalla (px CSS) y a la densidad de la pantalla. */
   resize(width: number, height: number): void;
+  /** Deja el lienzo en 1 × 1 px y suelta su memoria; el siguiente `resize` lo recupera. */
+  release(): void;
   /** Pinta el cuadro del instante `t` (s); quieto (`still`, movimiento reducido): sin vaivén. */
   draw(t: number, still?: boolean): void;
 };
@@ -137,6 +139,10 @@ export function createSnowPainter(canvas: HTMLCanvasElement, specs: SnowLayerSpe
       const ph = Math.max(1, Math.round(height * dpr));
       if (canvas.width !== pw) canvas.width = pw;
       if (canvas.height !== ph) canvas.height = ph;
+    },
+    release() {
+      canvas.width = 1;
+      canvas.height = 1;
     },
     draw(t, still = false) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);

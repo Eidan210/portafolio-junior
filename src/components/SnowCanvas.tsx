@@ -1,7 +1,8 @@
 /**
  * La nevada en un lienzo (ver `@/lib/snow-canvas`): `PageSnow` (XmasDecor) la usa para el resto de la página y `HeroSnow`,
  * aquí, para el hero. Solo dibuja mientras `active` y la pestaña está a la vista; con movimiento reducido pinta un único
- * cuadro quieto. El lienzo mide lo que ocupa en pantalla, nunca más que la vista.
+ * cuadro quieto. El lienzo mide lo que ocupa en pantalla, nunca más que la vista, y sin `active` se queda en 1 × 1 px: la
+ * nevada que no se ve no ocupa memoria.
  */
 import { useEffect, useRef, useState } from "react";
 import { useBuddyMotion } from "@/buddy/BuddyProvider";
@@ -25,19 +26,38 @@ export function SnowCanvas({ specs, originX, active, still, className }: Props) 
     const painter = createSnowPainter(canvas, specs, originX);
     const t0 = performance.now();
     let raf = 0;
+    let size: { w: number; h: number } | null = null;
+    let held = false;
     const now = () => (stillRef.current ? 0 : (performance.now() - t0) / 1000);
     const frame = () => {
       raf = 0;
+      if (!activeRef.current) return;
       painter.draw(now(), stillRef.current);
       if (activeRef.current && !stillRef.current && !document.hidden) raf = requestAnimationFrame(frame);
     };
+    /** Con `active`, el lienzo a su tamaño y en marcha; sin él, en 1 × 1 px. */
     const start = () => {
-      if (raf === 0 && activeRef.current) raf = requestAnimationFrame(frame);
+      if (!activeRef.current) {
+        if (held) return;
+        held = true;
+        cancelAnimationFrame(raf);
+        raf = 0;
+        painter.release();
+        return;
+      }
+      if (held && size) {
+        held = false;
+        painter.resize(size.w, size.h);
+        painter.draw(now(), stillRef.current);
+      }
+      if (raf === 0) raf = requestAnimationFrame(frame);
     };
     kick.current = start;
     const ro = new ResizeObserver(([e]) => {
       if (!e) return;
-      painter.resize(e.contentRect.width, e.contentRect.height);
+      size = { w: e.contentRect.width, h: e.contentRect.height };
+      held = false;
+      painter.resize(size.w, size.h);
       painter.draw(now(), stillRef.current);
       start();
     });
@@ -52,7 +72,7 @@ export function SnowCanvas({ specs, originX, active, still, className }: Props) 
   }, [specs, originX]);
 
   useEffect(() => {
-    if (active) kick.current();
+    kick.current();
   }, [active, still]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;

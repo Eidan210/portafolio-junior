@@ -205,10 +205,24 @@ test.describe("Navidad de «Sobre mí» hacia abajo", () => {
     await page.locator("#sobre-mi").scrollIntoViewIfNeeded();
     await expect(page.locator(".xmas-page-snow")).toBeVisible();
     await expect(page.locator(".xmas-page-snow")).toHaveCSS("pointer-events", "none");
-    // Tres capas de copos a distinta velocidad (lejos, medio, cerca): la nieve tiene profundidad.
-    await expect(page.locator(".xmas-page-snow .xmas-snow-layer")).toHaveCount(3);
-    const durations = await page.locator(".xmas-page-snow .xmas-snow-layer").evaluateAll((els) => els.map((el) => getComputedStyle(el).animationDuration.split(",")[0]));
-    expect(new Set(durations).size).toBe(3);
+    // La nevada se pinta en un lienzo que nunca pasa del tamaño de la vista (antes eran capas más altas que la pantalla,
+    // que en iPhone agotaban la memoria) y que sí lleva copos dibujados.
+    const snow = page.locator(".xmas-page-snow canvas");
+    await expect(snow).toBeVisible();
+    await expect
+      .poll(() =>
+        snow.evaluate((c: HTMLCanvasElement) => {
+          const box = c.getBoundingClientRect();
+          const ctx = c.getContext("2d");
+          if (!ctx || c.width < 2) return "vacío";
+          const data = ctx.getImageData(0, 0, c.width, c.height).data;
+          let lit = 0;
+          for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 0) lit++;
+          const fits = box.height <= innerHeight + 1 && c.height <= Math.ceil(innerHeight * devicePixelRatio) + 2;
+          return fits && lit > 50 ? "ok" : `alto ${c.height}, encendidos ${lit}`;
+        }),
+      )
+      .toBe("ok");
 
     // Biografía, objetivo, trayectoria y los cuatro principios.
     expect(await page.locator("#sobre-mi .xmas-deco").count()).toBeGreaterThanOrEqual(7);
@@ -216,11 +230,20 @@ test.describe("Navidad de «Sobre mí» hacia abajo", () => {
     await expect(page.locator("#stack .xmas-snowlip").first()).toBeVisible();
   });
 
+  test("en diciembre el hero tiene su propia nevada en lienzo", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    const snow = page.locator("#inicio .xmas-hero-snow canvas");
+    await expect(snow).toHaveCount(1);
+    await expect(snow).toHaveCSS("pointer-events", "none");
+  });
+
   test("en junio no hay nevada ni adornos", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await page.goto("./");
     await page.locator("#stack").scrollIntoViewIfNeeded();
     await expect(page.locator(".xmas-page-snow")).toHaveCount(0);
+    await expect(page.locator(".xmas-hero-snow")).toHaveCount(0);
     await expect(page.locator("#stack .xmas-snowlip").first()).toBeHidden();
   });
 });
