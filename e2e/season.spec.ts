@@ -103,6 +103,11 @@ test.describe("Bosque sobre la ruta de Clawd", () => {
     await page.evaluate(() => scrollTo(0, document.getElementById("sobre-mi")!.getBoundingClientRect().bottom + scrollY - 450));
     await expect(page.locator(".xmas-route-forest")).toBeAttached();
     expect(await page.locator(".xmas-route-forest > g").count()).toBeGreaterThan(10);
+    // La ruta no es solo nieve: lleva su cadena de luces y piezas de Londres (cabina, autobús, guardia…) por el camino.
+    await expect(page.locator(".xmas-route-lights")).toHaveCount(1);
+    const kinds = await page.locator(".xmas-route-prop").evaluateAll((els) => els.map((el) => el.getAttribute("class")));
+    expect(kinds.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(kinds).size).toBeGreaterThanOrEqual(4);
     expect(await display(page, "sobre-mi")).toBe("none");
     expect(await display(page, "stack")).toBe("none");
   });
@@ -200,6 +205,10 @@ test.describe("Navidad de «Sobre mí» hacia abajo", () => {
     await page.locator("#sobre-mi").scrollIntoViewIfNeeded();
     await expect(page.locator(".xmas-page-snow")).toBeVisible();
     await expect(page.locator(".xmas-page-snow")).toHaveCSS("pointer-events", "none");
+    // Tres capas de copos a distinta velocidad (lejos, medio, cerca): la nieve tiene profundidad.
+    await expect(page.locator(".xmas-page-snow .xmas-snow-layer")).toHaveCount(3);
+    const durations = await page.locator(".xmas-page-snow .xmas-snow-layer").evaluateAll((els) => els.map((el) => getComputedStyle(el).animationDuration.split(",")[0]));
+    expect(new Set(durations).size).toBe(3);
 
     // Biografía, objetivo, trayectoria y los cuatro principios.
     expect(await page.locator("#sobre-mi .xmas-deco").count()).toBeGreaterThanOrEqual(7);

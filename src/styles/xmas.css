@@ -30,18 +30,36 @@
   contain: strict;
   animation: xmas-snow-in 1.2s ease-out both;
 }
-[data-season="xmas"].xmas-below-hero .xmas-page-snow::before {
-  content: "";
+/*
+ * Tres capas con su tesela (`snow-tiles.ts`, puestas como variables por XmasDecor): lejos caen despacio y tenues, cerca
+ * rápido y con halo. Cada una baja exactamente una tesela por bucle (`--tile`), así que el bucle no tiene salto.
+ */
+[data-season="xmas"].xmas-below-hero .xmas-snow-layer {
   position: absolute;
   top: 0;
-  left: -20px;
-  right: -20px;
-  height: calc(100% + 600px);
-  opacity: 0.5;
+  left: -24px;
+  right: -24px;
+  height: calc(100% + var(--tile));
   will-change: transform;
+  background-size: var(--tile) var(--tile);
+}
+[data-season="xmas"].xmas-below-hero .xmas-snow-far {
+  --tile: 450px;
+  opacity: 0.55;
+  background-image: var(--xmas-snow-far);
+  animation: xmas-fall-tile 70s linear infinite;
+}
+[data-season="xmas"].xmas-below-hero .xmas-snow-mid {
+  --tile: 600px;
+  opacity: 0.5;
   background-image: var(--xmas-snow);
-  background-size: 600px 600px;
-  animation: xmas-fall 44s linear infinite;
+  animation: xmas-fall-tile 40s linear infinite, xmas-sway 8s ease-in-out infinite alternate;
+}
+[data-season="xmas"].xmas-below-hero .xmas-snow-near {
+  --tile: 900px;
+  opacity: 0.45;
+  background-image: var(--xmas-snow-near);
+  animation: xmas-fall-tile 30s linear infinite, xmas-sway-wide 11s ease-in-out -3s infinite alternate;
 }
 @keyframes xmas-snow-in {
   from { opacity: 0; }
@@ -113,10 +131,10 @@
 }
 
 /*
- * Una capa con dos clases de copo: cristales de seis brazos con ramitas (detalle) y puntos de distintos tamaños
- * (profundidad). La tesela de 600 px se repite. Cae con `transform`, exactamente una tesela por bucle, y se
- * balancea con `translate` (otra propiedad y otra animación; el compositor las combina sin repintar).
- * Sobran 20 px a cada lado para que el balanceo no deje un hueco en el borde.
+ * Una capa con las tres teselas de `snow-tiles.ts` superpuestas: cristales grandes con halo, cristales de tres dibujos
+ * con puntos medianos y polvo de puntos lejanos. Cae con `transform`, exactamente una tesela por bucle, y se balancea
+ * con `translate` (otra propiedad y otra animación; el compositor las combina sin repintar). Sobran 20 px a cada lado
+ * para que el balanceo no deje un hueco en el borde.
  */
 [data-season="xmas"] #inicio::before {
   content: "";
@@ -125,19 +143,27 @@
   left: 50%;
   width: calc(100vw + 40px);
   margin-left: calc(-50vw - 20px);
-  height: 200%;
+  /* Una tesela de 1800 px repite exacta las tres capas (900, 600 y 450 px): cae una entera por bucle, sin salto. El
+     `::after` no sirve para una segunda capa: en el hero 3D es la transición al resto de la página (scene.css). */
+  --tile: 1800px;
+  height: calc(100% + var(--tile));
   z-index: -1;
   pointer-events: none;
   contain: paint;
   will-change: transform;
-  background-image: var(--xmas-snow);
-  background-size: 600px 600px;
-  animation: xmas-fall 36s linear infinite, xmas-sway 8s ease-in-out infinite alternate;
+  background-image: var(--xmas-snow-near, none), var(--xmas-snow), var(--xmas-snow-far, none);
+  background-size: 900px 900px, 600px 600px, 450px 450px;
+  animation: xmas-fall-tile 108s linear infinite, xmas-sway 8s ease-in-out infinite alternate;
 }
 
-@keyframes xmas-fall {
-  from { transform: translate3d(0, -600px, 0); }
+@keyframes xmas-fall-tile {
+  from { transform: translate3d(0, calc(-1 * var(--tile)), 0); }
   to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes xmas-sway-wide {
+  from { translate: -16px 0; }
+  to { translate: 16px 0; }
 }
 
 @keyframes xmas-sway {
@@ -292,36 +318,68 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 
 /*
- * La vía de Clawd en teléfono y tablet (RouteTrack), nevada como el tramo blanco del escritorio: en vez de la raya
- * discontinua, un banco de nieve con su sombra azulada. El relleno naranja del progreso sigue encima.
+ * La vía de Clawd en teléfono y tablet (RouteTrack), de Navidad: en vez de la raya discontinua, un bastón de caramelo
+ * (nieve con rayas rojas y verdes en diagonal) con su sombra azulada. El borde es transparente y el fondo, que por defecto
+ * llega hasta el borde, pinta las rayas en esos 6 px. El relleno naranja del progreso sigue encima.
  */
+[data-season="xmas"] [data-route-rail] .route-base,
+[data-season="xmas"] [data-route-track] .route-base {
+  border-color: transparent;
+  border-style: solid;
+  border-radius: 3px;
+  background: repeating-linear-gradient(-35deg, #faf9f5 0 7px, #e5504f 7px 11px, #faf9f5 11px 18px, #4f8a3c 18px 22px);
+}
 [data-season="xmas"] [data-route-rail] .route-base {
   left: -3px;
-  border-left: 6px solid #faf9f5;
-  border-radius: 3px;
+  border-left-width: 6px;
   box-shadow: 2px 0 0 #cfd9e6;
 }
 [data-season="xmas"] [data-route-track] .route-base {
   top: -3px;
-  border-top: 6px solid #faf9f5;
-  border-radius: 3px;
+  border-top-width: 6px;
   box-shadow: 0 2px 0 #cfd9e6;
 }
 
-/* Nieve sobre el borde de cada tecnología del Stack: una capa blanca con gotas, apoyada en el canto. Estática. */
+/*
+ * Nieve sobre el borde de cada tecnología del Stack: un banco de nieve en pixel-art (celdas de 3 px) con montoncitos
+ * irregulares, brillos y carámbanos que cuelgan del canto. El dibujo (26 celdas) se repite a lo ancho y cada tarjeta lo
+ * empieza en otro punto, para que no parezcan cortadas con molde. Algunas llevan además una ramita de acebo o una bola.
+ */
 .xmas-snowlip { display: none; }
 [data-season="xmas"] .xmas-snowlip {
   display: block;
   position: absolute;
-  top: -4px;
-  left: 1rem;
-  right: 1rem;
-  height: 10px;
+  top: -12px;
+  left: 0.9rem;
+  right: 0.9rem;
+  height: 30px;
   pointer-events: none;
-  background:
-    linear-gradient(#faf9f5, #faf9f5) 0 0 / 100% 4px no-repeat,
-    radial-gradient(circle at 50% 0, #faf9f5 4px, transparent 4.5px) 0 0 / 18px 10px repeat-x;
-  filter: drop-shadow(0 1px 0 #cfd9e6);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23faf9f5' d='M3 0h2v1h-2zM12 0h3v1h-3zM21 0h2v1h-2zM2 1h4v1h-4zM10 1h6v1h-6zM20 1h4v1h-4zM1 2h7v1h-7zM9 2h9v1h-9zM19 2h6v1h-6zM0 3h26v1h-26zM0 4h2v1h-2zM3 4h10v1h-10zM14 4h9v1h-9zM24 4h2v1h-2zM1 5h4v1h-4zM7 5h7v1h-7zM15 5h5v1h-5zM21 5h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M2 4h1v1h-1zM13 4h1v1h-1zM23 4h1v1h-1z'/%3E%3Cpath fill='%23cfd9e6' d='M0 5h1v1h-1zM5 5h2v1h-2zM14 5h1v1h-1zM20 5h1v1h-1zM25 5h1v1h-1zM1 6h1v1h-1zM6 6h2v1h-2zM13 6h1v1h-1zM20 6h1v1h-1z'/%3E%3Cpath fill='%23bfe0f7' d='M2 6h1v1h-1zM14 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM14 7h1v1h-1zM21 7h1v1h-1z'/%3E%3Cpath fill='%23e8f5ff' d='M8 6h1v1h-1zM23 6h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM14 9h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 78px 30px repeat-x;
+  image-rendering: pixelated;
+}
+[data-season="xmas"] li:nth-child(3n + 2) > .xmas-snowlip { background-position-x: -27px; }
+[data-season="xmas"] li:nth-child(3n) > .xmas-snowlip { background-position-x: -51px; }
+/* Acebo en la esquina izquierda de una de cada cuatro tarjetas. */
+[data-season="xmas"] li:nth-child(4n + 1) > .xmas-snowlip::before {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  top: 1px;
+  width: 27px;
+  height: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%237fb069' d='M1 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1z'/%3E%3Cpath fill='%234f8a3c' d='M2 0h1v1h-1zM6 0h1v1h-1zM1 1h3v1h-3zM5 1h3v1h-3zM1 2h2v1h-2zM6 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1z'/%3E%3Cpath fill='%23c62828' d='M3 2h3v1h-3zM3 3h1v1h-1zM5 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+/* Una bola roja colgada a la derecha de otra de cada cuatro: se mece desde el cordel. */
+[data-season="xmas"] li:nth-child(4n + 3) > .xmas-snowlip::after {
+  content: "";
+  position: absolute;
+  right: 1.25rem;
+  top: 15px;
+  width: 15px;
+  height: 21px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23b0aea5' d='M2 0h1v1h-1zM2 1h1v1h-1zM1 2h3v1h-3z'/%3E%3Cpath fill='%23c62828' d='M0 3h1v1h-1zM2 3h2v1h-2zM0 4h4v1h-4zM0 5h3v1h-3z'/%3E%3Cpath fill='%23ffffff' d='M1 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1zM3 5h2v1h-2zM1 6h3v1h-3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  transform-origin: 50% 0;
+  animation: xmas-dangle 2.8s ease-in-out infinite alternate;
 }
 
 /* «Sobre mí»: los adornos de los principios sobresalen por arriba; más aire entre filas para que no pisen la de encima. */
@@ -758,6 +816,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
   html[data-season="xmas"]:not(.motion-ok) .xmas-tree-halo,
   html[data-season="xmas"]:not(.motion-ok) .xmas-light,
   html[data-season="xmas"]:not(.motion-ok) .xmas-route-bauble,
+  html[data-season="xmas"]:not(.motion-ok) li > .xmas-snowlip::after,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-lights,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-snowcap,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-flakes,
