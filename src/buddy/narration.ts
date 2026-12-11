@@ -2,7 +2,7 @@
  * Reglas de cuándo Buddy dice el siguiente comentario de una sección (ver la narración en `BuddyProvider`).
  *
  *  - Cada sección tiene una o varias frases. La primera sale al entrar; las demás, mientras el visitante sigue bajando por
- *    la misma sección: cuando el comentario anterior ya se cerró y avanzó casi una pantalla desde él. En el teléfono las
+ *    la misma sección: cuando el comentario anterior ya se cerró y avanzó casi una pantalla desde él, aunque no se detenga. En el teléfono las
  *    secciones miden dos o tres veces más que en el computador, y antes solo se oía la primera frase de cada una.
  *  - Un comentario automático no se tapa con otro recién salido: el nuevo espera a que el anterior lleve `MIN_READ_MS` a la
  *    vista (antes la ruta completada duraba medio segundo, porque llegaba a la vez que la frase de Contacto).

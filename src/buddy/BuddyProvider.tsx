@@ -354,14 +354,16 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [activeSection, stage, muted, minimized, say]);
 
-  // Las demás frases de la sección, mientras el visitante sigue bajando por ella (ver `nextLineDue`): cuando el comentario
-  // anterior ya se cerró y el visitante se detiene casi una pantalla más abajo.
+  // Las demás frases de la sección, mientras el visitante sigue bajando por ella (ver `nextLineDue`): en cuanto el comentario
+  // anterior ya se cerró y el visitante avanzó casi una pantalla más. Se mira cada cuarto de segundo mientras hay scroll,
+  // sin esperar a que se detenga: en el teléfono se baja con el dedo casi sin pausas.
   useEffect(() => {
     if (!activeSection || stage === "hero" || muted || minimized) return;
     let t = 0;
     const onScroll = () => {
-      window.clearTimeout(t);
+      if (t) return;
       t = window.setTimeout(() => {
+        t = 0;
         if (viewRef.current) return;
         const script = sectionLines[activeSection];
         const said = seen.current.get(activeSection) ?? 0;
@@ -370,7 +372,7 @@ export function BuddyProvider({ children }: { children: ReactNode }) {
         seen.current.set(activeSection, said + 1);
         lineAt.current = window.scrollY;
         say({ type: "text", text: line, mood: script.mood, auto: true });
-      }, 650);
+      }, 250);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
