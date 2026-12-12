@@ -10,12 +10,15 @@ import type { DecoKind } from "@/data/xmas-deco";
 import { pathsByColor } from "@/lib/pixel-svg";
 import { isChristmasSeason } from "@/lib/season";
 
-/** `kind` fuerza una decoración concreta (p. ej. el gorro del anuncio); si no, la elige el proyecto. */
-export function XmasCardDecor({ id, index, kind: forced }: { id: string; index: number; kind?: DecoKind }) {
+/**
+ * `kind` fuerza una decoración concreta (p. ej. el gorro del anuncio); si no, la elige el proyecto. `cell` cambia el
+ * lado de cada celda (las tarjetas del Stack, más pequeñas, usan celdas de 3 px).
+ */
+export function XmasCardDecor({ id, index, kind: forced, cell: cellSize }: { id: string; index: number; kind?: DecoKind; cell?: number }) {
   const uid = useId().replace(/\W/g, "");
   if (!isChristmasSeason()) return null;
   const kind = forced ?? decoFor(id, index);
-  const cell = cellFor(kind);
+  const cell = cellSize ?? cellFor(kind);
   const deco = DECOS[kind];
 
   return (

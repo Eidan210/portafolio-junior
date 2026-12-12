@@ -337,9 +337,10 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 
 /*
- * Nieve sobre el borde de cada tecnología del Stack: un banco de nieve en pixel-art (celdas de 3 px) con montoncitos
- * irregulares, brillos y carámbanos que cuelgan del canto. El dibujo (26 celdas) se repite a lo ancho y cada tarjeta lo
- * empieza en otro punto, para que no parezcan cortadas con molde. Algunas llevan además una ramita de acebo o una bola.
+ * Adornos del borde de cada tecnología del Stack (`stackDecoFor`): se turnan nieve con acebo, luces, bolas, rama de pino,
+ * nieve con una bola colgada, estrellas y carámbanos. La nieve es un banco en pixel-art (celdas de 3 px) con montoncitos
+ * irregulares, brillos y carámbanos que cuelgan del canto; el dibujo (26 celdas) se repite a lo ancho y cada tarjeta lo
+ * empieza en otro punto, para que no parezcan cortadas con molde.
  */
 .xmas-snowlip { display: none; }
 [data-season="xmas"] .xmas-snowlip {
@@ -355,8 +356,8 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 [data-season="xmas"] li:nth-child(3n + 2) > .xmas-snowlip { background-position-x: -27px; }
 [data-season="xmas"] li:nth-child(3n) > .xmas-snowlip { background-position-x: -51px; }
-/* Acebo en la esquina izquierda de una de cada cuatro tarjetas. */
-[data-season="xmas"] li:nth-child(4n + 1) > .xmas-snowlip::before {
+/* Acebo en la esquina izquierda. */
+[data-season="xmas"] .xmas-snowlip[data-deco="snow-holly"]::before {
   content: "";
   position: absolute;
   left: -0.5rem;
@@ -365,18 +366,29 @@ html.route-lanes[data-season="xmas"] #stack::before {
   height: 15px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%237fb069' d='M1 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1z'/%3E%3Cpath fill='%234f8a3c' d='M2 0h1v1h-1zM6 0h1v1h-1zM1 1h3v1h-3zM5 1h3v1h-3zM1 2h2v1h-2zM6 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1z'/%3E%3Cpath fill='%23c62828' d='M3 2h3v1h-3zM3 3h1v1h-1zM5 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
-/* Una bola roja colgada a la derecha de otra de cada cuatro: se mece desde el cordel. */
-[data-season="xmas"] li:nth-child(4n + 3) > .xmas-snowlip::after {
+/*
+ * Una bola roja que se mece desde el cordel. Cuelga entre el icono y la etiqueta de categoría, por encima del nombre y sin rozarlo:
+ * a la derecha tapaba las letras de la etiqueta.
+ */
+[data-season="xmas"] .xmas-snowlip[data-deco="snow-bauble"]::after {
   content: "";
   position: absolute;
-  right: 1.25rem;
-  top: 15px;
+  left: 3.85rem;
+  top: 7px;
   width: 15px;
   height: 21px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23b0aea5' d='M2 0h1v1h-1zM2 1h1v1h-1zM1 2h3v1h-3z'/%3E%3Cpath fill='%23c62828' d='M0 3h1v1h-1zM2 3h2v1h-2zM0 4h4v1h-4zM0 5h3v1h-3z'/%3E%3Cpath fill='%23ffffff' d='M1 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1zM3 5h2v1h-2zM1 6h3v1h-3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   transform-origin: 50% 0;
   animation: xmas-dangle 2.8s ease-in-out infinite alternate;
 }
+
+/* Las franjas del Stack van al ancho de la nieve, y las filas se separan un poco más para lo que sobresale por arriba. */
+[data-season="xmas"] #stack .xmas-deco {
+  left: 0.9rem;
+  right: 0.9rem;
+  width: calc(100% - 1.8rem);
+}
+[data-season="xmas"] #stack ul { row-gap: 1.25rem; }
 
 /* «Sobre mí»: los adornos de los principios sobresalen por arriba; más aire entre filas para que no pisen la de encima. */
 [data-season="xmas"] #sobre-mi .principles { row-gap: 2.25rem; margin-top: 2.25rem; }
@@ -811,7 +823,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
   html[data-season="xmas"]:not(.motion-ok) .xmas-tree-halo,
   html[data-season="xmas"]:not(.motion-ok) .xmas-light,
   html[data-season="xmas"]:not(.motion-ok) .xmas-route-bauble,
-  html[data-season="xmas"]:not(.motion-ok) li > .xmas-snowlip::after,
+  html[data-season="xmas"]:not(.motion-ok) .xmas-snowlip::after,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-lights,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-snowcap,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-flakes,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DECOS, DECO_FOR, DECO_KINDS, DECO_PALETTE, decoFor } from "../src/data/xmas-deco.ts";
+import { DECOS, DECO_FOR, DECO_KINDS, DECO_PALETTE, STACK_DECOS, decoFor, stackDecoFor } from "../src/data/xmas-deco.ts";
 import { readFileSync } from "node:fs";
 
 test("cada cuadrícula de decoración es rectangular y solo usa letras de la paleta", () => {
@@ -31,4 +31,14 @@ test("cada proyecto tiene su propia decoración, sin repetir", () => {
   const kinds = ids.map((id, i) => decoFor(id, i));
   assert.equal(new Set(kinds).size, ids.length);
   for (const id of Object.keys(DECO_FOR)) assert.ok(ids.includes(id), `«${id}» ya no es un proyecto`);
+});
+
+test("en el Stack dos tarjetas vecinas nunca llevan el mismo adorno, con 1, 2, 3 o 4 columnas", () => {
+  assert.equal(new Set(STACK_DECOS).size, STACK_DECOS.length);
+  for (const cols of [1, 2, 3, 4]) {
+    for (let i = 0; i < 40; i++) {
+      if (cols > 1 && i % cols !== 0) assert.notEqual(stackDecoFor(i), stackDecoFor(i - 1), `${cols} columnas: ${i} y su izquierda`);
+      if (i >= cols) assert.notEqual(stackDecoFor(i), stackDecoFor(i - cols), `${cols} columnas: ${i} y la de encima`);
+    }
+  }
 });

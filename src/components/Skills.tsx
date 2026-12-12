@@ -14,6 +14,8 @@ import { useBuddyActions } from "@/buddy/BuddyProvider";
 import { Reveal, trackGlow } from "@/components/interactive";
 import { SectionHeading } from "@/components/SectionHeading";
 import { TechIcon } from "@/components/TechIcon";
+import { XmasCardDecor } from "@/components/XmasCardDecor";
+import { STACK_CELL, stackDecoFor } from "@/data/xmas-deco";
 import type { Tech, TechCategory } from "@/lib/types";
 
 type Filter = TechCategory | "todo";
@@ -38,6 +40,16 @@ const EvidenceMeter = memo(function EvidenceMeter({ count }: { count: number }) 
     </span>
   );
 });
+
+/**
+ * Adorno navideño del borde de cada tecnología (solo en Navidad, sin clics): se turnan nieve con acebo, luces,
+ * bolas, rama de pino, nieve con una bola colgada, estrellas y carámbanos (`stackDecoFor`).
+ */
+function StackDecor({ index }: { index: number }) {
+  const deco = stackDecoFor(index);
+  if (deco === "snow-holly" || deco === "snow-bauble") return <span className="xmas-snowlip" data-deco={deco} aria-hidden="true" />;
+  return <XmasCardDecor id={`stack-${index}`} index={index} kind={deco} cell={STACK_CELL} />;
+}
 
 const TechSlot = memo(function TechSlot({ tech, onSelect }: { tech: Tech; onSelect: (t: Tech) => void }) {
   const used = projectsFor(tech);
@@ -179,8 +191,7 @@ export function Skills() {
                 className="relative"
               >
                 <TechSlot tech={tech} onSelect={explain} />
-                {/* Nieve sobre el borde de cada tecnología: solo en Navidad (xmas.css), sin clics. */}
-                <span className="xmas-snowlip" aria-hidden="true" />
+                <StackDecor index={i} />
               </motion.li>
             ))}
           </AnimatePresence>
