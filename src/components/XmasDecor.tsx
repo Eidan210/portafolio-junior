@@ -1,16 +1,24 @@
 /**
- * Guirnalda de luces de temporada: un SVG fijo justo bajo la barra de navegación. Solo existe en noviembre
- * y diciembre (`isChristmasSeason`, la misma regla que `data-season` en <html>). Su estilo y el resto de la
- * decoración navideña están en `@/styles/xmas.css`, bajo `[data-season="xmas"]`.
+ * Guirnalda de temporada: un SVG fijo justo bajo la barra de navegación, con lo que flota por la página. Cambia con la
+ * decoración de esta carga (`activeDeco`, la misma que `data-deco` en <html>): con Navidad, luces rojas, verdes, azules y
+ * ámbar y la nevada; con Halloween, luces naranjas, moradas y verdes y hojas secas con murciélagos; con Normal, banderines
+ * con los colores del portafolio y luciérnagas. Los estilos están en `@/styles/xmas.css` (`html[data-deco]`) y en los de
+ * cada tema.
  */
 import { useEffect, useState } from "react";
 import { useBuddyMotion } from "@/buddy/BuddyProvider";
 import { SnowCanvas } from "@/components/SnowCanvas";
-import { isChristmasSeason } from "@/lib/season";
+import { ThemeDrift } from "@/components/ThemeDrift";
+import { activeDeco } from "@/lib/season";
+import type { Deco } from "@/lib/season";
 import { PAGE_SNOW } from "@/lib/snow-canvas";
 
-/** Colores de la paleta: rojo, verde, azul y ámbar. Cada bombilla toma uno en orden. */
-const COLORS = ["xmas-red", "xmas-green", "xmas-blue", "xmas-amber"] as const;
+/** Colores de cada guirnalda, en orden: cada bombilla (o banderín) toma el siguiente. */
+const COLORS: Record<Deco, readonly string[]> = {
+  xmas: ["xmas-red", "xmas-green", "xmas-blue", "xmas-amber"],
+  halloween: ["hw-orange", "hw-purple", "hw-green", "hw-orange", "hw-amber"],
+  normal: ["nm-terra", "nm-olive", "nm-sky", "nm-amber"],
+};
 
 /** El viewBox mide 1440 × 40: cinco tramos de 288 unidades con cuatro bombillas cada uno (20 en total). */
 const SPAN = 288;
@@ -23,25 +31,34 @@ const BULB_T = [0.2, 0.4, 0.6, 0.8] as const;
  */
 const CABLE_D = `M0 6 ${Array.from({ length: SPANS }, (_, s) => `Q${s * SPAN + SPAN / 2} 40 ${(s + 1) * SPAN} 6`).join(" ")}`;
 
-const BULBS = Array.from({ length: SPANS * BULB_T.length }, (_, i) => {
-  const t = BULB_T[i % BULB_T.length] ?? 0.2;
-  return {
-    x: Math.floor(i / BULB_T.length) * SPAN + SPAN * t,
-    // Cuelga 6 unidades por debajo del cable.
-    y: 6 * ((1 - t) ** 2 + t ** 2) + 80 * t * (1 - t) + 6,
-    color: COLORS[i % COLORS.length] ?? "xmas-red",
-    // Fase distinta por bombilla: parpadean desfasadas, no todas a la vez.
-    delay: `-${((i * 0.47) % 2.6).toFixed(2)}s`,
-  };
-});
+/** Los banderines de Normal van más juntos: siete por tramo. */
+const FLAG_T = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] as const;
+
+/** Punto del cable en el parámetro `t` del tramo `span`. */
+const cableAt = (span: number, t: number) => ({ x: span * SPAN + SPAN * t, y: 6 * ((1 - t) ** 2 + t ** 2) + 80 * t * (1 - t) });
+
+function hangers(deco: Deco, ts: readonly number[]) {
+  const colors = COLORS[deco];
+  return Array.from({ length: SPANS * ts.length }, (_, i) => {
+    const t = ts[i % ts.length] ?? 0.2;
+    const at = cableAt(Math.floor(i / ts.length), t);
+    return {
+      x: at.x,
+      // Las bombillas cuelgan 6 unidades por debajo del cable; los banderines salen del propio cable.
+      y: at.y,
+      color: colors[i % colors.length] ?? colors[0]!,
+      // Fase distinta por pieza: parpadean (o se mecen) desfasadas, no todas a la vez.
+      delay: `-${((i * 0.47) % 2.6).toFixed(2)}s`,
+    };
+  });
+}
 
 export function XmasDecor() {
-  const season = isChristmasSeason();
-  if (!season) return null;
+  const deco = activeDeco();
   return (
     <>
-      <Garland />
-      <PageSnow />
+      <Garland deco={deco} />
+      {deco === "xmas" ? <PageSnow /> : <ThemeDrift theme={deco} />}
     </>
   );
 }
@@ -83,15 +100,25 @@ function PageSnow() {
   );
 }
 
-function Garland() {
+function Garland({ deco }: { deco: Deco }) {
   // Pura decoración: sin texto ni función, así que se oculta a los lectores de pantalla.
+  if (deco === "normal") {
+    return (
+      <svg className="xmas-garland" data-theme={deco} viewBox="0 0 1440 40" aria-hidden="true" focusable="false">
+        <path className="xmas-cable" d={CABLE_D} />
+        {hangers(deco, FLAG_T).map((flag, i) => (
+          <path key={i} className={`nm-flag ${flag.color}`} style={{ animationDelay: flag.delay }} d={`M${flag.x - 7} ${flag.y}h14l-7 12z`} />
+        ))}
+      </svg>
+    );
+  }
   return (
-    <svg className="xmas-garland" viewBox="0 0 1440 40" aria-hidden="true" focusable="false">
+    <svg className="xmas-garland" data-theme={deco} viewBox="0 0 1440 40" aria-hidden="true" focusable="false">
       <path className="xmas-cable" d={CABLE_D} />
-      {BULBS.map((bulb, i) => (
+      {hangers(deco, BULB_T).map((bulb, i) => (
         <g key={i} className={`xmas-bulb ${bulb.color}`} style={{ animationDelay: bulb.delay }}>
-          <circle cx={bulb.x} cy={bulb.y} r={5.5} className="xmas-halo" />
-          <circle cx={bulb.x} cy={bulb.y} r={3.4} className="xmas-lamp" />
+          <circle cx={bulb.x} cy={bulb.y + 6} r={5.5} className="xmas-halo" />
+          <circle cx={bulb.x} cy={bulb.y + 6} r={3.4} className="xmas-lamp" />
         </g>
       ))}
     </svg>

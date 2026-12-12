@@ -50,8 +50,10 @@ export type WorldOptions = {
   /** `import.meta.env.BASE_URL`: los PNG viven en `${base}clawd/`. */
   base: string;
   quality: SceneQuality;
-  /** Noviembre y diciembre: gorro, luces en el árbol, regalos y nieve. */
+  /** Decoración de Navidad: luces en el árbol, regalos y nieve. */
   xmas: boolean;
+  /** Gorro de Clawd en la escena (`clawd/<hat>.png`, el mismo de la página), o `null` sin gorro. */
+  hat: "santa-hat" | "witch-hat" | null;
   /** Movimiento reducido: sin bucle de animación, solo cuadros cuando algo cambia. */
   still: boolean;
   /** Se llama tras cada cuadro con la posición en pantalla (px del canvas) de cada zona pulsable. */
@@ -157,7 +159,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   const aborted = () => new DOMException("Escena cancelada", "AbortError");
 
   report(0.12, "sprites");
-  const [coding, hat] = await Promise.all([loadCells(clawdUrl("clawd-coding")), opts.xmas ? loadCells(clawdUrl("santa-hat")) : Promise.resolve([] as Cell[])]);
+  const [coding, hat] = await Promise.all([loadCells(clawdUrl("clawd-coding")), opts.hat ? loadCells(clawdUrl(opts.hat)) : Promise.resolve([] as Cell[])]);
   report(0.4, "world");
   // Un respiro para que la pantalla de carga pinte su avance antes del trabajo largo de construir el mundo.
   await yieldFrame();

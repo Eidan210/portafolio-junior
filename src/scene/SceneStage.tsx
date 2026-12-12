@@ -14,7 +14,8 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotionConfig } from "motion/react";
 import { sceneCopy } from "@/data/ui";
 import type { BuddyMood } from "@/lib/types";
-import { isChristmasSeason } from "@/lib/season";
+import { isXmasDeco } from "@/lib/season";
+import { HAT_NAME } from "@/buddy/santa-hat";
 import { preloadEscritorio } from "@/os/lazy";
 import { onSceneMood, provideClawdRect } from "@/scene/bus";
 import { markSceneFailed } from "@/scene/mode";
@@ -162,7 +163,8 @@ export const SceneStage = memo(function SceneStage({ present, night, paused, onO
           canvas,
           base: import.meta.env.BASE_URL,
           quality,
-          xmas: isChristmasSeason(),
+          xmas: isXmasDeco(),
+          hat: HAT_NAME,
           still: Boolean(reduce),
           night: nightRef.current,
           onProgress: (p, stage) => setProgress({ p, stage }),

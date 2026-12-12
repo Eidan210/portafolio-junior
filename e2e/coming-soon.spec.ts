@@ -53,7 +53,7 @@ test.describe("Anuncio de proyecto propio en camino", () => {
     });
   });
 
-  test("en diciembre el anuncio lleva un gorro en la esquina izquierda; en junio, no", async ({ page }) => {
+  test("en diciembre el anuncio lleva un gorro en la esquina izquierda; en junio, el de lana", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
     await page.goto("./");
     const hat = page.locator("#proximamente + .xmas-deco-hat");
@@ -69,7 +69,9 @@ test.describe("Anuncio de proyecto propio en camino", () => {
     const june = await page.context().newPage();
     await june.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await june.goto("./");
-    await expect(june.locator("#proximamente + .xmas-deco-hat")).toHaveCount(0);
+    // En junio manda la decoración Normal: el gorro de Papá Noel cambia por el de lana.
+    await expect(june.locator('#proximamente + .xmas-deco-hat[data-theme="xmas"]')).toHaveCount(0);
+    await expect(june.locator('#proximamente + .xmas-deco-hat[data-theme="normal"]')).toHaveCount(1);
   });
 
   test("la oficina tiene reloj y ventana a Londres; en Navidad, además, guirnalda, nieve, gorro y árbol", async ({ page }) => {

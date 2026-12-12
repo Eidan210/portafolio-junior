@@ -14,7 +14,7 @@ import type { CSSProperties } from "react";
 import { XmasCardDecor } from "@/components/XmasCardDecor";
 import { projects } from "@/data/projects";
 import { comingSoonCopy } from "@/data/ui";
-import { isChristmasSeason } from "@/lib/season";
+import { isXmasDeco } from "@/lib/season";
 import { pathsByColor } from "@/lib/pixel-svg";
 
 const BASE = import.meta.env.BASE_URL;
@@ -358,7 +358,7 @@ function Walker({
  * Cada pieza se coloca en `cqw` (1 = 1 % del ancho de la oficina), así todo escala junto del móvil al escritorio.
  */
 function Office() {
-  const xmas = isChristmasSeason();
+  const xmas = isXmasDeco();
   return (
     <div className="coming-scene cs-office">
       <span className="cs-floor" />

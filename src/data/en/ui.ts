@@ -187,6 +187,14 @@ export const en: UiCopy = {
     keepOpenAria: "Keep the island open",
     chatAria: "Talk to Buddy",
   },
+  decoCopy: {
+    label: "Decorations",
+    groupAria: "Portfolio decorations",
+    xmas: "Christmas",
+    halloween: "Halloween",
+    normal: "Normal",
+    switchAria: (name: string) => `${name} decorations: reloads the page`,
+  },
   dockCopy: {
     aria: "Taskbar: windows and links",
     windowsAria: "Windows",

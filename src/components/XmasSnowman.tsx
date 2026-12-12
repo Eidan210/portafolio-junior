@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LON_EYE, LON_HALOS, LON_H, LON_LAYERS, LON_PALETTE, LON_W, SNOWMAN_GRID, SNOWMAN_H, SNOWMAN_W } from "@/data/xmas-london";
 import { pathsByColor } from "@/lib/pixel-svg";
-import { isChristmasSeason } from "@/lib/season";
+import { isXmasDeco } from "@/lib/season";
 import { xmasUkCopy } from "@/data/ui";
 
 const toPaths = (rows: readonly string[]) => pathsByColor(rows.map((r) => [...r]), LON_PALETTE);
@@ -47,7 +47,7 @@ export function XmasSnowman() {
     [],
   );
 
-  if (!isChristmasSeason()) return null;
+  if (!isXmasDeco()) return null;
 
   const speak = () => {
     const dreams = xmasUkCopy.dreams;

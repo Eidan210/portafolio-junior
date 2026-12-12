@@ -1,0 +1,146 @@
+/*
+ * Decoración Normal (la elegida en la isla o, sin elegir, la del resto del año): un taller de primavera con los colores
+ * del portafolio. Flores y luciérnagas, hiedra, plantas, un patito de goma, `</>`, una taza de café… Todo cuelga de
+ * `html[data-deco="normal"]`, que pone el script de index.html. Las piezas de cada tarjeta las dibuja `XmasCardDecor`
+ * con `@/data/theme-deco` y se colocan con las reglas comunes de `xmas.css` (`html[data-deco]`). Pixel-art en SVG, solo
+ * se animan `transform` y `opacity`, y nada recibe clics.
+ */
+
+/* ---- Brote en su maceta en la esquina del título de cada sección ---- */
+html[data-deco="normal"] section > div > .eyebrow + h2 {
+  position: relative;
+}
+html[data-deco="normal"] section > div > .eyebrow + h2::before {
+  content: "";
+  position: absolute;
+  top: -2.1rem;
+  right: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23a9bd8b' d='M1 0h2v1h-2zM7 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM4 2h2v1h-2zM9 2h1v1h-1zM1 3h1v1h-1zM8 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1z'/%3E%3Cpath fill='%23788c5d' d='M1 1h2v1h-2zM7 1h2v1h-2zM1 2h3v1h-3zM6 2h3v1h-3zM2 3h6v1h-6zM4 4h2v1h-2zM4 5h2v1h-2zM4 6h2v1h-2z'/%3E%3Cpath fill='%23a8553b' d='M1 7h1v1h-1zM8 7h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1z'/%3E%3Cpath fill='%23d97757' d='M2 7h6v1h-6zM2 8h1v1h-1zM4 8h4v1h-4zM2 9h1v1h-1zM4 9h4v1h-4zM4 10h2v1h-2z'/%3E%3Cpath fill='%23f0b49c' d='M3 8h1v1h-1zM3 9h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: xmas-sway 4.4s ease-in-out infinite alternate;
+}
+
+/* ---- Destello tras el título de Contacto ---- */
+html[data-deco="normal"] #contact-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23d97757' d='M4 0h1v1h-1zM4 1h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM0 4h2v1h-2zM7 4h2v1h-2zM2 5h1v1h-1zM6 5h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM4 8h1v1h-1z'/%3E%3Cpath fill='%23f0b49c' d='M4 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM4 6h1v1h-1z'/%3E%3Cpath fill='%23faf9f5' d='M4 3h1v1h-1zM3 4h3v1h-3zM4 5h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  animation: normal-sparkle 3.2s ease-in-out infinite;
+}
+@keyframes normal-sparkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+
+/* ---- Adornos por sección ---- */
+html[data-deco="normal"] #sobre-mi,
+html[data-deco="normal"] #stack,
+html[data-deco="normal"] #proyectos,
+html[data-deco="normal"] #contacto {
+  position: relative;
+}
+
+/* Sobre mí: un jardín al pie, con tulipanes, margaritas, girasoles, una seta y mariposas (96 celdas de 4 px). */
+html[data-deco="normal"] #sobre-mi::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.75rem;
+  height: 4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16' shape-rendering='crispEdges'%3E%3Cpath fill='%239cc0e4' d='M55 1h2v1h-2zM58 1h2v1h-2zM15 2h2v1h-2zM18 2h2v1h-2zM55 2h1v1h-1zM59 2h1v1h-1zM15 3h1v1h-1zM19 3h1v1h-1z'/%3E%3Cpath fill='%236f9cc4' d='M56 2h1v1h-1zM58 2h1v1h-1zM16 3h1v1h-1zM18 3h1v1h-1zM56 3h1v1h-1zM58 3h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1z'/%3E%3Cpath fill='%232e2c28' d='M57 2h1v1h-1zM17 3h1v1h-1zM84 4h1v1h-1z'/%3E%3Cpath fill='%23e7a1c4' d='M82 3h2v1h-2zM85 3h2v1h-2zM82 4h1v1h-1zM86 4h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM92 7h1v1h-1zM94 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM92 8h1v1h-1zM94 8h1v1h-1zM4 9h3v1h-3zM92 9h3v1h-3z'/%3E%3Cpath fill='%23c66f9a' d='M83 4h1v1h-1zM85 4h1v1h-1zM83 5h1v1h-1zM85 5h1v1h-1zM5 8h1v1h-1zM93 8h1v1h-1z'/%3E%3Cpath fill='%23f2c94c' d='M28 5h1v1h-1zM76 5h1v1h-1zM27 6h1v1h-1zM29 6h1v1h-1zM75 6h1v1h-1zM77 6h1v1h-1zM26 7h1v1h-1zM30 7h1v1h-1zM67 7h1v1h-1zM69 7h1v1h-1zM74 7h1v1h-1zM78 7h1v1h-1zM20 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM61 8h1v1h-1zM67 8h1v1h-1zM69 8h1v1h-1zM75 8h1v1h-1zM77 8h1v1h-1zM28 9h1v1h-1zM67 9h3v1h-3zM76 9h1v1h-1z'/%3E%3Cpath fill='%23c9952a' d='M28 6h1v1h-1zM76 6h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM75 7h1v1h-1zM77 7h1v1h-1zM28 8h1v1h-1zM68 8h1v1h-1zM76 8h1v1h-1z'/%3E%3Cpath fill='%23faf9f5' d='M20 7h1v1h-1zM61 7h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM60 8h1v1h-1zM62 8h1v1h-1zM20 9h1v1h-1zM61 9h1v1h-1zM37 10h1v1h-1zM39 10h1v1h-1zM38 11h1v1h-1zM38 12h1v1h-1z'/%3E%3Cpath fill='%23a87a55' d='M28 7h1v1h-1zM76 7h1v1h-1z'/%3E%3Cpath fill='%23d97757' d='M44 7h1v1h-1zM46 7h1v1h-1zM44 8h1v1h-1zM46 8h1v1h-1zM37 9h3v1h-3zM44 9h3v1h-3zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1z'/%3E%3Cpath fill='%23a8553b' d='M45 8h1v1h-1z'/%3E%3Cpath fill='%23788c5d' d='M5 10h1v1h-1zM13 10h1v1h-1zM20 10h1v1h-1zM28 10h1v1h-1zM45 10h1v1h-1zM52 10h1v1h-1zM61 10h1v1h-1zM68 10h1v1h-1zM76 10h1v1h-1zM87 10h1v1h-1zM93 10h1v1h-1zM4 11h2v1h-2zM12 11h3v1h-3zM20 11h2v1h-2zM27 11h2v1h-2zM44 11h2v1h-2zM51 11h3v1h-3zM61 11h2v1h-2zM67 11h2v1h-2zM75 11h2v1h-2zM86 11h3v1h-3zM92 11h2v1h-2zM5 12h1v1h-1zM11 12h2v1h-2zM14 12h2v1h-2zM20 12h1v1h-1zM28 12h2v1h-2zM45 12h1v1h-1zM50 12h2v1h-2zM53 12h2v1h-2zM61 12h1v1h-1zM68 12h1v1h-1zM76 12h2v1h-2zM85 12h2v1h-2zM88 12h2v1h-2zM93 12h1v1h-1zM0 13h1v1h-1zM4 13h2v1h-2zM8 13h1v1h-1zM10 13h2v1h-2zM13 13h2v1h-2zM16 13h1v1h-1zM20 13h1v1h-1zM24 13h1v1h-1zM28 13h1v1h-1zM32 13h1v1h-1zM36 13h1v1h-1zM40 13h1v1h-1zM44 13h2v1h-2zM48 13h3v1h-3zM52 13h2v1h-2zM55 13h2v1h-2zM60 13h2v1h-2zM64 13h1v1h-1zM68 13h1v1h-1zM72 13h1v1h-1zM76 13h1v1h-1zM80 13h1v1h-1zM84 13h2v1h-2zM87 13h2v1h-2zM90 13h1v1h-1zM92 13h2v1h-2zM1 14h2v1h-2zM4 14h2v1h-2zM7 14h2v1h-2zM10 14h2v1h-2zM13 14h2v1h-2zM16 14h2v1h-2zM19 14h2v1h-2zM22 14h2v1h-2zM25 14h2v1h-2zM28 14h2v1h-2zM31 14h2v1h-2zM34 14h2v1h-2zM37 14h2v1h-2zM40 14h2v1h-2zM43 14h2v1h-2zM46 14h2v1h-2zM49 14h2v1h-2zM52 14h2v1h-2zM55 14h2v1h-2zM58 14h2v1h-2zM61 14h2v1h-2zM64 14h2v1h-2zM67 14h2v1h-2zM70 14h2v1h-2zM73 14h2v1h-2zM76 14h2v1h-2zM79 14h2v1h-2zM82 14h2v1h-2zM85 14h2v1h-2zM88 14h2v1h-2zM91 14h2v1h-2zM94 14h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM34 15h1v1h-1zM36 15h1v1h-1zM38 15h1v1h-1zM40 15h1v1h-1zM42 15h1v1h-1zM44 15h1v1h-1zM46 15h1v1h-1zM48 15h1v1h-1zM50 15h1v1h-1zM52 15h1v1h-1zM54 15h1v1h-1zM56 15h1v1h-1zM58 15h1v1h-1zM60 15h1v1h-1zM62 15h1v1h-1zM64 15h1v1h-1zM66 15h1v1h-1zM68 15h1v1h-1zM70 15h1v1h-1zM72 15h1v1h-1zM74 15h1v1h-1zM76 15h1v1h-1zM78 15h1v1h-1zM80 15h1v1h-1zM82 15h1v1h-1zM84 15h1v1h-1zM86 15h1v1h-1zM88 15h1v1h-1zM90 15h1v1h-1zM92 15h1v1h-1zM94 15h1v1h-1z'/%3E%3Cpath fill='%23a9bd8b' d='M12 10h1v1h-1zM14 10h1v1h-1zM51 10h1v1h-1zM53 10h1v1h-1zM86 10h1v1h-1zM88 10h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM50 11h1v1h-1zM54 11h1v1h-1zM85 11h1v1h-1zM89 11h1v1h-1zM10 12h1v1h-1zM16 12h1v1h-1zM49 12h1v1h-1zM55 12h1v1h-1zM84 12h1v1h-1zM90 12h1v1h-1zM1 13h1v1h-1zM9 13h1v1h-1zM17 13h1v1h-1zM21 13h1v1h-1zM25 13h1v1h-1zM29 13h1v1h-1zM33 13h1v1h-1zM37 13h1v1h-1zM41 13h1v1h-1zM57 13h1v1h-1zM65 13h1v1h-1zM69 13h1v1h-1zM73 13h1v1h-1zM77 13h1v1h-1zM81 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM33 14h1v1h-1zM36 14h1v1h-1zM39 14h1v1h-1zM42 14h1v1h-1zM45 14h1v1h-1zM48 14h1v1h-1zM51 14h1v1h-1zM54 14h1v1h-1zM57 14h1v1h-1zM60 14h1v1h-1zM63 14h1v1h-1zM66 14h1v1h-1zM69 14h1v1h-1zM72 14h1v1h-1zM75 14h1v1h-1zM78 14h1v1h-1zM81 14h1v1h-1zM84 14h1v1h-1zM87 14h1v1h-1zM90 14h1v1h-1zM93 14h1v1h-1z'/%3E%3Cpath fill='%234f6035' d='M13 12h1v1h-1zM52 12h1v1h-1zM87 12h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM51 13h1v1h-1zM54 13h1v1h-1zM86 13h1v1h-1zM89 13h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM35 15h1v1h-1zM37 15h1v1h-1zM39 15h1v1h-1zM41 15h1v1h-1zM43 15h1v1h-1zM45 15h1v1h-1zM47 15h1v1h-1zM49 15h1v1h-1zM51 15h1v1h-1zM53 15h1v1h-1zM55 15h1v1h-1zM57 15h1v1h-1zM59 15h1v1h-1zM61 15h1v1h-1zM63 15h1v1h-1zM65 15h1v1h-1zM67 15h1v1h-1zM69 15h1v1h-1zM71 15h1v1h-1zM73 15h1v1h-1zM75 15h1v1h-1zM77 15h1v1h-1zM79 15h1v1h-1zM81 15h1v1h-1zM83 15h1v1h-1zM85 15h1v1h-1zM87 15h1v1h-1zM89 15h1v1h-1zM91 15h1v1h-1zM93 15h1v1h-1zM95 15h1v1h-1z'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: auto 100%;
+  pointer-events: none;
+}
+
+/* Stack: una guirnalda de hiedra con flores en la esquina superior derecha. */
+html[data-deco="normal"] #stack::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  width: 10rem;
+  height: 3.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23788c5d' d='M0 0h1v1h-1zM13 0h1v1h-1zM26 0h1v1h-1zM39 0h1v1h-1zM1 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM25 1h1v1h-1zM27 1h1v1h-1zM38 1h1v1h-1zM2 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM24 2h1v1h-1zM28 2h1v1h-1zM37 2h1v1h-1zM3 3h2v1h-2zM9 3h2v1h-2zM12 3h1v1h-1zM16 3h2v1h-2zM22 3h2v1h-2zM25 3h1v1h-1zM29 3h2v1h-2zM35 3h2v1h-2zM38 3h1v1h-1zM5 4h1v1h-1zM7 4h2v1h-2zM18 4h1v1h-1zM20 4h2v1h-2zM31 4h1v1h-1zM33 4h2v1h-2zM25 5h1v1h-1z'/%3E%3Cpath fill='%234f6035' d='M14 0h1v1h-1zM38 0h1v1h-1zM2 1h1v1h-1zM10 2h1v1h-1zM22 2h1v1h-1zM30 2h1v1h-1zM6 3h1v1h-1zM18 3h1v1h-1zM34 3h1v1h-1z'/%3E%3Cpath fill='%23a9bd8b' d='M0 1h1v1h-1zM39 1h1v1h-1zM12 2h1v1h-1zM25 2h1v1h-1zM27 2h1v1h-1zM38 2h1v1h-1zM15 3h1v1h-1zM24 3h1v1h-1zM3 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM25 4h1v1h-1zM30 4h1v1h-1zM36 4h1v1h-1zM21 5h1v1h-1zM25 6h1v1h-1z'/%3E%3Cpath fill='%23e7a1c4' d='M6 4h1v1h-1zM32 4h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM31 5h1v1h-1zM33 5h1v1h-1zM6 6h1v1h-1zM32 6h1v1h-1z'/%3E%3Cpath fill='%23f2c94c' d='M19 4h1v1h-1zM6 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM32 5h1v1h-1zM19 6h1v1h-1z'/%3E%3Cpath fill='%23c9952a' d='M19 5h1v1h-1z'/%3E%3C/svg%3E") no-repeat right top / 100% 100%;
+  pointer-events: none;
+}
+
+/* Proyectos: dos plantas en sus macetas al pie, en la esquina inferior derecha, que se mecen. */
+html[data-deco="normal"] #proyectos::before {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  width: 5.625rem;
+  height: 2.625rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23a9bd8b' d='M1 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM11 2h2v1h-2zM2 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1z'/%3E%3Cpath fill='%23788c5d' d='M1 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h2v1h-2zM11 3h2v1h-2z'/%3E%3Cpath fill='%23a8553b' d='M2 4h1v1h-1zM5 4h1v1h-1z'/%3E%3Cpath fill='%23d97757' d='M3 4h2v1h-2zM2 5h1v1h-1zM4 5h2v1h-2zM3 6h2v1h-2z'/%3E%3Cpath fill='%236f9cc4' d='M9 4h1v1h-1zM14 4h1v1h-1zM11 5h1v1h-1z'/%3E%3Cpath fill='%239cc0e4' d='M10 4h4v1h-4zM10 5h1v1h-1zM12 5h2v1h-2zM11 6h2v1h-2z'/%3E%3Cpath fill='%23f0b49c' d='M3 5h1v1h-1z'/%3E%3C/svg%3E") no-repeat right bottom / 100% 100%;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: xmas-sway 5s ease-in-out infinite alternate;
+}
+
+/* Contacto: una lámpara colgada en cada esquina superior, que se mece. */
+html[data-deco="normal"] #contacto::before,
+html[data-deco="normal"] #contacto::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 1.875rem;
+  height: 4.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2355524b' d='M2 0h1v1h-1zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1z'/%3E%3Cpath fill='%23d97757' d='M1 7h3v1h-3zM0 8h5v1h-5z'/%3E%3Cpath fill='%23a8553b' d='M0 9h5v1h-5z'/%3E%3Cpath fill='%23f2c94c' d='M1 10h1v1h-1zM3 10h1v1h-1zM2 11h1v1h-1z'/%3E%3Cpath fill='%23faf9f5' d='M2 10h1v1h-1z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: xmas-dangle 3.2s ease-in-out infinite alternate;
+}
+html[data-deco="normal"] #contacto::before { left: 1rem; }
+html[data-deco="normal"] #contacto::after { right: 1rem; animation-delay: -1.6s; }
+
+/* Con la ruta de escritorio ancho, la franja de Sobre mí y la hiedra del Stack quedarían bajo la curva: se ocultan. */
+html.route-lanes[data-deco="normal"] #sobre-mi::before,
+html.route-lanes[data-deco="normal"] #stack::before {
+  display: none;
+}
+
+/* ---- Borde de las tecnologías del Stack: césped, con flores o una bombilla colgada ---- */
+html[data-deco="normal"] .xmas-snowlip {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23A9BD8B' d='M3 0h2v1h-2zM12 0h3v1h-3zM21 0h2v1h-2zM2 1h4v1h-4zM10 1h6v1h-6zM20 1h4v1h-4zM1 2h7v1h-7zM9 2h9v1h-9zM19 2h6v1h-6zM0 3h26v1h-26zM0 4h2v1h-2zM3 4h10v1h-10zM14 4h9v1h-9zM24 4h2v1h-2zM1 5h4v1h-4zM7 5h7v1h-7zM15 5h5v1h-5zM21 5h4v1h-4z'/%3E%3Cpath fill='%23D6E3C1' d='M2 4h1v1h-1zM13 4h1v1h-1zM23 4h1v1h-1z'/%3E%3Cpath fill='%23788C5D' d='M0 5h1v1h-1zM5 5h2v1h-2zM14 5h1v1h-1zM20 5h1v1h-1zM25 5h1v1h-1zM1 6h1v1h-1zM6 6h2v1h-2zM13 6h1v1h-1zM20 6h1v1h-1z'/%3E%3Cpath fill='%23788C5D' d='M2 6h1v1h-1zM14 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM14 7h1v1h-1zM21 7h1v1h-1z'/%3E%3Cpath fill='%23A9BD8B' d='M8 6h1v1h-1zM23 6h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM14 9h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 78px 30px repeat-x;
+}
+html[data-deco="normal"] .xmas-snowlip[data-deco="snow-holly"]::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%23e7a1c4' d='M1 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM1 2h1v1h-1z'/%3E%3Cpath fill='%23f2c94c' d='M7 0h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM7 2h1v1h-1z'/%3E%3Cpath fill='%23c9952a' d='M1 1h1v1h-1zM7 1h1v1h-1z'/%3E%3Cpath fill='%23788c5d' d='M3 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM3 4h3v1h-3z'/%3E%3Cpath fill='%23a9bd8b' d='M2 3h1v1h-1zM6 3h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+html[data-deco="normal"] .xmas-snowlip[data-deco="snow-bauble"]::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath fill='%2355524b' d='M2 0h1v1h-1zM2 1h1v1h-1z'/%3E%3Cpath fill='%23b0aea5' d='M1 2h3v1h-3z'/%3E%3Cpath fill='%23f2c94c' d='M1 3h3v1h-3zM0 4h2v1h-2zM3 4h2v1h-2zM0 5h5v1h-5zM1 6h3v1h-3z'/%3E%3Cpath fill='%23faf9f5' d='M2 4h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* ---- Movimiento reducido: todo quieto (salvo que el visitante active el movimiento desde Buddy) ---- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-deco="normal"]:not(.motion-ok) section > div > .eyebrow + h2::before,
+  html[data-deco="normal"]:not(.motion-ok) #contact-title::after,
+  html[data-deco="normal"]:not(.motion-ok) #proyectos::before,
+  html[data-deco="normal"]:not(.motion-ok) #contacto::before,
+  html[data-deco="normal"]:not(.motion-ok) #contacto::after {
+    animation: none;
+  }
+}
+
+/* ---- Guirnalda bajo la isla (XmasDecor): banderines con los colores del portafolio, que se mecen con la brisa ---- */
+html[data-deco="normal"] .nm-flag {
+  fill: currentColor;
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: xmas-dangle 3s ease-in-out infinite alternate;
+}
+html[data-deco="normal"] .nm-terra { color: var(--color-claude); }
+html[data-deco="normal"] .nm-olive { color: var(--color-olive-light); }
+html[data-deco="normal"] .nm-sky { color: var(--color-sky-light); }
+html[data-deco="normal"] .nm-amber { color: var(--color-amber); }

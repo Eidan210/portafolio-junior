@@ -26,13 +26,13 @@ export type DecoKind = "snowcap" | "lights" | "holly" | "bow" | "cane" | "branch
 export type DecoLayer = { grid: readonly string[]; /** Clase extra, p. ej. para desfasar un parpadeo. */ cls?: string };
 export type Deco = { mode: "strip" | "piece"; layers: readonly DecoLayer[] };
 
-const rows = (...r: string[]) => r;
+export const rows = (...r: string[]) => r;
 
-function canvas(w: number, h: number): string[][] {
+export function canvas(w: number, h: number): string[][] {
   return Array.from({ length: h }, () => Array<string>(w).fill("."));
 }
 
-function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
+export function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
   sprite.forEach((row, dy) => {
     [...row].forEach((ch, dx) => {
       if (ch !== "." && c[y + dy]?.[x + dx] !== undefined) c[y + dy]![x + dx] = ch;
@@ -40,7 +40,7 @@ function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
   });
 }
 
-const join = (c: string[][]) => c.map((r) => r.join(""));
+export const join = (c: string[][]) => c.map((r) => r.join(""));
 
 /** Adorno de 4×4 celdas con su tapa gris: `base` y `dark` son letras de la paleta. */
 const bauble = (base: string, dark: string) => rows(".ss.", `${base}W${base}${dark}`, `${base}${base}${base}${dark}`, `.${dark}${dark}.`);

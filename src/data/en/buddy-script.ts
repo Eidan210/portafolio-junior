@@ -2,7 +2,7 @@
 import { projects } from "@/data/projects";
 import { techsInUse } from "@/data/skills";
 import type { BuddyScriptCopy } from "@/data/buddy-script";
-import { isChristmasSeason } from "@/lib/season";
+import { isHalloweenDeco, isXmasDeco } from "@/lib/season";
 
 export const en: BuddyScriptCopy = {
   intro: {
@@ -132,14 +132,23 @@ export const en: BuddyScriptCopy = {
     "Still here. Click me if you need anything.",
     "Did you know this portfolio respects prefers-reduced-motion? Eidan cares about those details.",
     "Psst… several projects can be tried from their card: live terminals and demos, without leaving the portfolio.",
-    // Solo en temporada (noviembre y diciembre): tres frases navideñas más. Fuera de ella, la lista queda igual.
-    ...(isChristmasSeason()
+    // Tres frases más según la decoración elegida (Navidad, Halloween o Normal).
+    ...(isXmasDeco()
       ? [
           "Happy holidays! My Santa hat is officially in festive mode. 🎅",
           "Lights, snow, and a portfolio ready for the season. Happy holidays! 🎄",
           "Wishing you good code and even better holidays. 🎁",
         ]
-      : []),
+      : isHalloweenDeco()
+        ? [
+            "My witch hat comes with a spell included: zero bugs tonight. 🎃",
+            "Don't be scared: the spiders here only weave component trees. 🕷️",
+            "Trick or treat? The treat is that every project can be tried from its card. 🦇",
+          ]
+        : [
+            "The Normal decorations bring fireflies, petals, and a rubber duck hidden among the cards. 🦆",
+            "See the fireflies in the background? You can switch to Christmas or Halloween from the island up top.",
+          ]),
   ],
 
   completion: {

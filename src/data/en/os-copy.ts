@@ -225,6 +225,8 @@ export const en: OsCopy = {
     shortcuts: "Keyboard shortcuts",
     wallpaper: "Wallpaper",
     wallpaperHint: "Each landscape has a day and a night version, following the appearance.",
+    deco: "Decorations",
+    decoHint: "Christmas, Halloween or Normal across the whole portfolio. Switching reloads the page.",
   },
 
   termCopy: {

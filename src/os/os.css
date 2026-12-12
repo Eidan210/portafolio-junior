@@ -2843,6 +2843,19 @@ html:has(.os-root[open]:not([data-portal="in"])) {
   box-shadow: none;
 }
 
+/* Decoración: el logo en pixel art de cada tema sobre la superficie de la ventana. */
+.os-choice-art[data-art="deco"] {
+  display: grid;
+  place-items: center;
+  background: var(--os-win-3);
+}
+
+.os-deco-icon {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+
 .os-choice-art[data-art="es"],
 .os-choice-art[data-art="en"] {
   display: grid;

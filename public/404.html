@@ -162,15 +162,22 @@
           var seg = location.pathname.split("/").filter(Boolean)[0];
           base = seg ? "/" + seg + "/" : "/";
         }
-        // Temporada navideña: la misma regla que index.html y src/lib/season.ts (noviembre y diciembre, hora local).
-        var month = new Date().getMonth(); // 0 = enero
-        var xmas = month === 10 || month === 11;
+        // Decoración: la misma regla que index.html y src/lib/season.ts (la elegida; si no, la de la fecha local).
+        var deco = null;
+        try {
+          deco = localStorage.getItem("portafolio.deco");
+        } catch (e) {}
+        if (deco !== "xmas" && deco !== "halloween" && deco !== "normal") {
+          var month = new Date().getMonth(); // 0 = enero
+          deco = month === 10 || month === 11 ? "xmas" : month === 9 ? "halloween" : "normal";
+        }
 
         var favicon = document.getElementById("favicon");
-        if (favicon) favicon.href = base + (xmas ? "favicon-xmas.svg" : "favicon.svg");
+        if (favicon) favicon.href = base + (deco === "normal" ? "favicon.svg" : "favicon-" + deco + ".svg");
 
-        // Gorro de Navidad como fondo: queda detrás del dibujo, igual que en la app. Fuera de temporada, sin fondo.
-        var hat = xmas ? 'url("' + base + 'clawd/santa-hat.png") center / contain no-repeat' : "";
+        // Gorro de temporada como fondo: queda detrás del dibujo, igual que en la app. Con la decoración Normal, sin gorro.
+        var hatFile = deco === "xmas" ? "santa-hat.png" : deco === "halloween" ? "witch-hat.png" : "";
+        var hat = hatFile ? 'url("' + base + "clawd/" + hatFile + '") center / contain no-repeat' : "";
 
         var leftImg = document.getElementById("clawd-left");
         if (leftImg) {
