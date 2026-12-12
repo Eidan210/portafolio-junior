@@ -235,7 +235,7 @@ export function Projects() {
       {/* De fondo, detrás de las tarjetas (z-index negativo dentro de la sección); solo en noviembre y diciembre. */}
       <XmasTree />
       <SectionHeading
-        index={3}
+        section="proyectos"
         id="projects-title"
         eyebrow={projectsCopy.eyebrow}
         title={

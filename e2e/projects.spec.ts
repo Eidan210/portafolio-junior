@@ -40,3 +40,11 @@ test("el proyecto de equipo dice cuál fue la parte de Eidan: el módulo de inve
   // Solo los proyectos de equipo llevan rol: el resto no lo muestra.
   await expect(page.locator("#proyecto-campuscontrol")).not.toContainText(`${projectsCopy.roleLabel}:`);
 });
+
+test("cada título de sección lleva el mismo número que su parada en el menú", async ({ page }) => {
+  await page.goto("./");
+  const expected: Record<string, string> = { "sobre-mi": "02", stack: "03", proyectos: "04", contacto: "05" };
+  for (const [id, n] of Object.entries(expected)) {
+    await expect(page.locator(`#${id} .section-index`)).toHaveText(n);
+  }
+});

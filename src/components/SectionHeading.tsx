@@ -1,22 +1,26 @@
 import type { ReactNode } from "react";
 import { motion, useReducedMotionConfig } from "motion/react";
 import { Reveal } from "@/components/interactive";
+import { stationNumber } from "@/buddy/stations";
+import type { SectionId } from "@/lib/types";
 
-type Props = { id: string; index: number; eyebrow: string; title: ReactNode; children?: ReactNode };
+type Props = { id: string; section: SectionId; eyebrow: string; title: ReactNode; children?: ReactNode };
 
 /**
  * Cabecera de sección: número de capítulo, un filete que se traza al entrar en
- * pantalla y un halo cálido detrás del título. Todo es CSS estático salvo el
- * filete (solo `transform`), para dar presencia a las secciones sin coste.
+ * pantalla y un halo cálido detrás del título. El número es el mismo que la
+ * sección tiene en el menú, la isla y la ruta (Inicio es la 01). Todo es CSS
+ * estático salvo el filete (solo `transform`), para dar presencia a las
+ * secciones sin coste.
  */
-export function SectionHeading({ id, index, eyebrow, title, children }: Props) {
+export function SectionHeading({ id, section, eyebrow, title, children }: Props) {
   const reduce = useReducedMotionConfig();
   return (
     <Reveal className="section-heading relative mb-10 max-w-2xl sm:mb-14">
       <span className="section-aura" aria-hidden="true" />
       <p className="eyebrow mb-3 flex items-center gap-3">
         <span className="section-index" aria-hidden="true">
-          {String(index).padStart(2, "0")}
+          {stationNumber(section)}
         </span>
         <motion.span
           className="section-rule"
