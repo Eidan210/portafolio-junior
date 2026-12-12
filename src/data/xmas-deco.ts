@@ -92,6 +92,42 @@ function snowSparkles(set: 0 | 1): string[] {
   return join(c);
 }
 
+const ICE_COLS = 24;
+const ICE_ROWS = 8;
+
+/**
+ * Cornisa de nieve (filas 0–3, montones de alto irregular con sombra debajo) y carámbanos que cuelgan de ella
+ * (filas 4–7): grandes, medianos y pequeños, con la luz a la izquierda y la punta en azul oscuro. Perfil fijo.
+ */
+function iciclesTile(): string[] {
+  const c = canvas(ICE_COLS, ICE_ROWS);
+  const heights = [1, 2, 3, 3, 4, 3, 2, 2, 2, 3, 4, 4, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 2, 1];
+  heights.forEach((h, x) => {
+    for (let y = 4 - h; y < 4; y++) c[y]![x] = y === 3 ? "S" : "W";
+  });
+  const big = rows("WWB", "QBb", ".B.", ".b.");
+  const mid = rows("WB", "QB", ".b");
+  const small = rows("B", "b");
+  for (const [x, sprite] of [[1, big], [6, small], [9, mid], [13, big], [18, small], [20, mid]] as const) put(c, x, 4, sprite);
+  return join(c);
+}
+
+/** Destellos en dos tandas a destiempo: una cruz sobre la nieve y un brillo blanco en algún carámbano. */
+function icicleGlints(set: 0 | 1): string[] {
+  const c = canvas(ICE_COLS, ICE_ROWS);
+  const cross = rows(".Q.", "QQQ", ".Q.");
+  if (set === 0) {
+    put(c, 6, 0, cross);
+    put(c, 22, 0, cross);
+    c[6]![14] = "W";
+  } else {
+    put(c, 14, 0, cross);
+    c[6]![2] = "W";
+    c[5]![10] = "W";
+  }
+  return join(c);
+}
+
 export const DECOS: Record<DecoKind, Deco> = {
   // Nieve acumulada sobre el borde: montones irregulares, goterones que cuelgan y destellos que titilan (40×10).
   snowcap: {
@@ -185,10 +221,14 @@ export const DECOS: Record<DecoKind, Deco> = {
       },
     ],
   },
-  // Nieve sobre el borde de la que cuelgan carámbanos cortos (12×5).
+  // Una cornisa de nieve con carámbanos de varios largos y destellos que titilan (24×8).
   icicles: {
     mode: "strip",
-    layers: [{ grid: rows("WWWWWWWWWWWW", "WWWWWWWWWWWW", "WBWWBWWWBWBW", ".B..B...B.B.", ".b......b...") }],
+    layers: [
+      { grid: iciclesTile() },
+      { grid: icicleGlints(0), cls: "xmas-deco-a" },
+      { grid: icicleGlints(1), cls: "xmas-deco-b" },
+    ],
   },
   // El gorro de Buddy, en la esquina.
   hat: {

@@ -749,7 +749,9 @@ html.route-lanes[data-season="xmas"] #stack::before {
 [data-season="xmas"] .xmas-deco-lights { top: -2px; }
 [data-season="xmas"] .xmas-deco-branch { bottom: calc(100% - 10px); }
 [data-season="xmas"] .xmas-deco-stars { bottom: calc(100% - 3px); }
-[data-season="xmas"] .xmas-deco-icicles { top: -10px; }
+/* Los carámbanos: la cornisa (4 filas) queda sobre el borde y lo que cuelga entra poco en la tarjeta. */
+[data-season="xmas"] .xmas-deco-icicles { top: -16px; }
+[data-season="xmas"] #stack .xmas-deco-icicles { top: -12px; }
 [data-season="xmas"] .xmas-deco-ornaments { bottom: calc(100% - 3px); }
 
 /*
@@ -801,6 +803,8 @@ html.route-lanes[data-season="xmas"] #stack::before {
 [data-season="xmas"] .xmas-deco-flakes { animation: xmas-twinkle 3.2s ease-in-out infinite; }
 [data-season="xmas"] .xmas-deco-snowcap.xmas-deco-a { animation: xmas-twinkle 2.8s ease-in-out infinite; }
 [data-season="xmas"] .xmas-deco-snowcap.xmas-deco-b { animation: xmas-twinkle 2.8s ease-in-out -1.4s infinite; }
+[data-season="xmas"] .xmas-deco-icicles.xmas-deco-a { animation: xmas-twinkle 3.2s ease-in-out infinite; }
+[data-season="xmas"] .xmas-deco-icicles.xmas-deco-b { animation: xmas-twinkle 3.2s ease-in-out -1.6s infinite; }
 
 /* ---- Movimiento reducido ---- */
 
@@ -828,6 +832,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
   html[data-season="xmas"]:not(.motion-ok) .xmas-snowlip::after,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-lights,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-snowcap,
+  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-icicles,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-flakes,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-pine,
   html[data-season="xmas"]:not(.motion-ok) .xmas-deco-hat,
