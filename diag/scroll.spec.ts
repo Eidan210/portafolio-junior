@@ -1,35 +1,25 @@
 import { chromium, devices, test } from "@playwright/test";
 
 const { defaultBrowserType: _p, ...phone } = devices["Pixel 7"];
+const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 
-for (const run of [1, 2])
-  for (const [port, name] of [[4181, "main"], [4182, "ruta"]] as const) {
-    test(`ritmo ${name} ${run}`, async () => {
+for (const [dev, opts, h] of [["cel", phone, 760], ["esc", desk, 640]] as const)
+  for (const [port, name] of [[4181, "antes"], [4182, "despues"]] as const) {
+    test(`stack ${dev} ${name}`, async () => {
       const browser = await chromium.launch({ channel: "chrome" });
-      const ctx = await browser.newContext(phone);
+      const ctx = await browser.newContext(opts);
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
       await page.addInitScript(() => { try { sessionStorage.setItem("portafolio.skip-intro", "1"); localStorage.setItem("buddy.muted", "true"); } catch {} });
       await page.goto(`http://localhost:${port}/?escena=0`);
-      await page.waitForTimeout(2000);
-      const res = await page.evaluate(async () => {
-        const el = document.getElementById("stack")!;
-        scrollTo({ top: el.offsetTop - 200, behavior: "instant" });
-        const head = document.querySelector("#stack h2")!.parentElement!;
-        const t0 = performance.now();
-        let frames = 0, worst = 0, last = t0, shown = -1;
-        await new Promise<void>((done) => {
-          const tick = (t: number) => {
-            frames++; worst = Math.max(worst, t - last); last = t;
-            if (shown < 0 && getComputedStyle(head).opacity === "1") shown = t - t0;
-            if (t - t0 < 4000) requestAnimationFrame(tick); else done();
-          };
-          requestAnimationFrame(tick);
-        });
-        const snow = [...document.querySelectorAll("canvas")].map((c) => `${c.className}:${c.width}x${c.height}`).join(",");
-        return `frames=${frames} peor=${Math.round(worst)}ms cabecera=${Math.round(shown)}ms lienzos=${snow}`;
-      });
-      console.log(`DIAG ${name}${run} ${res}`);
+      await page.waitForTimeout(1500);
+      await page.locator("#stack ul").first().scrollIntoViewIfNeeded();
+      await page.evaluate(() => scrollBy(0, -40));
+      await page.waitForTimeout(2500);
+      const box = (await page.locator("#stack ul").first().boundingBox())!;
+      const buf = await page.screenshot({ type: "jpeg", quality: 72, clip: { x: Math.max(0, box.x - 12), y: box.y - 30, width: Math.min(box.width + 24, (opts.viewport?.width ?? 412)), height: h } });
+      const b64 = buf.toString("base64");
+      for (let i = 0, n = 0; i < b64.length; i += 6000, n++) console.log(`IMG${dev}-${name} ${n} ${b64.slice(i, i + 6000)}`);
       await browser.close();
     });
   }
