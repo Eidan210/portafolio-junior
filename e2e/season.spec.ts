@@ -170,6 +170,29 @@ test.describe("Detalle navideño de cada proyecto", () => {
     expect(clashes).toEqual([]);
   });
 
+  test("en diciembre el aire extra separa las tarjetas, no las filas de etiquetas de cada una", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+    await page.goto("./");
+    await page.locator("#proyectos").scrollIntoViewIfNeeded();
+
+    // Entre dos filas de etiquetas de una misma tarjeta queda el hueco normal (gap-1.5), no el de 2.75 rem.
+    const gaps = await page.locator("#proyectos li[id^=proyecto-] ul").evaluateAll((lists) =>
+      lists.flatMap((ul) => {
+        const rows = new Map<number, number>();
+        for (const li of ul.children) {
+          const r = li.getBoundingClientRect();
+          rows.set(Math.round(r.top), Math.max(rows.get(Math.round(r.top)) ?? 0, r.bottom));
+        }
+        const tops = [...rows.keys()].sort((a, b) => a - b);
+        return tops.slice(1).map((top, i) => top - rows.get(tops[i]!)!);
+      }),
+    );
+    expect(gaps.length).toBeGreaterThan(0);
+    for (const g of gaps) expect(g).toBeLessThan(12);
+    // La lista de tarjetas sí conserva su aire extra de temporada.
+    expect(await page.locator("#proyectos > ul").evaluate((ul) => parseFloat(getComputedStyle(ul).rowGap))).toBeGreaterThan(30);
+  });
+
   test("en junio las tarjetas no llevan decoración", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await page.goto("./");

@@ -134,7 +134,7 @@ export function Skills() {
   return (
     <section id="stack" aria-labelledby="stack-title" className="shell px-4 py-24 sm:px-6">
       <SectionHeading
-        index={2}
+        section="stack"
         id="stack-title"
         eyebrow={skillsCopy.eyebrow}
         title={

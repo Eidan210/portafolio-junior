@@ -14,7 +14,7 @@ export function About() {
   return (
     <section id="sobre-mi" aria-labelledby="about-title" className="shell px-4 py-24 sm:px-6">
       <SectionHeading
-        index={1}
+        section="sobre-mi"
         id="about-title"
         eyebrow={aboutCopy.eyebrow}
         title={

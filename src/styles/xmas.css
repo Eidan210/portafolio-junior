@@ -765,8 +765,10 @@ html.route-lanes[data-season="xmas"] #stack::before {
 [data-season="xmas"] .xmas-deco-bell { bottom: calc(100% - 6px); right: 1.25rem; }
 [data-season="xmas"] .xmas-deco-hat { bottom: calc(100% - 10px); left: -0.5rem; rotate: -10deg; }
 
-/* Más aire entre filas de proyectos: lo que sobresale de cada tarjeta (hasta ~2.4 rem) no pisa la de arriba. */
-[data-season="xmas"] #proyectos ul { row-gap: 2.75rem; }
+/* Más aire entre filas de proyectos: lo que sobresale de cada tarjeta (hasta ~2.4 rem) no pisa la de arriba.
+   Solo la lista de tarjetas (hija directa de la sección): las etiquetas de tecnologías de cada tarjeta también
+   son una <ul> y con este hueco su última fila quedaba muy abajo y sola. */
+[data-season="xmas"] #proyectos > ul { row-gap: 2.75rem; }
 
 /* Movimiento propio de cada pieza: apoyadas por la base, se mecen o saltan un poco, cada una a su ritmo. */
 [data-season="xmas"] .xmas-deco-pine { transform-origin: 50% 100%; animation: xmas-sway 4.2s ease-in-out infinite; }
