@@ -52,7 +52,11 @@ export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
   const shape: NoteShape = !visible || !shown ? null : !note ? "note-panel" : note.actions ? "note-wide" : "note";
   const [holding, setHolding] = useState(false);
   const focusInside = useRef(false);
-  const ref = useRef<HTMLElement>(null);
+  // Una referencia por cara: al pasar del aviso al panel (o al revés) las dos conviven mientras la vieja se funde, y al
+  // desmontarse la vieja no debe borrar la referencia de la nueva.
+  const noteRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const face = !visible ? null : note ? "note" : "panel";
 
   // Antes de pintar: la forma cambia en el mismo fotograma en que aparece el aviso.
   useLayoutEffect(() => onShape(shape), [shape, onShape]);
@@ -77,17 +81,18 @@ export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
     was.current = visible;
   }, [visible, onFocusOut]);
 
-  // Alto real del aviso → alto de la forma. El ancho es fijo, así que solo cambia si cambia el texto.
+  // Alto real de la cara a la vista → alto de la forma. Se vuelve a medir al cambiar de cara (aviso ↔ panel): si no,
+  // la forma se quedaba con el alto del aviso y recortaba el panel, cuyos botones dejaban de recibir los toques.
   useLayoutEffect(() => {
-    const el = ref.current;
+    const el = face === "note" ? noteRef.current : face === "panel" ? panelRef.current : null;
     const box = host.current;
-    if (!visible || !el || !box) return;
+    if (!el || !box) return;
     const write = () => box.style.setProperty("--note-h", `${Math.ceil(el.offsetHeight)}px`);
     write();
     const ro = new ResizeObserver(write);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [visible, host]);
+  }, [face, host]);
 
   const hold = {
     onPointerEnter: () => setHolding(true),
@@ -97,7 +102,7 @@ export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
       setHolding(true);
     },
     onBlur: (e: React.FocusEvent) => {
-      if (ref.current?.contains(e.relatedTarget as Node | null)) return;
+      if (noteRef.current?.contains(e.relatedTarget as Node | null)) return;
       focusInside.current = false;
       setHolding(false);
     },
@@ -105,8 +110,8 @@ export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
 
   return (
     <AnimatePresence>
-      {visible && note && <NoteFace key="note" ref={ref} note={note} hold={hold} />}
-      {visible && shown && !note && <PanelFace key="panel" ref={ref} view={shown} />}
+      {visible && note && <NoteFace key="note" ref={noteRef} note={note} hold={hold} />}
+      {visible && shown && !note && <PanelFace key="panel" ref={panelRef} view={shown} />}
     </AnimatePresence>
   );
 }
