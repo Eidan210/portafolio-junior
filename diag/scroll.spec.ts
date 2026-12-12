@@ -3,7 +3,7 @@ import { chromium, devices, test } from "@playwright/test";
 const { defaultBrowserType: _p, ...phone } = devices["Pixel 7"];
 const desk = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 
-for (const [dev, opts, h] of [["cel", phone, 760]] as const)
+for (const [dev, opts, h] of [["cel", phone, 760], ["esc", desk, 640]] as const)
   for (const [port, name] of [[4181, "antes"], [4182, "despues"]] as const) {
     test(`stack ${dev} ${name}`, async () => {
       const browser = await chromium.launch({ channel: "chrome" });
