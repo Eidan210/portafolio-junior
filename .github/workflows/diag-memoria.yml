@@ -24,7 +24,9 @@ jobs:
         run: |
           (cd ../perf && npx vite preview --port 4182 --strictPort >/dev/null 2>&1 &)
           sleep 5
-      - run: npx playwright test -c diag/playwright.diag.config.ts 2>&1 | grep -E "DIAG|IMG|passed|failed|Error" || true
+      - run: |
+          cp -r diag ../perf/diag
+          cd ../perf && npx playwright test -c diag/playwright.diag.config.ts 2>&1 | grep -vE "^\s*$" | grep -vE "^\s+at " || true
       - uses: actions/upload-artifact@v7
         with:
           name: capturas

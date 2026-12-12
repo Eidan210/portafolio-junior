@@ -28,11 +28,6 @@ for (const [dev, opts] of [["cel", phone], ["esc", desk]] as const) {
         await page.waitForTimeout(1500);
         emit(`${deco}-${tag}-${dev}`, await page.screenshot({ type: "jpeg", quality: 72, scale: "css" }));
       };
-      await shot("inicio");
-      for (const id of ["sobre-mi", "stack", "proyectos", "contacto"]) {
-        await page.evaluate((s) => { const el = document.getElementById(s)!; scrollTo(0, el.getBoundingClientRect().top + scrollY - 40); }, id);
-        await shot(id);
-      }
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForTimeout(600);
       const nav = page.getByRole("navigation", { name: navCopy.mainNavAria });
