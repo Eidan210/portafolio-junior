@@ -112,19 +112,14 @@ function iciclesTile(): string[] {
   return join(c);
 }
 
-/** Destellos en dos tandas a destiempo: una cruz sobre la nieve y un brillo blanco en algún carámbano. */
+/**
+ * Brillos blancos sobre los carámbanos, en dos tandas que titilan a destiempo. Sin cruces sobre la nieve: al
+ * desvanecerse fuera de ella se veían como motas grises.
+ */
 function icicleGlints(set: 0 | 1): string[] {
   const c = canvas(ICE_COLS, ICE_ROWS);
-  const cross = rows(".Q.", "QQQ", ".Q.");
-  if (set === 0) {
-    put(c, 6, 0, cross);
-    put(c, 22, 0, cross);
-    c[6]![14] = "W";
-  } else {
-    put(c, 14, 0, cross);
-    c[6]![2] = "W";
-    c[5]![10] = "W";
-  }
+  const spots: readonly (readonly [number, number])[] = set === 0 ? [[14, 6], [21, 5], [6, 4]] : [[2, 6], [10, 5], [18, 4]];
+  for (const [x, y] of spots) c[y]![x] = "W";
   return join(c);
 }
 
@@ -221,7 +216,7 @@ export const DECOS: Record<DecoKind, Deco> = {
       },
     ],
   },
-  // Una cornisa de nieve con carámbanos de varios largos y destellos que titilan (24×8).
+  // Una cornisa de nieve con carámbanos de varios largos que brillan a ratos (24×8).
   icicles: {
     mode: "strip",
     layers: [
