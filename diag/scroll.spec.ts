@@ -11,7 +11,7 @@ const emit = (tag: string, buf: Buffer) => {
 
 const open = async (opts: object, url: string) => {
   const browser = await chromium.launch({ channel: "chrome" });
-  const ctx = await browser.newContext(opts);
+  const ctx = await browser.newContext({ ...opts, locale: "es-CO" });
   const page = await ctx.newPage();
   await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
   await page.addInitScript(() => { try { sessionStorage.setItem("portafolio.skip-intro", "1"); localStorage.setItem("buddy.muted", "true"); } catch {} });
