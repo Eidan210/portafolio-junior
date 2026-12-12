@@ -461,7 +461,7 @@ export function Nav() {
         className="island"
         data-shape={shape}
         data-nav={navState}
-        data-note={note === "note-wide" ? "wide" : undefined}
+        data-note={note === "note-wide" ? "wide" : note === "note-panel" ? "panel" : undefined}
         data-born={born ? "" : undefined}
         onPointerMove={(e) => {
           // Foco del cursor (island.css): solo con ratón y sin pasar por React, para no pintar el menú en cada movimiento.

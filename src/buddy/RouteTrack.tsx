@@ -23,13 +23,11 @@ import { FxLayer } from "@/buddy/fx";
 import { PixelSpark } from "@/buddy/pixel-props";
 import { STATION_LABELS, stationNumber } from "@/buddy/stations";
 import type { BuddyMood } from "@/lib/types";
-import { isAutoNote, isIslandNote } from "@/lib/island";
+import { isAutoNote } from "@/lib/island";
 
 /** Con la isla ancha (tableta apaisada o escritorio con movimiento reducido) los avisos automáticos los dice la isla:
  *  la burbuja sobre la barra se queda con lo que pide el visitante. */
 const notNote = (v: BuddyView) => !isAutoNote(v);
-/** En el teléfono la tarjeta de abajo se queda solo con los paneles: todo comentario de texto sale en la isla. */
-const notRailNote = (v: BuddyView) => !isIslandNote(v, "rail");
 
 const SIZE = 46;
 /** Clawd en el carril vertical del móvil: cabe en la columna de 2,5 rem que se le reserva al contenido. */
@@ -314,15 +312,7 @@ function TrackLayer({ vertical, active }: { vertical: boolean; active: boolean }
             </div>
           </nav>
         </div>
-        {/* La burbuja de Buddy, abajo y a la derecha del carril (en el hero la lleva el propio hero). */}
-        {active && (
-          <div
-            data-route-bubble
-            className={`pointer-events-none fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-14 z-40 transition-transform duration-300 ${typing ? "translate-y-[150%]" : ""}`}
-          >
-            <BuddyBubble show={notRailNote} origin="bottom left" className="mx-auto max-h-[min(72dvh,34rem)] max-w-md rounded-bl-md" />
-          </div>
-        )}
+        {/* Sin burbuja abajo: en el teléfono Buddy habla desde la isla, arriba (IslandNote). */}
       </>
     );
   }

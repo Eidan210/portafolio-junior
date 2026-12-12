@@ -8,15 +8,17 @@
  * se entera de si hay aviso y de qué ancho (`onShape`). El alto lo mide el propio aviso y lo deja en `--note-h` sobre la
  * forma, sin pasar por React; el ancho es fijo por tipo, así el texto ya está en su sitio mientras la forma crece.
  *
- * Sale en todas las pantallas: en el teléfono cualquier comentario (también el que pide el visitante) aparece arriba,
- * dentro de la isla, en vez de una tarjeta abajo que tapaba el contenido. Entra y sale solo con opacidad, escala y un desplazamiento corto (sin desenfoque, que se
+ * Sale en todas las pantallas: en el teléfono todo lo que dice Buddy aparece arriba, dentro de la isla, en vez de una
+ * tarjeta abajo donde no se entendía que hablaba Clawd. Sus paneles (el menú, «¿Qué dice Buddy?» de un proyecto, las
+ * preguntas, el contacto, el tour) llevan su propia cara, `PanelFace`: Clawd y los controles arriba, el contenido debajo
+ * con su desplazamiento, y no se retiran solos. Entra y sale solo con opacidad, escala y un desplazamiento corto (sin desenfoque, que se
  * repinta en cada fotograma) y un muelle rápido, para que se sienta como la de verdad.
  *
  * Si la isla está en uso (abierta, con el foco de teclado dentro o apartada por la cámara) el aviso espera: su cuenta no
  * corre hasta que se ve.
  */
 import { AnimatePresence, motion, useIsPresent, useReducedMotionConfig } from "motion/react";
-import { MessageCircle, X } from "lucide-react";
+import { ChevronLeft, MessageCircle, MessageCircleOff, Minus, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Ref, RefObject } from "react";
 import { buddyUiCopy, islandCopy } from "@/data/ui";
@@ -26,7 +28,7 @@ import { useBuddy } from "@/buddy/BuddyProvider";
 import type { BuddyView } from "@/buddy/BuddyProvider";
 import { isIslandNote } from "@/lib/island";
 
-export type NoteShape = "note" | "note-wide" | null;
+export type NoteShape = "note" | "note-wide" | "note-panel" | null;
 
 type TextView = Extract<BuddyView, { type: "text" }>;
 
@@ -44,9 +46,10 @@ type Props = {
 
 export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
   const { view, minimized, close, routeMode } = useBuddy();
-  const note: TextView | null = view && view.type === "text" && isIslandNote(view, routeMode) ? view : null;
-  const visible = !busy && !minimized && note !== null;
-  const shape: NoteShape = visible && note ? (note.actions ? "note-wide" : "note") : null;
+  const shown: BuddyView | null = view && isIslandNote(view, routeMode) ? view : null;
+  const note: TextView | null = shown?.type === "text" ? shown : null;
+  const visible = !busy && !minimized && shown !== null;
+  const shape: NoteShape = !visible || !shown ? null : !note ? "note-panel" : note.actions ? "note-wide" : "note";
   const [holding, setHolding] = useState(false);
   const focusInside = useRef(false);
   const ref = useRef<HTMLElement>(null);
@@ -100,7 +103,12 @@ export function IslandNote({ host, busy, onShape, onFocusOut }: Props) {
     },
   };
 
-  return <AnimatePresence>{visible && note && <NoteFace key="note" ref={ref} note={note} hold={hold} />}</AnimatePresence>;
+  return (
+    <AnimatePresence>
+      {visible && note && <NoteFace key="note" ref={ref} note={note} hold={hold} />}
+      {visible && shown && !note && <PanelFace key="panel" ref={ref} view={shown} />}
+    </AnimatePresence>
+  );
 }
 
 type FaceProps = {
@@ -165,6 +173,82 @@ function NoteFace({ ref, note, hold }: FaceProps) {
         <button type="button" className="island-note-btn" aria-label={buddyUiCopy.closeAria} title={buddyUiCopy.closeTitle} onClick={close}>
           <X className="size-4" aria-hidden="true" />
         </button>
+      </div>
+    </motion.section>
+  );
+}
+
+const panelBtn = "island-note-btn";
+
+/**
+ * Un panel de Buddy dentro de la isla (en el teléfono): arriba Clawd con su ánimo y los controles de la burbuja (volver a
+ * las opciones, silenciar, minimizar, cerrar); debajo el contenido, que se desplaza dentro sin hacer crecer la isla sin
+ * fin. Al cambiar de vista el contenido se releva y vuelve arriba. No se retira solo: el visitante lo pidió.
+ */
+function PanelFace({ ref, view }: { ref: Ref<HTMLElement>; view: BuddyView }) {
+  const { mood, muted, say, close, setMuted, setMinimized } = useBuddy();
+  const reduce = useReducedMotionConfig();
+  const present = useIsPresent();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  return (
+    <motion.section
+      ref={ref}
+      aria-label={present ? buddyUiCopy.messageAria : undefined}
+      aria-hidden={present ? undefined : true}
+      inert={!present}
+      className="island-layer island-note island-panel"
+      initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: -4 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={
+        reduce
+          ? { opacity: 0, transition: { duration: 0 } }
+          : { opacity: 0, scale: 0.97, y: -2, transition: { duration: 0.12, ease: "easeOut" } }
+      }
+      transition={reduce ? { duration: 0 } : { opacity: { duration: 0.2, delay: 0.04, ease: "easeOut" }, scale: NOTE_SPRING, y: NOTE_SPRING }}
+    >
+      <header className="island-panel-head">
+        {view.type !== "menu" && (
+          <button type="button" className={panelBtn} aria-label={buddyUiCopy.backToOptionsAria} title={buddyUiCopy.backToOptionsAria} onClick={() => say({ type: "menu" })}>
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </button>
+        )}
+        <BuddyAvatar mood={mood} bare className="island-panel-avatar" />
+        <span className="island-panel-who">
+          <span className="island-note-name">
+            <span className="island-dot" aria-hidden="true" />
+            Buddy
+          </span>
+          <span className="island-panel-role">{buddyUiCopy.bubbleRole}</span>
+        </span>
+        <button
+          type="button"
+          className={panelBtn}
+          aria-pressed={muted}
+          aria-label={muted ? buddyUiCopy.unmuteAuto : buddyUiCopy.muteAuto}
+          title={muted ? buddyUiCopy.unmuteAuto : buddyUiCopy.muteAuto}
+          onClick={() => setMuted(!muted)}
+        >
+          {muted ? <MessageCircleOff className="size-4" aria-hidden="true" /> : <MessageCircle className="size-4" aria-hidden="true" />}
+        </button>
+        <button type="button" className={panelBtn} aria-label={buddyUiCopy.minimizeAria} title={buddyUiCopy.minimizeTitle} onClick={() => setMinimized(true)}>
+          <Minus className="size-4" aria-hidden="true" />
+        </button>
+        <button type="button" className={panelBtn} aria-label={buddyUiCopy.closeAria} title={buddyUiCopy.closeTitle} onClick={close}>
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </header>
+      <div ref={scrollRef} className="island-panel-scroll buddy-scroll">
+        <AnimatePresence mode="wait" initial={false} onExitComplete={() => scrollRef.current?.scrollTo({ top: 0 })}>
+          <motion.div
+            key={viewKey(view)}
+            initial={{ opacity: 0, x: reduce ? 0 : 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: reduce ? 0 : -16 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+          >
+            <BuddyPanel view={view} />
+          </motion.div>
+        </AnimatePresence>
       </div>
     </motion.section>
   );

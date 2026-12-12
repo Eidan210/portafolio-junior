@@ -126,7 +126,7 @@ test.describe("Isla dinámica del menú", () => {
     await expect(island(page)).toHaveAttribute("data-state", "compact");
   });
 
-  test("los avisos de Buddy salen dentro de la isla (también en el móvil): cambia de forma, trae chat y cerrar, y al cerrarse vuelve", async ({ page }) => {
+  test("los avisos de Buddy salen dentro de la isla (también en el móvil): cambia de forma, trae chat y cerrar, y al cerrarse vuelve", async ({ page, isMobile }) => {
     await page.addInitScript(() => {
       try {
         localStorage.setItem("buddy.muted", "false");
@@ -158,12 +158,20 @@ test.describe("Isla dinámica del menú", () => {
     await expect(shape(page)).toHaveAttribute("data-shape", "nav");
     await expect(island(page)).toHaveAttribute("data-state", "compact");
 
-    // «Chat» abre el menú de Buddy (en su burbuja, junto a Clawd) y la isla vuelve a la navegación.
+    // «Chat» abre el menú de Buddy: en escritorio en su burbuja, junto a Clawd, y la isla vuelve a la navegación; en el
+    // teléfono dentro de la misma isla, que pasa a su forma de panel.
     await page.evaluate(() => document.getElementById("proyectos")?.scrollIntoView({ block: "start", behavior: "instant" }));
     await expect(note).toBeVisible({ timeout: 8000 });
     await note.getByRole("button", { name: islandCopy.chatAria }).click();
     await expect(page.getByRole("region", { name: buddyUiCopy.messageAria })).toContainText(buddyUiCopy.helpTitle);
-    await expect(note).toHaveCount(0);
+    if (isMobile) {
+      await expect(note).toContainText(buddyUiCopy.helpTitle);
+      await expect(shape(page)).toHaveAttribute("data-note", "panel");
+      await note.getByRole("button", { name: buddyUiCopy.closeAria }).click();
+      await expect(note).toHaveCount(0);
+    } else {
+      await expect(note).toHaveCount(0);
+    }
     await expect(shape(page)).toHaveAttribute("data-shape", "nav");
   });
 
