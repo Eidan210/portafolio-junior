@@ -12,7 +12,7 @@
 import { buildBauble, buildPine, PINE_PALETTE } from "@/lib/pixel-pine";
 import type { PineDeco } from "@/lib/pixel-pine";
 import { pathsByColor } from "@/lib/pixel-svg";
-import { isChristmasSeason } from "@/lib/season";
+import { isXmasDeco } from "@/lib/season";
 import { CROSSING_CYCLE, LANE_CYCLE, ROUTE_LIGHTS, ROUTE_PALETTE, ROUTE_PROPS } from "@/data/xmas-route-props";
 import type { RouteProp } from "@/data/xmas-route-props";
 import type { Route } from "@/buddy/route-geometry";
@@ -162,7 +162,7 @@ function rangePoints(route: Route, [from, to]: readonly [number, number], step: 
 }
 
 export function XmasRouteForest({ route }: { route: Route }) {
-  if (!isChristmasSeason()) return null;
+  if (!isXmasDeco()) return null;
   const total = route.len[route.len.length - 1] ?? 0;
   const { all } = rangePoints(route, [0, total], Infinity);
   if (all.length < 2) return null;

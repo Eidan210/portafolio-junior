@@ -42,7 +42,7 @@ const EvidenceMeter = memo(function EvidenceMeter({ count }: { count: number }) 
 });
 
 /**
- * Adorno navideño del borde de cada tecnología (solo en Navidad, sin clics): se turnan nieve con acebo, luces,
+ * Adorno de temporada del borde de cada tecnología (del tema de esta carga, sin clics): se turnan nieve con acebo, luces,
  * bolas, rama de pino, nieve con una bola colgada, estrellas y carámbanos (`stackDecoFor`).
  */
 function StackDecor({ index }: { index: number }) {

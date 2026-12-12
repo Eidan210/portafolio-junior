@@ -1,0 +1,211 @@
+/*
+ * Decoración de Halloween (la elegida en la isla o, sin elegir, la de octubre). Todo cuelga de `[data-season="halloween"]`,
+ * que pone el script de index.html, igual que la de Navidad (`xmas.css`): los adornos de cada sección y de los títulos,
+ * el borde de las tecnologías del Stack y la vía de Clawd. Las piezas de cada tarjeta las dibuja `XmasCardDecor` con
+ * `@/data/theme-deco` y se colocan con las reglas comunes de `xmas.css` (`html[data-deco]`). Pixel-art en SVG, solo se
+ * animan `transform` y `opacity`, y nada recibe clics.
+ */
+
+/* ---- Calabaza en la esquina del título de cada sección ---- */
+[data-season="halloween"] section > div > .eyebrow + h2 {
+  position: relative;
+}
+[data-season="halloween"] section > div > .eyebrow + h2::before {
+  content: "";
+  position: absolute;
+  top: -2.1rem;
+  right: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' shape-rendering='crispEdges'%3E%3Cpath fill='%235a3418' d='M6 0h1v1h-1zM5 1h2v1h-2zM6 2h1v1h-1z'/%3E%3Cpath fill='%235d7a3a' d='M8 0h1v1h-1zM7 1h2v1h-2z'/%3E%3Cpath fill='%23b8561a' d='M2 2h2v1h-2zM9 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h2v1h-2zM8 9h2v1h-2z'/%3E%3Cpath fill='%23e8822d' d='M4 2h2v1h-2zM7 2h2v1h-2zM2 3h8v1h-8zM1 4h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM1 5h2v1h-2zM5 5h2v1h-2zM9 5h2v1h-2zM1 6h5v1h-5zM7 6h4v1h-4zM1 7h1v1h-1zM3 7h6v1h-6zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM4 9h4v1h-4z'/%3E%3Cpath fill='%23f2c94c' d='M3 4h2v1h-2zM7 4h2v1h-2zM3 5h2v1h-2zM7 5h2v1h-2zM6 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM3 8h6v1h-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: xmas-breathe 3.6s ease-in-out infinite;
+}
+
+/* ---- Murciélago tras el título de Contacto ---- */
+[data-season="halloween"] #contact-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.6em;
+  margin-left: 0.3em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7' shape-rendering='crispEdges'%3E%3Cpath fill='%235a3a8a' d='M3 0h1v1h-1zM7 0h1v1h-1zM3 1h5v1h-5zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM3 3h5v1h-5zM3 4h5v1h-5zM4 5h3v1h-3zM5 6h1v1h-1z'/%3E%3Cpath fill='%238a5cc2' d='M0 1h1v1h-1zM10 1h1v1h-1zM0 2h2v1h-2zM9 2h2v1h-2zM0 3h3v1h-3zM8 3h3v1h-3zM1 4h2v1h-2zM8 4h2v1h-2zM2 5h1v1h-1zM8 5h1v1h-1z'/%3E%3Cpath fill='%23f2c94c' d='M4 2h1v1h-1zM6 2h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  animation: halloween-flap 1.6s ease-in-out infinite;
+}
+@keyframes halloween-flap {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-3px) scaleY(0.8); }
+}
+
+/* ---- Adornos por sección ---- */
+[data-season="halloween"] #sobre-mi,
+[data-season="halloween"] #stack,
+[data-season="halloween"] #proyectos,
+[data-season="halloween"] #contacto {
+  position: relative;
+}
+
+/* Sobre mí: un cementerio al pie, con su árbol seco, lápidas, calabazas y murciélagos (96 celdas de 4 px). */
+[data-season="halloween"] #sobre-mi::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.75rem;
+  height: 4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16' shape-rendering='crispEdges'%3E%3Cpath fill='%238a5cc2' d='M50 0h1v1h-1zM54 0h1v1h-1zM14 1h1v1h-1zM18 1h1v1h-1zM50 1h1v1h-1zM54 1h1v1h-1zM14 2h1v1h-1zM18 2h1v1h-1zM72 2h1v1h-1zM76 2h1v1h-1zM72 3h1v1h-1zM76 3h1v1h-1z'/%3E%3Cpath fill='%235a3a8a' d='M52 0h1v1h-1zM16 1h1v1h-1zM51 1h1v1h-1zM53 1h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM51 2h3v1h-3zM74 2h1v1h-1zM15 3h3v1h-3zM73 3h1v1h-1zM75 3h1v1h-1zM73 4h3v1h-3z'/%3E%3Cpath fill='%23f2c94c' d='M52 1h1v1h-1zM16 2h1v1h-1zM74 3h1v1h-1zM33 11h1v1h-1zM36 11h1v1h-1zM67 11h1v1h-1zM70 11h1v1h-1zM91 11h1v1h-1zM94 11h1v1h-1zM34 12h2v1h-2zM68 12h2v1h-2zM92 12h2v1h-2z'/%3E%3Cpath fill='%235a3418' d='M5 2h1v1h-1zM11 2h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM4 5h1v1h-1zM6 5h2v1h-2zM9 5h1v1h-1zM12 5h1v1h-1zM5 6h1v1h-1zM7 6h3v1h-3zM11 6h1v1h-1zM7 7h4v1h-4zM7 8h3v1h-3zM7 9h1v1h-1zM9 9h1v1h-1zM34 9h1v1h-1zM68 9h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM6 12h2v1h-2zM9 12h2v1h-2zM5 13h2v1h-2zM10 13h2v1h-2zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM35 15h1v1h-1zM37 15h1v1h-1zM39 15h1v1h-1zM41 15h1v1h-1zM43 15h1v1h-1zM45 15h1v1h-1zM47 15h1v1h-1zM49 15h1v1h-1zM51 15h1v1h-1zM53 15h1v1h-1zM55 15h1v1h-1zM57 15h1v1h-1zM59 15h1v1h-1zM61 15h1v1h-1zM63 15h1v1h-1zM65 15h1v1h-1zM67 15h1v1h-1zM69 15h1v1h-1zM71 15h1v1h-1zM73 15h1v1h-1zM75 15h1v1h-1zM77 15h1v1h-1zM79 15h1v1h-1zM81 15h1v1h-1zM83 15h1v1h-1zM85 15h1v1h-1zM87 15h1v1h-1zM89 15h1v1h-1zM91 15h1v1h-1zM93 15h1v1h-1zM95 15h1v1h-1z'/%3E%3Cpath fill='%23a9a4b3' d='M22 6h3v1h-3zM82 6h3v1h-3zM21 7h4v1h-4zM81 7h4v1h-4zM20 8h3v1h-3zM24 8h2v1h-2zM46 8h1v1h-1zM80 8h3v1h-3zM84 8h2v1h-2zM20 9h2v1h-2zM25 9h1v1h-1zM45 9h3v1h-3zM57 9h3v1h-3zM80 9h2v1h-2zM85 9h1v1h-1zM20 10h3v1h-3zM24 10h2v1h-2zM46 10h1v1h-1zM56 10h4v1h-4zM80 10h3v1h-3zM84 10h2v1h-2zM20 11h3v1h-3zM24 11h2v1h-2zM46 11h1v1h-1zM56 11h1v1h-1zM58 11h2v1h-2zM80 11h3v1h-3zM84 11h2v1h-2zM20 12h1v1h-1zM22 12h4v1h-4zM46 12h1v1h-1zM56 12h4v1h-4zM80 12h1v1h-1zM82 12h4v1h-4zM20 13h4v1h-4zM25 13h1v1h-1zM46 13h1v1h-1zM56 13h2v1h-2zM59 13h1v1h-1zM80 13h4v1h-4zM85 13h1v1h-1z'/%3E%3Cpath fill='%238f8a99' d='M25 7h1v1h-1zM46 7h1v1h-1zM85 7h1v1h-1zM26 8h1v1h-1zM86 8h1v1h-1zM26 9h1v1h-1zM44 9h1v1h-1zM48 9h1v1h-1zM86 9h1v1h-1zM26 10h1v1h-1zM60 10h1v1h-1zM86 10h1v1h-1zM26 11h1v1h-1zM57 11h1v1h-1zM60 11h1v1h-1zM86 11h1v1h-1zM21 12h1v1h-1zM26 12h1v1h-1zM60 12h1v1h-1zM81 12h1v1h-1zM86 12h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM58 13h1v1h-1zM60 13h1v1h-1zM84 13h1v1h-1zM86 13h1v1h-1z'/%3E%3Cpath fill='%236b6676' d='M23 8h1v1h-1zM83 8h1v1h-1zM22 9h3v1h-3zM82 9h3v1h-3zM23 10h1v1h-1zM83 10h1v1h-1zM23 11h1v1h-1zM83 11h1v1h-1z'/%3E%3Cpath fill='%237b4a2a' d='M8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 13h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM34 15h1v1h-1zM36 15h1v1h-1zM38 15h1v1h-1zM40 15h1v1h-1zM42 15h1v1h-1zM44 15h1v1h-1zM46 15h1v1h-1zM48 15h1v1h-1zM50 15h1v1h-1zM52 15h1v1h-1zM54 15h1v1h-1zM56 15h1v1h-1zM58 15h1v1h-1zM60 15h1v1h-1zM62 15h1v1h-1zM64 15h1v1h-1zM66 15h1v1h-1zM68 15h1v1h-1zM70 15h1v1h-1zM72 15h1v1h-1zM74 15h1v1h-1zM76 15h1v1h-1zM78 15h1v1h-1zM80 15h1v1h-1zM82 15h1v1h-1zM84 15h1v1h-1zM86 15h1v1h-1zM88 15h1v1h-1zM90 15h1v1h-1zM92 15h1v1h-1zM94 15h1v1h-1z'/%3E%3Cpath fill='%235d7a3a' d='M35 9h1v1h-1zM69 9h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM12 13h1v1h-1zM30 13h1v1h-1zM32 13h1v1h-1zM40 13h1v1h-1zM42 13h1v1h-1zM50 13h1v1h-1zM52 13h1v1h-1zM62 13h1v1h-1zM72 13h1v1h-1zM90 13h1v1h-1zM1 14h2v1h-2zM4 14h2v1h-2zM7 14h2v1h-2zM10 14h2v1h-2zM13 14h2v1h-2zM16 14h2v1h-2zM19 14h2v1h-2zM22 14h2v1h-2zM25 14h2v1h-2zM28 14h2v1h-2zM31 14h2v1h-2zM34 14h2v1h-2zM37 14h2v1h-2zM40 14h2v1h-2zM43 14h2v1h-2zM46 14h2v1h-2zM49 14h2v1h-2zM52 14h2v1h-2zM55 14h2v1h-2zM58 14h2v1h-2zM61 14h2v1h-2zM64 14h2v1h-2zM67 14h2v1h-2zM70 14h2v1h-2zM73 14h2v1h-2zM76 14h2v1h-2zM79 14h2v1h-2zM82 14h2v1h-2zM85 14h2v1h-2zM88 14h2v1h-2zM91 14h2v1h-2zM94 14h2v1h-2z'/%3E%3Cpath fill='%23b8561a' d='M33 10h1v1h-1zM36 10h1v1h-1zM67 10h1v1h-1zM70 10h1v1h-1zM91 10h1v1h-1zM94 10h1v1h-1zM32 11h1v1h-1zM37 11h1v1h-1zM66 11h1v1h-1zM71 11h1v1h-1zM90 11h1v1h-1zM95 11h1v1h-1zM32 12h1v1h-1zM37 12h1v1h-1zM66 12h1v1h-1zM71 12h1v1h-1zM90 12h1v1h-1zM95 12h1v1h-1zM33 13h1v1h-1zM36 13h1v1h-1zM67 13h1v1h-1zM70 13h1v1h-1zM91 13h1v1h-1zM94 13h1v1h-1z'/%3E%3Cpath fill='%23e8822d' d='M34 10h2v1h-2zM68 10h2v1h-2zM92 10h2v1h-2zM34 11h2v1h-2zM68 11h2v1h-2zM92 11h2v1h-2zM33 12h1v1h-1zM36 12h1v1h-1zM67 12h1v1h-1zM70 12h1v1h-1zM91 12h1v1h-1zM94 12h1v1h-1zM34 13h2v1h-2zM68 13h2v1h-2zM92 13h2v1h-2z'/%3E%3Cpath fill='%237f9c52' d='M7 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM27 13h1v1h-1zM37 13h1v1h-1zM45 13h1v1h-1zM47 13h1v1h-1zM55 13h1v1h-1zM65 13h1v1h-1zM75 13h1v1h-1zM77 13h1v1h-1zM87 13h1v1h-1zM95 13h1v1h-1zM0 14h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM33 14h1v1h-1zM36 14h1v1h-1zM39 14h1v1h-1zM42 14h1v1h-1zM45 14h1v1h-1zM48 14h1v1h-1zM51 14h1v1h-1zM54 14h1v1h-1zM57 14h1v1h-1zM60 14h1v1h-1zM63 14h1v1h-1zM66 14h1v1h-1zM69 14h1v1h-1zM72 14h1v1h-1zM75 14h1v1h-1zM78 14h1v1h-1zM81 14h1v1h-1zM84 14h1v1h-1zM87 14h1v1h-1zM90 14h1v1h-1zM93 14h1v1h-1z'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  background-size: auto 100%;
+  pointer-events: none;
+}
+
+/* Stack: telaraña en la esquina superior derecha, con dos arañas colgadas y un murciélago. */
+[data-season="halloween"] #stack::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 1rem;
+  width: 10rem;
+  height: 3.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' shape-rendering='crispEdges'%3E%3Cpath fill='%23a9a4b3' d='M0 0h1v1h-1zM13 0h1v1h-1zM26 0h1v1h-1zM39 0h1v1h-1zM1 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM25 1h1v1h-1zM27 1h1v1h-1zM38 1h1v1h-1zM2 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM24 2h1v1h-1zM28 2h1v1h-1zM37 2h1v1h-1zM3 3h2v1h-2zM9 3h2v1h-2zM16 3h2v1h-2zM22 3h2v1h-2zM29 3h2v1h-2zM35 3h2v1h-2zM5 4h4v1h-4zM18 4h4v1h-4zM31 4h4v1h-4z'/%3E%3Cpath fill='%238f8a99' d='M6 5h1v1h-1zM32 5h1v1h-1zM6 6h1v1h-1zM32 6h1v1h-1zM6 7h1v1h-1zM6 8h1v1h-1z'/%3E%3Cpath fill='%238a5cc2' d='M17 6h1v1h-1zM21 6h1v1h-1zM17 7h1v1h-1zM21 7h1v1h-1zM32 7h1v1h-1zM31 8h3v1h-3zM6 9h1v1h-1zM32 9h1v1h-1zM5 10h3v1h-3zM31 10h3v1h-3zM6 11h1v1h-1zM5 12h3v1h-3z'/%3E%3Cpath fill='%235a3a8a' d='M19 6h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM30 7h1v1h-1zM34 7h1v1h-1zM18 8h3v1h-3zM4 9h1v1h-1zM8 9h1v1h-1zM30 9h1v1h-1zM34 9h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM30 11h1v1h-1zM34 11h1v1h-1zM4 13h1v1h-1zM8 13h1v1h-1z'/%3E%3Cpath fill='%23f2c94c' d='M19 7h1v1h-1zM31 9h1v1h-1zM33 9h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1z'/%3E%3C/svg%3E") no-repeat right top / 100% 100%;
+  pointer-events: none;
+}
+
+/* Proyectos: dos calabazas al pie, en la esquina inferior derecha, que dan un saltito de vez en cuando. */
+[data-season="halloween"] #proyectos::before {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 0.75rem;
+  width: 5.625rem;
+  height: 2.625rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 7' shape-rendering='crispEdges'%3E%3Cpath fill='%235a3418' d='M3 0h1v1h-1zM11 2h1v1h-1z'/%3E%3Cpath fill='%235d7a3a' d='M4 0h1v1h-1zM12 2h1v1h-1z'/%3E%3Cpath fill='%23b8561a' d='M1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM2 6h4v1h-4zM10 6h1v1h-1zM13 6h1v1h-1z'/%3E%3Cpath fill='%23e8822d' d='M2 1h4v1h-4zM1 2h1v1h-1zM3 2h2v1h-2zM6 2h1v1h-1zM1 3h6v1h-6zM11 3h2v1h-2zM1 4h1v1h-1zM6 4h1v1h-1zM11 4h2v1h-2zM2 5h4v1h-4zM10 5h1v1h-1zM13 5h1v1h-1zM11 6h2v1h-2z'/%3E%3Cpath fill='%23f2c94c' d='M2 2h1v1h-1zM5 2h1v1h-1zM2 4h4v1h-4zM10 4h1v1h-1zM13 4h1v1h-1zM11 5h2v1h-2z'/%3E%3C/svg%3E") no-repeat right bottom / 100% 100%;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: xmas-hop 4.2s ease-in-out infinite;
+}
+
+/* Contacto: una araña colgada de su hilo en cada esquina superior, que se mece. */
+[data-season="halloween"] #contacto::before,
+[data-season="halloween"] #contacto::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 1.875rem;
+  height: 4.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 12' shape-rendering='crispEdges'%3E%3Cpath fill='%238f8a99' d='M2 0h1v1h-1zM2 1h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1z'/%3E%3Cpath fill='%235a3a8a' d='M0 7h1v1h-1zM4 7h1v1h-1zM0 9h1v1h-1zM4 9h1v1h-1zM0 11h1v1h-1zM4 11h1v1h-1z'/%3E%3Cpath fill='%238a5cc2' d='M2 7h1v1h-1zM1 8h3v1h-3zM2 9h1v1h-1zM1 10h3v1h-3z'/%3E%3Cpath fill='%23f2c94c' d='M1 9h1v1h-1zM3 9h1v1h-1z'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  animation: xmas-dangle 2.6s ease-in-out infinite alternate;
+}
+[data-season="halloween"] #contacto::before { left: 1rem; }
+[data-season="halloween"] #contacto::after { right: 1rem; animation-delay: -1.3s; }
+
+/* Con la ruta de escritorio ancho, la franja de Sobre mí y la telaraña del Stack quedarían bajo la curva: se ocultan. */
+html.route-lanes[data-season="halloween"] #sobre-mi::before,
+html.route-lanes[data-season="halloween"] #stack::before {
+  display: none;
+}
+
+/* ---- Borde de las tecnologías del Stack: baba verde, con una calabacita o una araña colgada ---- */
+[data-season="halloween"] .xmas-snowlip {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' shape-rendering='crispEdges'%3E%3Cpath fill='%238FD14F' d='M3 0h2v1h-2zM12 0h3v1h-3zM21 0h2v1h-2zM2 1h4v1h-4zM10 1h6v1h-6zM20 1h4v1h-4zM1 2h7v1h-7zM9 2h9v1h-9zM19 2h6v1h-6zM0 3h26v1h-26zM0 4h2v1h-2zM3 4h10v1h-10zM14 4h9v1h-9zM24 4h2v1h-2zM1 5h4v1h-4zM7 5h7v1h-7zM15 5h5v1h-5zM21 5h4v1h-4z'/%3E%3Cpath fill='%23D4F59C' d='M2 4h1v1h-1zM13 4h1v1h-1zM23 4h1v1h-1z'/%3E%3Cpath fill='%234F9A2F' d='M0 5h1v1h-1zM5 5h2v1h-2zM14 5h1v1h-1zM20 5h1v1h-1zM25 5h1v1h-1zM1 6h1v1h-1zM6 6h2v1h-2zM13 6h1v1h-1zM20 6h1v1h-1z'/%3E%3Cpath fill='%238FD14F' d='M2 6h1v1h-1zM14 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM14 7h1v1h-1zM21 7h1v1h-1z'/%3E%3Cpath fill='%23D4F59C' d='M8 6h1v1h-1zM23 6h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM14 9h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 78px 30px repeat-x;
+}
+[data-season="halloween"] .xmas-snowlip[data-deco="snow-holly"]::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%235a3418' d='M4 0h1v1h-1z'/%3E%3Cpath fill='%235d7a3a' d='M5 0h1v1h-1z'/%3E%3Cpath fill='%23b8561a' d='M2 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2z'/%3E%3Cpath fill='%23e8822d' d='M3 1h3v1h-3zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1z'/%3E%3Cpath fill='%23f2c94c' d='M3 2h1v1h-1zM5 2h1v1h-1zM3 3h3v1h-3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+[data-season="halloween"] .xmas-snowlip[data-deco="snow-bauble"]::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath fill='%238f8a99' d='M2 0h1v1h-1zM2 1h1v1h-1z'/%3E%3Cpath fill='%235a3a8a' d='M0 2h1v1h-1zM4 2h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1z'/%3E%3Cpath fill='%238a5cc2' d='M2 2h1v1h-1zM1 3h3v1h-3zM2 4h1v1h-1zM1 5h3v1h-3z'/%3E%3Cpath fill='%23f2c94c' d='M1 4h1v1h-1zM3 4h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* ---- La vía de Clawd en teléfono y tablet: rayas moradas, naranjas y verdes con bombillas de Halloween ---- */
+[data-season="halloween"] [data-route-rail] .route-base,
+[data-season="halloween"] [data-route-track] .route-base {
+  border-color: transparent;
+  border-style: solid;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-35deg, #3a2a4e 0 7px, #e8822d 7px 11px, #3a2a4e 11px 18px, #8fd14f 18px 22px) border-box;
+}
+[data-season="halloween"] [data-route-rail] .route-base::after,
+[data-season="halloween"] [data-route-track] .route-base::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+[data-season="halloween"] [data-route-rail] .route-base {
+  left: -4px;
+  border-left-width: 8px;
+}
+[data-season="halloween"] [data-route-rail] .route-base::after {
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  width: 20px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2056%27%20shape-rendering=%27crispEdges%27%3E%3Crect%20x=%275%27%20y=%275%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%271%27%20y=%274%27%20width=%274%27%20height=%274%27%20fill=%27%23E8822D%27/%3E%3Crect%20x=%271%27%20y=%277%27%20width=%274%27%20height=%271%27%20fill=%27%23B8561A%27/%3E%3Crect%20x=%272%27%20y=%275%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2714%27%20y=%2719%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2715%27%20y=%2718%27%20width=%274%27%20height=%274%27%20fill=%27%238A5CC2%27/%3E%3Crect%20x=%2715%27%20y=%2721%27%20width=%274%27%20height=%271%27%20fill=%27%235A3A8A%27/%3E%3Crect%20x=%2716%27%20y=%2719%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%275%27%20y=%2733%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%271%27%20y=%2732%27%20width=%274%27%20height=%274%27%20fill=%27%238FD14F%27/%3E%3Crect%20x=%271%27%20y=%2735%27%20width=%274%27%20height=%271%27%20fill=%27%234F9A2F%27/%3E%3Crect%20x=%272%27%20y=%2733%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2714%27%20y=%2747%27%20width=%271%27%20height=%272%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2715%27%20y=%2746%27%20width=%274%27%20height=%274%27%20fill=%27%23F2C94C%27/%3E%3Crect%20x=%2715%27%20y=%2749%27%20width=%274%27%20height=%271%27%20fill=%27%23C9952A%27/%3E%3Crect%20x=%2716%27%20y=%2747%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3C/svg%3E") 0 0 / 20px 56px repeat-y;
+}
+[data-season="halloween"] [data-route-track] .route-base {
+  top: -4px;
+  border-top-width: 8px;
+}
+[data-season="halloween"] [data-route-track] .route-base::after {
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2056%2020%27%20shape-rendering=%27crispEdges%27%3E%3Crect%20x=%275%27%20y=%275%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%274%27%20y=%271%27%20width=%274%27%20height=%274%27%20fill=%27%23E8822D%27/%3E%3Crect%20x=%277%27%20y=%271%27%20width=%271%27%20height=%274%27%20fill=%27%23B8561A%27/%3E%3Crect%20x=%275%27%20y=%272%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2719%27%20y=%2714%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2718%27%20y=%2715%27%20width=%274%27%20height=%274%27%20fill=%27%238A5CC2%27/%3E%3Crect%20x=%2721%27%20y=%2715%27%20width=%271%27%20height=%274%27%20fill=%27%235A3A8A%27/%3E%3Crect%20x=%2719%27%20y=%2716%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2733%27%20y=%275%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2732%27%20y=%271%27%20width=%274%27%20height=%274%27%20fill=%27%238FD14F%27/%3E%3Crect%20x=%2735%27%20y=%271%27%20width=%271%27%20height=%274%27%20fill=%27%234F9A2F%27/%3E%3Crect%20x=%2733%27%20y=%272%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3Crect%20x=%2747%27%20y=%2714%27%20width=%272%27%20height=%271%27%20fill=%27%238c8578%27/%3E%3Crect%20x=%2746%27%20y=%2715%27%20width=%274%27%20height=%274%27%20fill=%27%23F2C94C%27/%3E%3Crect%20x=%2749%27%20y=%2715%27%20width=%271%27%20height=%274%27%20fill=%27%23C9952A%27/%3E%3Crect%20x=%2747%27%20y=%2716%27%20width=%271%27%20height=%271%27%20fill=%27%23fff6dc%27/%3E%3C/svg%3E") 0 0 / 56px 20px repeat-x;
+}
+[data-season="halloween"] [data-route-rail] .route-fill {
+  left: -4px;
+  width: 8px;
+  background: linear-gradient(90deg, #b8573a, #e8956f 35%, #d97757 65%, #b8573a);
+}
+[data-season="halloween"] [data-route-track] .route-fill {
+  top: -4px;
+  height: 8px;
+  background: linear-gradient(180deg, #e8956f, #d97757 40%, #b8573a);
+}
+
+/* ---- Movimiento reducido: todo quieto (salvo que el visitante active el movimiento desde Buddy) ---- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-season="halloween"]:not(.motion-ok) section > div > .eyebrow + h2::before,
+  html[data-season="halloween"]:not(.motion-ok) #contact-title::after,
+  html[data-season="halloween"]:not(.motion-ok) #proyectos::before,
+  html[data-season="halloween"]:not(.motion-ok) #contacto::before,
+  html[data-season="halloween"]:not(.motion-ok) #contacto::after {
+    animation: none;
+  }
+}
+
+/* ---- Lo que flota por la página con Halloween y con Normal (ThemeDrift): estas reglas valen para los dos ---- */
+.theme-drift { display: none; }
+html[data-deco="halloween"] .theme-drift,
+html[data-deco="normal"] .theme-drift {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Alto de la vista grande (sin barras del navegador): el lienzo no cambia de tamaño cuando Safari las esconde. */
+  height: 100lvh;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  animation: xmas-snow-in 1.2s ease-out both;
+}
+html[data-deco="halloween"] .theme-drift canvas,
+html[data-deco="normal"] .theme-drift canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Guirnalda bajo la isla (XmasDecor): bombillas naranjas, moradas, verdes y ámbar ---- */
+html[data-deco="halloween"] .hw-orange { color: #e8822d; }
+html[data-deco="halloween"] .hw-purple { color: #a77be0; }
+html[data-deco="halloween"] .hw-green { color: #8fd14f; }
+html[data-deco="halloween"] .hw-amber { color: #f2c94c; }

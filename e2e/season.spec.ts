@@ -9,6 +9,7 @@ test.describe("Temporada navideña", () => {
 
     await expect(page.locator("img.clawd-img").first()).toHaveCSS("background-image", "none");
     await expect(page.locator("html")).not.toHaveAttribute("data-season");
+    await expect(page.locator("html")).toHaveAttribute("data-deco", "normal");
     await expect(page.locator("#favicon")).toHaveAttribute("href", "./favicon.svg");
   });
 
@@ -32,15 +33,16 @@ test.describe("Temporada navideña", () => {
     await expect.poll(() => bg("contacto", "::after")).toMatch(/data:image\/svg\+xml/);
   });
 
-  test("en junio las secciones no llevan adornos", async ({ page }) => {
+  // Fuera de noviembre y diciembre (y de octubre) manda la decoración Normal: también decora cada sección, sin nieve.
+  test("en junio cada sección lleva el adorno de la decoración Normal", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await page.goto("./");
 
     const bg = (id: string, pseudo: string) => page.locator(`#${id}`).evaluate((el, p) => getComputedStyle(el, p).backgroundImage, pseudo);
     for (const id of ["sobre-mi", "stack", "proyectos", "contacto"]) {
-      await expect.poll(() => bg(id, "::before")).toBe("none");
+      await expect.poll(() => bg(id, "::before")).toMatch(/data:image\/svg\+xml/);
     }
-    await expect.poll(() => bg("contacto", "::after")).toBe("none");
+    await expect.poll(() => bg("contacto", "::after")).toMatch(/data:image\/svg\+xml/);
   });
 });
 
@@ -193,11 +195,16 @@ test.describe("Detalle navideño de cada proyecto", () => {
     expect(await page.locator("#proyectos > ul").evaluate((ul) => parseFloat(getComputedStyle(ul).rowGap))).toBeGreaterThan(30);
   });
 
-  test("en junio las tarjetas no llevan decoración", async ({ page }) => {
+  test("en junio las tarjetas llevan los adornos de la decoración Normal, sin tapar botones ni enlaces", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await page.goto("./");
-    await expect(page.locator("#proyectos li[id^=proyecto-]").first()).toBeAttached();
-    await expect(page.locator(".xmas-deco")).toHaveCount(0);
+    const cards = page.locator("#proyectos li[id^=proyecto-]");
+    await expect(cards.first()).toBeAttached();
+    const decos = page.locator("#proyectos .xmas-deco");
+    expect(await decos.count()).toBeGreaterThanOrEqual(await cards.count());
+    await expect(page.locator('#proyectos .xmas-deco[data-theme="normal"]').first()).toBeAttached();
+    await expect(page.locator('.xmas-deco:not([data-theme="normal"])')).toHaveCount(0);
+    await expect(decos.first()).toHaveCSS("pointer-events", "none");
   });
 });
 
@@ -261,13 +268,14 @@ test.describe("Navidad de «Sobre mí» hacia abajo", () => {
     await expect(snow).toHaveCSS("pointer-events", "none");
   });
 
-  test("en junio no hay nevada ni adornos", async ({ page }) => {
+  test("en junio no nieva: la decoración Normal trae su propio fondo de luciérnagas y pétalos", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await page.goto("./");
     await page.locator("#stack").scrollIntoViewIfNeeded();
     await expect(page.locator(".xmas-page-snow")).toHaveCount(0);
     await expect(page.locator(".xmas-hero-snow")).toHaveCount(0);
-    await expect(page.locator("#stack .xmas-snowlip").first()).toBeHidden();
+    await expect(page.locator('.theme-drift[data-theme="normal"]')).toHaveCount(1);
+    await expect(page.locator(".theme-drift")).toHaveCSS("pointer-events", "none");
   });
 });
 

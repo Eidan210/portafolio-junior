@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useBuddyMotion } from "@/buddy/BuddyProvider";
-import { isChristmasSeason } from "@/lib/season";
+import { isXmasDeco } from "@/lib/season";
 import { HERO_SNOW, createSnowPainter } from "@/lib/snow-canvas";
 import type { SnowLayerSpec } from "@/lib/snow-canvas";
 
@@ -84,7 +84,7 @@ export function SnowCanvas({ specs, originX, active, still, className }: Props) 
  * vista y mientras la escena 3D tapa la ventana entera (`html[data-scene-covered]`).
  */
 export function HeroSnow() {
-  const season = isChristmasSeason();
+  const season = isXmasDeco();
   const { reducedMotion } = useBuddyMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);

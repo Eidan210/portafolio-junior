@@ -47,6 +47,7 @@ import { lang, switchLang } from "@/i18n/lang";
 import { stationNumber } from "@/buddy/stations";
 import { NavParachute } from "@/components/NavParachute";
 import { IslandNote } from "@/components/IslandNote";
+import { ThemePicker } from "@/components/ThemePicker";
 import type { NoteShape } from "@/components/IslandNote";
 import { socialAria, useSocialLinks } from "@/components/social";
 import type { SocialLink } from "@/components/social";
@@ -461,7 +462,7 @@ export function Nav() {
         className="island"
         data-shape={shape}
         data-nav={navState}
-        data-note={note === "note-wide" ? "wide" : undefined}
+        data-note={note === "note-wide" ? "wide" : note === "note-panel" ? "panel" : undefined}
         data-born={born ? "" : undefined}
         onPointerMove={(e) => {
           // Foco del cursor (island.css): solo con ratón y sin pasar por React, para no pintar el menú en cada movimiento.
@@ -662,6 +663,7 @@ export function Nav() {
                             <Download className="size-4" aria-hidden="true" /> {navCopy.cv}
                           </a>
                         </div>
+                        <ThemePicker section={activeSection} onPick={() => close()} />
                         <div className="island-foot">
                           <SocialPills links={rowLinks} />
                           <IslandClock />
@@ -681,6 +683,7 @@ export function Nav() {
                         >
                           <Route className="size-4" aria-hidden="true" /> {navCopy.tourAria}
                         </button>
+                        <ThemePicker section={activeSection} onPick={() => close()} />
                       </div>
                     )}
                   </motion.div>

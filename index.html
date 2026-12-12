@@ -27,14 +27,29 @@
     <meta name="twitter:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
 
     <link id="favicon" rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <!-- Temporada navideña (1 nov – 31 dic, hora local): la misma regla que src/lib/season.ts. Va justo después del
-         favicon, para cambiarlo antes de que el navegador lo pida, y el atributo queda listo en el primer pintado. -->
+    <!-- Decoración (Navidad, Halloween o Normal): la misma regla que src/lib/season.ts. La de ?deco= o la elegida en la isla;
+         si no, la de la fecha local (octubre Halloween, noviembre y diciembre Navidad). Va justo después del favicon,
+         para cambiarlo antes de que el navegador lo pida, y los atributos quedan listos en el primer pintado. -->
     <script>
       (function () {
-        var month = new Date().getMonth(); // 0 = enero
-        if (month !== 10 && month !== 11) return;
-        document.documentElement.setAttribute("data-season", "xmas");
-        document.getElementById("favicon").setAttribute("href", "./favicon-xmas.svg");
+        var ok = function (d) {
+          return d === "xmas" || d === "halloween" || d === "normal";
+        };
+        // ?deco=halloween en la dirección la elige y la recuerda: así se puede compartir un enlace con cada tema.
+        var deco = new URLSearchParams(location.search).get("deco");
+        try {
+          if (ok(deco)) localStorage.setItem("portafolio.deco", deco);
+          else deco = localStorage.getItem("portafolio.deco");
+        } catch (e) {}
+        if (!ok(deco)) {
+          var month = new Date().getMonth(); // 0 = enero
+          deco = month === 10 || month === 11 ? "xmas" : month === 9 ? "halloween" : "normal";
+        }
+        var html = document.documentElement;
+        html.setAttribute("data-deco", deco);
+        if (deco === "normal") return;
+        html.setAttribute("data-season", deco);
+        document.getElementById("favicon").setAttribute("href", "./favicon-" + deco + ".svg");
       })();
     </script>
   </head>

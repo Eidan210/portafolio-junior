@@ -40,7 +40,7 @@
   to { opacity: 1; }
 }
 
-[data-season="xmas"] .xmas-garland {
+html[data-deco] .xmas-garland {
   position: fixed;
   top: 4.5rem;
   left: 50%;
@@ -52,7 +52,7 @@
   pointer-events: none;
 }
 
-[data-season="xmas"] .xmas-cable {
+html[data-deco] .xmas-cable {
   fill: none;
   stroke: rgb(250 249 245 / 0.3);
   stroke-width: 1.5;
@@ -65,7 +65,7 @@
 [data-season="xmas"] .xmas-amber { color: var(--color-amber); }
 
 /* Halo tenue: da brillo sin `filter`, que sobre una capa tan ancha costaría caro. */
-[data-season="xmas"] .xmas-halo {
+html[data-deco] .xmas-halo {
   fill: currentColor;
   opacity: 0.22;
   /* Late con la bombilla: crece cuando está encendida y se encoge cuando se apaga. Hereda su fase (`animation-delay`). */
@@ -80,12 +80,12 @@
   50% { transform: scale(0.8); }
 }
 
-[data-season="xmas"] .xmas-lamp {
+html[data-deco] .xmas-lamp {
   fill: currentColor;
 }
 
 /* El parpadeo es la opacidad del grupo entero; la fase llega en `animation-delay` por bombilla. */
-[data-season="xmas"] .xmas-bulb {
+html[data-deco] .xmas-bulb {
   animation: xmas-twinkle 2.6s ease-in-out infinite;
 }
 
@@ -343,7 +343,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
  * empieza en otro punto, para que no parezcan cortadas con molde.
  */
 .xmas-snowlip { display: none; }
-[data-season="xmas"] .xmas-snowlip {
+html[data-deco] .xmas-snowlip {
   display: block;
   position: absolute;
   top: -12px;
@@ -351,47 +351,55 @@ html.route-lanes[data-season="xmas"] #stack::before {
   right: 0.9rem;
   height: 30px;
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23faf9f5' d='M3 0h2v1h-2zM12 0h3v1h-3zM21 0h2v1h-2zM2 1h4v1h-4zM10 1h6v1h-6zM20 1h4v1h-4zM1 2h7v1h-7zM9 2h9v1h-9zM19 2h6v1h-6zM0 3h26v1h-26zM0 4h2v1h-2zM3 4h10v1h-10zM14 4h9v1h-9zM24 4h2v1h-2zM1 5h4v1h-4zM7 5h7v1h-7zM15 5h5v1h-5zM21 5h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M2 4h1v1h-1zM13 4h1v1h-1zM23 4h1v1h-1z'/%3E%3Cpath fill='%23cfd9e6' d='M0 5h1v1h-1zM5 5h2v1h-2zM14 5h1v1h-1zM20 5h1v1h-1zM25 5h1v1h-1zM1 6h1v1h-1zM6 6h2v1h-2zM13 6h1v1h-1zM20 6h1v1h-1z'/%3E%3Cpath fill='%23bfe0f7' d='M2 6h1v1h-1zM14 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM14 7h1v1h-1zM21 7h1v1h-1z'/%3E%3Cpath fill='%23e8f5ff' d='M8 6h1v1h-1zM23 6h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM14 9h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 78px 30px repeat-x;
   image-rendering: pixelated;
 }
-[data-season="xmas"] li:nth-child(3n + 2) > .xmas-snowlip { background-position-x: -27px; }
-[data-season="xmas"] li:nth-child(3n) > .xmas-snowlip { background-position-x: -51px; }
+html[data-deco] li:nth-child(3n + 2) > .xmas-snowlip { background-position-x: -27px; }
+html[data-deco] li:nth-child(3n) > .xmas-snowlip { background-position-x: -51px; }
 /* Acebo en la esquina izquierda. */
-[data-season="xmas"] .xmas-snowlip[data-deco="snow-holly"]::before {
+html[data-deco] .xmas-snowlip[data-deco="snow-holly"]::before {
   content: "";
   position: absolute;
   left: -0.5rem;
   top: 1px;
   width: 27px;
   height: 15px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%237fb069' d='M1 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1z'/%3E%3Cpath fill='%234f8a3c' d='M2 0h1v1h-1zM6 0h1v1h-1zM1 1h3v1h-3zM5 1h3v1h-3zM1 2h2v1h-2zM6 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1z'/%3E%3Cpath fill='%23c62828' d='M3 2h3v1h-3zM3 3h1v1h-1zM5 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 /*
  * Una bola roja que se mece desde el cordel. Cuelga entre el icono y la etiqueta de categoría, por encima del nombre y sin rozarlo:
  * a la derecha tapaba las letras de la etiqueta.
  */
-[data-season="xmas"] .xmas-snowlip[data-deco="snow-bauble"]::after {
+html[data-deco] .xmas-snowlip[data-deco="snow-bauble"]::after {
   content: "";
   position: absolute;
   left: 3.85rem;
   top: 7px;
   width: 15px;
   height: 21px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23b0aea5' d='M2 0h1v1h-1zM2 1h1v1h-1zM1 2h3v1h-3z'/%3E%3Cpath fill='%23c62828' d='M0 3h1v1h-1zM2 3h2v1h-2zM0 4h4v1h-4zM0 5h3v1h-3z'/%3E%3Cpath fill='%23ffffff' d='M1 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1zM3 5h2v1h-2zM1 6h3v1h-3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   transform-origin: 50% 0;
   animation: xmas-dangle 2.8s ease-in-out infinite alternate;
 }
 
+/* Navidad: banco de nieve, acebo y bola roja (Halloween y Normal ponen los suyos en halloween.css y normal.css). */
+[data-season="xmas"] .xmas-snowlip {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23faf9f5' d='M3 0h2v1h-2zM12 0h3v1h-3zM21 0h2v1h-2zM2 1h4v1h-4zM10 1h6v1h-6zM20 1h4v1h-4zM1 2h7v1h-7zM9 2h9v1h-9zM19 2h6v1h-6zM0 3h26v1h-26zM0 4h2v1h-2zM3 4h10v1h-10zM14 4h9v1h-9zM24 4h2v1h-2zM1 5h4v1h-4zM7 5h7v1h-7zM15 5h5v1h-5zM21 5h4v1h-4z'/%3E%3Cpath fill='%23ffffff' d='M2 4h1v1h-1zM13 4h1v1h-1zM23 4h1v1h-1z'/%3E%3Cpath fill='%23cfd9e6' d='M0 5h1v1h-1zM5 5h2v1h-2zM14 5h1v1h-1zM20 5h1v1h-1zM25 5h1v1h-1zM1 6h1v1h-1zM6 6h2v1h-2zM13 6h1v1h-1zM20 6h1v1h-1z'/%3E%3Cpath fill='%23bfe0f7' d='M2 6h1v1h-1zM14 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM14 7h1v1h-1zM21 7h1v1h-1z'/%3E%3Cpath fill='%23e8f5ff' d='M8 6h1v1h-1zM23 6h1v1h-1zM7 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM21 8h1v1h-1zM14 9h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 78px 30px repeat-x;
+}
+[data-season="xmas"] .xmas-snowlip[data-deco="snow-holly"]::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'%3E%3Cpath fill='%237fb069' d='M1 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM8 1h1v1h-1z'/%3E%3Cpath fill='%234f8a3c' d='M2 0h1v1h-1zM6 0h1v1h-1zM1 1h3v1h-3zM5 1h3v1h-3zM1 2h2v1h-2zM6 2h2v1h-2zM2 3h1v1h-1zM6 3h1v1h-1z'/%3E%3Cpath fill='%23c62828' d='M3 2h3v1h-3zM3 3h1v1h-1zM5 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+[data-season="xmas"] .xmas-snowlip[data-deco="snow-bauble"]::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23b0aea5' d='M2 0h1v1h-1zM2 1h1v1h-1zM1 2h3v1h-3z'/%3E%3Cpath fill='%23c62828' d='M0 3h1v1h-1zM2 3h2v1h-2zM0 4h4v1h-4zM0 5h3v1h-3z'/%3E%3Cpath fill='%23ffffff' d='M1 3h1v1h-1z'/%3E%3Cpath fill='%238e1b1b' d='M4 3h1v1h-1zM4 4h1v1h-1zM3 5h2v1h-2zM1 6h3v1h-3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
 /* Las franjas del Stack van al ancho de la nieve, y las filas se separan un poco más para lo que sobresale por arriba. */
-[data-season="xmas"] #stack .xmas-deco {
+html[data-deco] #stack .xmas-deco {
   left: 0.9rem;
   right: 0.9rem;
   width: calc(100% - 1.8rem);
 }
-[data-season="xmas"] #stack ul { row-gap: 1.25rem; }
+html[data-deco] #stack ul { row-gap: 1.25rem; }
 
 /* «Sobre mí»: los adornos de los principios sobresalen por arriba; más aire entre filas para que no pisen la de encima. */
-[data-season="xmas"] #sobre-mi .principles { row-gap: 2.25rem; margin-top: 2.25rem; }
+html[data-deco] #sobre-mi .principles { row-gap: 2.25rem; margin-top: 2.25rem; }
 
 /* ---- Árbol de Navidad (XmasTree, de fondo en Proyectos) ---- */
 
@@ -725,7 +733,7 @@ html.route-lanes[data-season="xmas"] #stack::before {
  * los botones). El grupo `Reveal` de cada tarjeta es `relative`, así que cuelgan de él sin tapar a las vecinas: el
  * hueco entre filas es de 1.25 rem y lo más alto que sobresale (el regalo) son 1.5 rem sobre un margen vacío.
  */
-[data-season="xmas"] .xmas-deco {
+html[data-deco] .xmas-deco {
   position: absolute;
   z-index: 2;
   max-width: none;
@@ -734,51 +742,53 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 
 /* Franjas: a lo ancho del borde, dejando libre la curva de las esquinas (rounded-3xl = 1.5 rem). */
-[data-season="xmas"] .xmas-deco-snowcap,
-[data-season="xmas"] .xmas-deco-lights,
-[data-season="xmas"] .xmas-deco-branch,
-[data-season="xmas"] .xmas-deco-stars,
-[data-season="xmas"] .xmas-deco-icicles,
-[data-season="xmas"] .xmas-deco-ornaments {
+html[data-deco] .xmas-deco-snowcap,
+html[data-deco] .xmas-deco-lights,
+html[data-deco] .xmas-deco-branch,
+html[data-deco] .xmas-deco-stars,
+html[data-deco] .xmas-deco-icicles,
+html[data-deco] .xmas-deco-ornaments {
   right: 1.25rem;
   left: 1.25rem;
   width: calc(100% - 2.5rem);
 }
 
-[data-season="xmas"] .xmas-deco-snowcap { bottom: calc(100% - 15px); }
-[data-season="xmas"] .xmas-deco-lights { top: -2px; }
-[data-season="xmas"] .xmas-deco-branch { bottom: calc(100% - 10px); }
-[data-season="xmas"] .xmas-deco-stars { bottom: calc(100% - 3px); }
-[data-season="xmas"] .xmas-deco-icicles { top: -10px; }
-[data-season="xmas"] .xmas-deco-ornaments { bottom: calc(100% - 3px); }
+html[data-deco] .xmas-deco-snowcap { bottom: calc(100% - 15px); }
+html[data-deco] .xmas-deco-lights { top: -2px; }
+html[data-deco] .xmas-deco-branch { bottom: calc(100% - 10px); }
+html[data-deco] .xmas-deco-stars { bottom: calc(100% - 3px); }
+/* Los carámbanos: la cornisa (4 filas) queda sobre el borde y lo que cuelga entra poco en la tarjeta. */
+html[data-deco] .xmas-deco-icicles { top: -20px; }
+html[data-deco] #stack .xmas-deco-icicles { top: -12px; }
+html[data-deco] .xmas-deco-ornaments { bottom: calc(100% - 3px); }
 
 /*
  * Piezas sueltas en las esquinas (las cartas con terminal llevan su rótulo arriba a la derecha: no se tapa). Se anclan
  * por su base (`bottom`): cada una se apoya en el borde de la tarjeta y se mete unos px dentro, sea cual sea su alto.
  */
-[data-season="xmas"] .xmas-deco-holly { bottom: calc(100% - 16px); right: 1.1rem; }
-[data-season="xmas"] .xmas-deco-bow { bottom: calc(100% - 24px); right: 1rem; }
-[data-season="xmas"] .xmas-deco-cane { bottom: calc(100% - 18px); left: 42%; }
-[data-season="xmas"] .xmas-deco-flakes { bottom: calc(100% - 8px); right: 0.9rem; }
-[data-season="xmas"] .xmas-deco-pine { bottom: calc(100% - 4px); right: 1.5rem; }
-[data-season="xmas"] .xmas-deco-gift { bottom: calc(100% - 4px); right: 1.5rem; }
-[data-season="xmas"] .xmas-deco-bell { bottom: calc(100% - 6px); right: 1.25rem; }
-[data-season="xmas"] .xmas-deco-hat { bottom: calc(100% - 10px); left: -0.5rem; rotate: -10deg; }
+html[data-deco] .xmas-deco-holly { bottom: calc(100% - 16px); right: 1.1rem; }
+html[data-deco] .xmas-deco-bow { bottom: calc(100% - 24px); right: 1rem; }
+html[data-deco] .xmas-deco-cane { bottom: calc(100% - 18px); left: 42%; }
+html[data-deco] .xmas-deco-flakes { bottom: calc(100% - 8px); right: 0.9rem; }
+html[data-deco] .xmas-deco-pine { bottom: calc(100% - 4px); right: 1.5rem; }
+html[data-deco] .xmas-deco-gift { bottom: calc(100% - 4px); right: 1.5rem; }
+html[data-deco] .xmas-deco-bell { bottom: calc(100% - 6px); right: 1.25rem; }
+html[data-deco] .xmas-deco-hat { bottom: calc(100% - 10px); left: -0.5rem; rotate: -10deg; }
 
 /* Más aire entre filas de proyectos: lo que sobresale de cada tarjeta (hasta ~2.4 rem) no pisa la de arriba.
    Solo la lista de tarjetas (hija directa de la sección): las etiquetas de tecnologías de cada tarjeta también
    son una <ul> y con este hueco su última fila quedaba muy abajo y sola. */
-[data-season="xmas"] #proyectos > ul { row-gap: 2.75rem; }
+html[data-deco] #proyectos > ul { row-gap: 2.75rem; }
 
 /* Movimiento propio de cada pieza: apoyadas por la base, se mecen o saltan un poco, cada una a su ritmo. */
-[data-season="xmas"] .xmas-deco-pine { transform-origin: 50% 100%; animation: xmas-sway 4.2s ease-in-out infinite; }
-[data-season="xmas"] .xmas-deco-hat { transform-origin: 20% 100%; animation: xmas-sway 3.6s ease-in-out -1s infinite; }
-[data-season="xmas"] .xmas-deco-bow { transform-origin: 50% 100%; animation: xmas-sway 5s ease-in-out -2s infinite; }
-[data-season="xmas"] .xmas-deco-cane { transform-origin: 50% 100%; animation: xmas-sway 4.8s ease-in-out -0.5s infinite; }
-[data-season="xmas"] .xmas-deco-holly { transform-origin: 50% 100%; animation: xmas-breathe 3.4s ease-in-out infinite; }
-[data-season="xmas"] .xmas-deco-gift { transform-origin: 50% 100%; animation: xmas-hop 3.8s ease-in-out infinite; }
-[data-season="xmas"] .xmas-deco-bell { transform-origin: 50% 0%; animation: xmas-sway 3.2s ease-in-out -0.8s infinite; }
-[data-season="xmas"] .xmas-deco-stars { animation: xmas-twinkle 3s ease-in-out infinite; }
+html[data-deco] .xmas-deco-pine { transform-origin: 50% 100%; animation: xmas-sway 4.2s ease-in-out infinite; }
+html[data-deco] .xmas-deco-hat { transform-origin: 20% 100%; animation: xmas-sway 3.6s ease-in-out -1s infinite; }
+html[data-deco] .xmas-deco-bow { transform-origin: 50% 100%; animation: xmas-sway 5s ease-in-out -2s infinite; }
+html[data-deco] .xmas-deco-cane { transform-origin: 50% 100%; animation: xmas-sway 4.8s ease-in-out -0.5s infinite; }
+html[data-deco] .xmas-deco-holly { transform-origin: 50% 100%; animation: xmas-breathe 3.4s ease-in-out infinite; }
+html[data-deco] .xmas-deco-gift { transform-origin: 50% 100%; animation: xmas-hop 3.8s ease-in-out infinite; }
+html[data-deco] .xmas-deco-bell { transform-origin: 50% 0%; animation: xmas-sway 3.2s ease-in-out -0.8s infinite; }
+html[data-deco] .xmas-deco-stars { animation: xmas-twinkle 3s ease-in-out infinite; }
 
 @keyframes xmas-sway {
   0%, 100% { transform: rotate(-2.5deg); }
@@ -796,11 +806,13 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 
 /* Las luces parpadean en dos tandas a destiempo; los copos titilan. */
-[data-season="xmas"] .xmas-deco-lights.xmas-deco-a { animation: xmas-twinkle 2.4s ease-in-out infinite; }
-[data-season="xmas"] .xmas-deco-lights.xmas-deco-b { animation: xmas-twinkle 2.4s ease-in-out -1.2s infinite; }
-[data-season="xmas"] .xmas-deco-flakes { animation: xmas-twinkle 3.2s ease-in-out infinite; }
-[data-season="xmas"] .xmas-deco-snowcap.xmas-deco-a { animation: xmas-twinkle 2.8s ease-in-out infinite; }
-[data-season="xmas"] .xmas-deco-snowcap.xmas-deco-b { animation: xmas-twinkle 2.8s ease-in-out -1.4s infinite; }
+html[data-deco] .xmas-deco-lights.xmas-deco-a { animation: xmas-twinkle 2.4s ease-in-out infinite; }
+html[data-deco] .xmas-deco-lights.xmas-deco-b { animation: xmas-twinkle 2.4s ease-in-out -1.2s infinite; }
+html[data-deco] .xmas-deco-flakes { animation: xmas-twinkle 3.2s ease-in-out infinite; }
+html[data-deco] .xmas-deco-snowcap.xmas-deco-a { animation: xmas-twinkle 2.8s ease-in-out infinite; }
+html[data-deco] .xmas-deco-snowcap.xmas-deco-b { animation: xmas-twinkle 2.8s ease-in-out -1.4s infinite; }
+html[data-deco] .xmas-deco-icicles.xmas-deco-a { animation: xmas-twinkle 3.2s ease-in-out infinite; }
+html[data-deco] .xmas-deco-icicles.xmas-deco-b { animation: xmas-twinkle 3.2s ease-in-out -1.6s infinite; }
 
 /* ---- Movimiento reducido ---- */
 
@@ -815,9 +827,10 @@ html.route-lanes[data-season="xmas"] #stack::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-season="xmas"]:not(.motion-ok) .xmas-bulb,
+  html[data-deco]:not(.motion-ok) .xmas-bulb,
+  html[data-deco]:not(.motion-ok) .nm-flag,
   html[data-season="xmas"]:not(.motion-ok) #contact-title::after,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-halo,
+  html[data-deco]:not(.motion-ok) .xmas-halo,
   html[data-season="xmas"]:not(.motion-ok) #stack::before,
   html[data-season="xmas"]:not(.motion-ok) #proyectos::before,
   html[data-season="xmas"]:not(.motion-ok) .xmas-tree-body,
@@ -825,18 +838,19 @@ html.route-lanes[data-season="xmas"] #stack::before {
   html[data-season="xmas"]:not(.motion-ok) .xmas-tree-halo,
   html[data-season="xmas"]:not(.motion-ok) .xmas-light,
   html[data-season="xmas"]:not(.motion-ok) .xmas-route-bauble,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-snowlip::after,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-lights,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-snowcap,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-flakes,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-pine,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-hat,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-bow,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-cane,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-holly,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-gift,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-bell,
-  html[data-season="xmas"]:not(.motion-ok) .xmas-deco-stars,
+  html[data-deco]:not(.motion-ok) .xmas-snowlip::after,
+  html[data-deco]:not(.motion-ok) .xmas-deco-lights,
+  html[data-deco]:not(.motion-ok) .xmas-deco-snowcap,
+  html[data-deco]:not(.motion-ok) .xmas-deco-icicles,
+  html[data-deco]:not(.motion-ok) .xmas-deco-flakes,
+  html[data-deco]:not(.motion-ok) .xmas-deco-pine,
+  html[data-deco]:not(.motion-ok) .xmas-deco-hat,
+  html[data-deco]:not(.motion-ok) .xmas-deco-bow,
+  html[data-deco]:not(.motion-ok) .xmas-deco-cane,
+  html[data-deco]:not(.motion-ok) .xmas-deco-holly,
+  html[data-deco]:not(.motion-ok) .xmas-deco-gift,
+  html[data-deco]:not(.motion-ok) .xmas-deco-bell,
+  html[data-deco]:not(.motion-ok) .xmas-deco-stars,
   html[data-season="xmas"]:not(.motion-ok) .xmas-flake,
   html[data-season="xmas"]:not(.motion-ok) .xmas-snowman-hop,
   html[data-season="xmas"]:not(.motion-ok) .xmas-lon-a,

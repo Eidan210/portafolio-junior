@@ -10,7 +10,7 @@
  */
 import { useId } from "react";
 import { pathsByColor } from "@/lib/pixel-svg";
-import { isChristmasSeason } from "@/lib/season";
+import { isXmasDeco } from "@/lib/season";
 
 const W = 23;
 const H = 30;
@@ -147,7 +147,7 @@ const LIGHT_PATHS = Object.keys(LIGHTS).map((group) => ({
 export function XmasTree({ className = "", backdrop = false }: { className?: string; backdrop?: boolean }) {
   // Un id propio por instancia: con dos árboles en la página, un id fijo del degradado quedaría duplicado.
   const glow = `xmas-tree-glow-${useId().replace(/\W/g, "")}`;
-  if (!isChristmasSeason()) return null;
+  if (!isXmasDeco()) return null;
   // Pura decoración: sin texto ni función, así que se oculta a los lectores de pantalla.
   return (
     <svg className={`xmas-tree${backdrop ? " xmas-tree-backdrop" : ""} ${className}`} viewBox={`0 0 ${W} ${H}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">

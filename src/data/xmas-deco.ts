@@ -26,13 +26,13 @@ export type DecoKind = "snowcap" | "lights" | "holly" | "bow" | "cane" | "branch
 export type DecoLayer = { grid: readonly string[]; /** Clase extra, p. ej. para desfasar un parpadeo. */ cls?: string };
 export type Deco = { mode: "strip" | "piece"; layers: readonly DecoLayer[] };
 
-const rows = (...r: string[]) => r;
+export const rows = (...r: string[]) => r;
 
-function canvas(w: number, h: number): string[][] {
+export function canvas(w: number, h: number): string[][] {
   return Array.from({ length: h }, () => Array<string>(w).fill("."));
 }
 
-function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
+export function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
   sprite.forEach((row, dy) => {
     [...row].forEach((ch, dx) => {
       if (ch !== "." && c[y + dy]?.[x + dx] !== undefined) c[y + dy]![x + dx] = ch;
@@ -40,7 +40,7 @@ function put(c: string[][], x: number, y: number, sprite: readonly string[]) {
   });
 }
 
-const join = (c: string[][]) => c.map((r) => r.join(""));
+export const join = (c: string[][]) => c.map((r) => r.join(""));
 
 /** Adorno de 4×4 celdas con su tapa gris: `base` y `dark` son letras de la paleta. */
 const bauble = (base: string, dark: string) => rows(".ss.", `${base}W${base}${dark}`, `${base}${base}${base}${dark}`, `.${dark}${dark}.`);
@@ -89,6 +89,37 @@ function snowSparkles(set: 0 | 1): string[] {
   const spots = set === 0 ? [6, 21, 36] : [14, 29];
   const cross = rows(".Q.", "QQQ", ".Q.");
   spots.forEach((x) => put(c, x, 0, cross));
+  return join(c);
+}
+
+const ICE_COLS = 24;
+const ICE_ROWS = 8;
+
+/**
+ * Cornisa de nieve (filas 0–3, montones de alto irregular con sombra debajo) y carámbanos que cuelgan de ella
+ * (filas 4–7): grandes, medianos y pequeños, con la luz a la izquierda y la punta en azul oscuro. Perfil fijo.
+ */
+function iciclesTile(): string[] {
+  const c = canvas(ICE_COLS, ICE_ROWS);
+  const heights = [1, 2, 3, 3, 4, 3, 2, 2, 2, 3, 4, 4, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 2, 1];
+  heights.forEach((h, x) => {
+    for (let y = 4 - h; y < 4; y++) c[y]![x] = y === 3 ? "S" : "W";
+  });
+  const big = rows("WWB", "QBb", ".B.", ".b.");
+  const mid = rows("WB", "QB", ".b");
+  const small = rows("B", "b");
+  for (const [x, sprite] of [[1, big], [6, small], [9, mid], [13, big], [18, small], [20, mid]] as const) put(c, x, 4, sprite);
+  return join(c);
+}
+
+/**
+ * Brillos blancos sobre los carámbanos, en dos tandas que titilan a destiempo. Sin cruces sobre la nieve: al
+ * desvanecerse fuera de ella se veían como motas grises.
+ */
+function icicleGlints(set: 0 | 1): string[] {
+  const c = canvas(ICE_COLS, ICE_ROWS);
+  const spots: readonly (readonly [number, number])[] = set === 0 ? [[14, 6], [21, 5], [6, 4]] : [[2, 6], [10, 5], [18, 4]];
+  for (const [x, y] of spots) c[y]![x] = "W";
   return join(c);
 }
 
@@ -185,10 +216,14 @@ export const DECOS: Record<DecoKind, Deco> = {
       },
     ],
   },
-  // Nieve sobre el borde de la que cuelgan carámbanos cortos (12×5).
+  // Una cornisa de nieve con carámbanos de varios largos que brillan a ratos (24×8).
   icicles: {
     mode: "strip",
-    layers: [{ grid: rows("WWWWWWWWWWWW", "WWWWWWWWWWWW", "WBWWBWWWBWBW", ".B..B...B.B.", ".b......b...") }],
+    layers: [
+      { grid: iciclesTile() },
+      { grid: icicleGlints(0), cls: "xmas-deco-a" },
+      { grid: icicleGlints(1), cls: "xmas-deco-b" },
+    ],
   },
   // El gorro de Buddy, en la esquina.
   hat: {

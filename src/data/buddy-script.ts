@@ -6,7 +6,7 @@
 import { projects } from "@/data/projects";
 import { techsInUse } from "@/data/skills";
 import { pick } from "@/i18n/lang";
-import { isChristmasSeason } from "@/lib/season";
+import { isHalloweenDeco, isXmasDeco } from "@/lib/season";
 import { en } from "@/data/en/buddy-script";
 import type { BuddyMood, FaqEntry, SectionId } from "@/lib/types";
 
@@ -150,14 +150,23 @@ const es = {
     "Sigo aquí. Haz clic en mí si necesitas algo.",
     "¿Sabías que este portafolio respeta prefers-reduced-motion? Eidan cuida esos detalles.",
     "Psst… varios proyectos se pueden probar desde su tarjeta: terminales en vivo y demos, sin salir del portafolio.",
-    // Solo en temporada (noviembre y diciembre): tres frases navideñas más. Fuera de ella, la lista queda igual.
-    ...(isChristmasSeason()
+    // Tres frases más según la decoración elegida (Navidad, Halloween o Normal).
+    ...(isXmasDeco()
       ? [
           "¡Feliz temporada! Mi gorro de Papá Noel ya está en modo fiesta. 🎅",
           "Luces, nieve y un portafolio listo para la temporada. ¡Felices fiestas! 🎄",
           "Que estas fiestas te traigan buen código y mejores descansos. 🎁",
         ]
-      : []),
+      : isHalloweenDeco()
+        ? [
+            "Mi sombrero de bruja viene con hechizo incluido: cero bugs esta noche. 🎃",
+            "No te asustes: las arañas de aquí solo tejen redes de componentes. 🕷️",
+            "¿Truco o trato? El trato es que todos los proyectos se pueden probar desde su tarjeta. 🦇",
+          ]
+        : [
+            "La decoración Normal trae luciérnagas, pétalos y un patito de goma escondido entre las tarjetas. 🦆",
+            "¿Ves las luciérnagas del fondo? Puedes cambiar a Navidad o Halloween desde la isla de arriba.",
+          ]),
   ] as readonly string[],
 
   /** Al completar las 5 paradas de la ruta. */

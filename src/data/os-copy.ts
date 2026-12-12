@@ -241,6 +241,8 @@ const es = {
     shortcuts: "Atajos de teclado",
     wallpaper: "Fondo de pantalla",
     wallpaperHint: "Cada paisaje tiene su versión de día y de noche, que sigue a la apariencia.",
+    deco: "Decoración",
+    decoHint: "Navidad, Halloween o Normal en todo el portafolio. Cambiarla recarga la página.",
   },
 
   /** Terminal: rótulos y respuestas. El motor construye el resto con los datos de Eidan. */

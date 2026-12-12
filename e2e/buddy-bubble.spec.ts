@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { projects } from "../src/data/projects";
+import { buddyUiCopy, projectsCopy } from "../src/data/ui";
 
 test("en el móvil los comentarios de Buddy salen en la isla: cerrarlos con el puntero encima no deja la pausa pegada y con hover no se retiran", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "movil");
@@ -73,4 +75,38 @@ test("en el móvil lo que pide el visitante (tocar una tecnología) también sal
   await expect(note).toContainText("Claude");
   // La tarjeta de abajo no repite el comentario.
   await expect(page.locator('[data-route-bubble] [aria-label="Mensaje de Buddy"]')).toHaveCount(0);
+});
+
+test("en el móvil «¿Qué dice Buddy?» y el menú de Clawd también salen arriba, en la isla, con volver, silenciar y cerrar", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "movil");
+  const [first] = projects;
+  if (!first) throw new Error("hace falta un proyecto");
+
+  await page.goto(`./#proyecto-${first.id}`);
+  const card = page.locator(`#proyecto-${first.id}`);
+  await expect(card).toBeInViewport();
+  const island = page.locator(".island");
+  const panel = island.getByRole("region", { name: buddyUiCopy.messageAria });
+  // Si ya salió un comentario automático, se descarta para que el explicador sea lo único abierto.
+  if (await panel.isVisible()) await panel.getByRole("button", { name: buddyUiCopy.closeAria }).click();
+
+  await card.getByRole("button", { name: projectsCopy.whatBuddySays }).click();
+  await expect(panel.getByRole("paragraph").filter({ hasText: first.buddy.challenge })).toBeVisible();
+  await expect(island).toHaveAttribute("data-note", "panel");
+  // Abajo no queda ninguna tarjeta: todo lo dice la isla.
+  await expect(page.locator("[data-route-bubble]")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: buddyUiCopy.messageAria })).toHaveCount(1);
+  // La isla no tapa el carril ni sale de la pantalla: cabe arriba y su contenido se desplaza dentro.
+  const box = (await panel.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+
+  // Volver lleva al menú de Clawd, en la misma isla.
+  await panel.getByRole("button", { name: buddyUiCopy.backToOptionsAria }).click();
+  await expect(panel.getByText(buddyUiCopy.helpTitle)).toBeVisible();
+  await expect(panel.getByRole("button", { name: buddyUiCopy.backToOptionsAria })).toHaveCount(0);
+
+  await panel.getByRole("button", { name: buddyUiCopy.closeAria }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(island).toHaveAttribute("data-shape", "nav");
 });

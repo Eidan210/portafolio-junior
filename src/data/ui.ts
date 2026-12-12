@@ -200,6 +200,16 @@ const es = {
     /** Aviso de Buddy dentro de la isla: abre su menú, donde también se silencian los comentarios. */
     chatAria: "Hablar con Buddy",
   },
+  /** Selector de decoración de la isla (Navidad, Halloween o Normal). Cambiarla recarga la página en la misma sección. */
+  decoCopy: {
+    label: "Decoración",
+    groupAria: "Decoración del portafolio",
+    xmas: "Navidad",
+    halloween: "Halloween",
+    normal: "Normal",
+    /** Lo que se oye al elegir una: la página se recarga. */
+    switchAria: (name: string) => `Decoración ${name}: recarga la página`,
+  },
   /** Barra de tareas del inicio. */
   dockCopy: {
     aria: "Barra de tareas: ventanas y enlaces",
@@ -429,6 +439,7 @@ export const {
   heroCopy,
   sceneCopy,
   islandCopy,
+  decoCopy,
   dockCopy,
   aboutCopy,
   idCardCopy,
