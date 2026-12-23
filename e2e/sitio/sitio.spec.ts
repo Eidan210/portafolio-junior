@@ -62,22 +62,21 @@ async function anotarCuenta(page: Page) {
     }).observe(fija, { attributes: true, attributeFilter: ["data-cuenta"] });
     Object.assign(window, { vistos });
   });
-  return () => page.evaluate(() => (window as unknown as { vistos: { n: string; ms: number }[] }).vistos.splice(0));
+  // El último número se da por visto cuando se quita, así todos llevan su duración.
+  return () => page.evaluate(() => (window as unknown as { vistos: { n: string; ms: number }[] }).vistos.filter((v) => v.ms > 0));
 }
 
 test("cada charla empieza con 3, 2, 1 el tiempo suficiente para verlo", async ({ page }) => {
   await page.goto("./");
   const cuenta = await anotarCuenta(page);
   await page.evaluate(() => document.querySelector("#proyectos")!.scrollIntoView({ behavior: "instant" }));
-  await expect(page.locator("#fija")).toHaveAttribute("data-cuenta", "1", { timeout: 20_000 });
-  await expect(page.locator("#fija")).not.toHaveAttribute("data-cuenta", /./);
-  const primera = await cuenta();
-  expect(primera.map((v) => v.n)).toEqual(["3", "2", "1"]);
-  for (const v of primera) expect(v.ms).toBeGreaterThan(400);
+  await expect.poll(async () => (await cuenta()).map((v) => v.n).join(" "), { timeout: 30_000 }).toBe("3 2 1");
   // Y otra vez en el cambio de proyecto, no solo al abrir.
   await page.locator('.quien[data-i="1"]').click();
   await expect(page.locator("#infoP h3")).toHaveText("CampusTech Hub");
-  expect((await cuenta()).map((v) => v.n)).toEqual(["3", "2", "1"]);
+  const vistos = await cuenta();
+  expect(vistos.map((v) => v.n).join(" ")).toBe("3 2 1 3 2 1");
+  for (const v of vistos) expect(v.ms).toBeGreaterThan(400);
 });
 
 test("la sala cambia de charla y abre el caso de estudio", async ({ page }) => {
