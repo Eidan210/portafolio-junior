@@ -7,6 +7,7 @@
  * formas suaves a partir de las partes que `clawdShape.ts` lee del sprite.
  */
 import { analyzeClawd } from "@/scene/clawdShape";
+import githubStats from "@/data/github-stats.json" with { type: "json" };
 import type { Cell } from "@/scene/ctx";
 
 export type ScreenKind = "monitor" | "tablet";
@@ -21,7 +22,7 @@ const MONITOR_LINES: readonly (readonly [string, string])[] = [
   ["#d97757", "const eidan = {"],
   ["#9fd28a", '  rol: "Dev Junior",'],
   ["#8ab4f8", '  base: "Floridablanca",'],
-  ["#9fd28a", "  repos: 25,"],
+  ["#9fd28a", `  repos: ${githubStats.repos},`],
   ["#8ab4f8", '  ingles: "B2 → C1",'],
   ["#9fd28a", "  disponible: true,"],
   ["#d97757", "} satisfies Dev;"],

@@ -1,0 +1,190 @@
+// Portada: carga la escena 3D, el gesto de girar, la noche, el vuelo hacia Eidan OS y lo que hay al bajar.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/silkscreen";
+import "./estilos.css";
+import "./secciones.css";
+import "./os.css";
+import { datos, extra } from "./datos";
+import { escena3d } from "./escena3d.js";
+import { $, $$, clamp, quieto, esCelular } from "./util.js";
+import { montarCarnet } from "./carnet.js";
+import { montarObra } from "./obra.js";
+import { crearOS } from "./os.js";
+import { montarEleccion } from "./eleccion.js";
+import { montarSobre, montarRuta, montarNav } from "./camino.js";
+import { montarTeclado } from "./teclado.js";
+import { montarConsola } from "./consola.js";
+import { montarContacto } from "./contacto.js";
+
+const raiz = document.documentElement, portada = $("#inicio"), lienzo = $("#escena");
+for (const el of $$("[data-t]")) el.textContent = datos.profile[el.dataset.t] ?? "";
+$("#aLinkedin").href = datos.profile.linkedin;
+
+/* ---------- escena ---------- */
+let mundo = null, noche = true, visible = true, volando = false, tapada = false;
+const zonas = { monitor: $("#zMonitor"), tablet: $("#zTablet") };
+const movil = esCelular() || matchMedia("(pointer:coarse)").matches;
+$("#pista").textContent = movil ? "Gira la escena con el dedo. Toca el monitor para entrar." : "Arrastra para girar la escena. Pulsa el monitor para entrar.";
+const ETAPA = { sprites: "Llamando a Buddy", world: "Sembrando el prado", desk: "Montando el escritorio", ready: "Encendiendo las luces" };
+const activar = () => mundo?.setActive(visible && !document.hidden && (!tapada || volando));
+
+async function cargarEscena() {
+  if (!escena3d()) return sinEscena("");
+  const { createWorld } = await import("./mundo");
+  const mes = new Date().getMonth(), navidad = mes === 10 || mes === 11;
+  mundo = await createWorld({
+    canvas: lienzo, base: "./", quality: "alta", movil, xmas: navidad, hat: navidad ? "santa-hat" : null, still: quieto, night: noche,
+    onProgress: (p, e) => { $("#cargaBarra").style.transform = `scaleX(${p})`; $("#cargaTexto").textContent = ETAPA[e] ?? ""; },
+    onProject: (pts) => { for (const id in zonas) zonas[id].style.transform = `translate(${pts[id].x.toFixed(1)}px,${pts[id].y.toFixed(1)}px) translate(-50%,-50%)`; },
+  });
+  mundo.resize();
+  activar();
+  portada.dataset.lista = "";
+  setTimeout(() => { const r = mundo.clawdRect(); if (r) $("#zClawd").style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; }, 2800);
+  new ResizeObserver(() => mundo.resize()).observe(portada);
+}
+/** Sin GPU, con ahorro de datos o si WebGL falla: Buddy en pixel art y todo lo demás igual. */
+function sinEscena(aviso) {
+  mundo = null; portada.dataset.lista = ""; raiz.classList.add("sin3d"); $("#pista").textContent = aviso; $("#plano").hidden = false;
+  for (const el of [$("#noche"), zonas.monitor, zonas.tablet, $("#zClawd")]) el.hidden = true;
+}
+cargarEscena().catch((e) => { console.warn("escena", e); sinEscena("Este navegador no pudo abrir la escena 3D."); });
+
+let soltar = 0;
+new IntersectionObserver(([e]) => {
+  visible = e.isIntersecting; activar();
+  clearTimeout(soltar);
+  // Lejos de la portada el lienzo suelta su memoria de vídeo (lo que cerraba la pestaña en iPhone).
+  if (visible) mundo?.setNear(true); else soltar = setTimeout(() => mundo?.setNear(false), 1500);
+}, { rootMargin: "20% 0px" }).observe(portada);
+document.addEventListener("visibilitychange", activar);
+addEventListener("scroll", () => { if (visible) mundo?.setScroll(scrollY / innerHeight); }, { passive: true });
+
+$("#noche").onclick = (e) => {
+  noche = !noche;
+  e.currentTarget.setAttribute("aria-pressed", noche);
+  portada.toggleAttribute("data-dia", !noche);
+  mundo?.setNight(noche);
+  os.setNoche(noche);
+};
+
+/* Girar: un solo gesto para ratón y dedo. En vertical manda el desplazamiento de la página (touch-action: pan-y). */
+let g = null;
+const enCaja = (x, y, r, extra = 0) => r && x > r.left - extra && x < r.left + r.width + extra && y > r.top - extra && y < r.top + r.height + extra;
+lienzo.addEventListener("pointerdown", (e) => { if (e.button) return; g = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), vx: 0, vy: 0, mov: false }; });
+addEventListener("pointermove", (e) => {
+  if (!g || e.pointerId !== g.id) {
+    if (e.pointerType === "mouse" && visible && !volando && !tapada) {
+      mundo?.pointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
+      if (e.target === lienzo) apuntar(e.clientX, e.clientY);
+    }
+    return;
+  }
+  const dx = e.clientX - g.x, dy = e.clientY - g.y, t = performance.now(), dt = Math.max(1, t - g.t);
+  if (!g.mov && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 6) return;
+  if (!g.mov) { g.mov = true; portada.dataset.gira = ""; }
+  g.vx = g.vx * 0.6 + (dx / dt) * 400; g.vy = g.vy * 0.6 + (dy / dt) * 400;
+  g.x = e.clientX; g.y = e.clientY; g.t = t;
+  mundo?.drag(dx, e.pointerType === "mouse" ? dy : 0);
+}, { passive: true });
+const fin = (e) => {
+  if (!g || e.pointerId !== g.id) return;
+  const era = g; g = null; delete portada.dataset.gira;
+  if (era.mov) { const quietoAntes = performance.now() - era.t > 90; mundo?.release(quietoAntes ? 0 : era.vx, quietoAntes || e.pointerType !== "mouse" ? 0 : era.vy); return; }
+  if (e.type === "pointercancel") return;
+  const z = queHay(e.clientX, e.clientY);
+  if (z === "clawd") saludar(); else if (z) entrar(z);
+};
+addEventListener("pointerup", fin); addEventListener("pointercancel", fin);
+
+function queHay(x, y) {
+  if (!mundo) return null;
+  const c = lienzo.getBoundingClientRect();
+  for (const id of ["monitor", "tablet"]) {
+    const r = zonas[id].getBoundingClientRect();
+    if (enCaja(x, y, r, movil ? 10 : 0)) return id;
+  }
+  const r = mundo.clawdRect();
+  return r && enCaja(x - c.left, y - c.top, r) ? "clawd" : null;
+}
+let sobre = null;
+function apuntar(x, y) {
+  const z = queHay(x, y);
+  if (z === sobre) return;
+  sobre = z; lienzo.style.cursor = z ? "pointer" : "";
+  mundo.hover(z === "monitor" || z === "tablet" ? z : null);
+}
+let calma = 0;
+function saludar() {
+  mundo?.poke(); mundo?.setFrame("clawd-hands-up");
+  clearTimeout(calma); calma = setTimeout(() => mundo?.setFrame("clawd-coding"), 1700);
+}
+$("#zClawd").onclick = saludar;
+for (const id in zonas) zonas[id].onclick = () => entrar(id);
+
+/* ---------- Eidan OS ---------- */
+const os = crearOS($("#os"), datos, { alSalir: salir, alNoche: (n) => { if (n !== noche) $("#noche").click(); } });
+os.setNoche(noche);
+
+async function entrar(id = "monitor") {
+  if (volando || tapada) return;
+  volando = true;
+  scrollTo({ top: 0, behavior: "instant" });
+  portada.dataset.vuela = "";
+  raiz.dataset.os = "";
+  if (mundo && !quieto) {
+    visible = true; mundo.setNear(true); activar();
+    os.prepara();
+    const marco = lienzo.getBoundingClientRect();
+    await mundo.fly({ id, inside: true }, movil ? 1500 : 1650, (r, t) => os.portal({ x: r.x + marco.left, y: r.y + marco.top, w: r.w, h: r.h }, clamp((t - 420) / 420)));
+  }
+  tapada = true; volando = false; activar();
+  raiz.style.overflow = "hidden";
+  os.abre(id === "tablet" ? "sobre" : "proyectos", !mundo || quieto);
+}
+/** Desde la elección no hay vuelo 3D: el sistema crece desde la pantalla pequeña y al salir vuelve a ella. */
+let origen = null;
+const tramoOS = (r, ida) => new Promise((ok) => {
+  const F = { x: 0, y: 0, w: innerWidth, h: innerHeight }, D = 620, t0 = performance.now();
+  (function paso(t) { const k = clamp((t - t0) / D), e = ida ? 1 - (1 - k) ** 4 : 1 - k * k * (3 - 2 * k), m = (a, b) => a + (b - a) * e; os.portal({ x: m(r.left, F.x), y: m(r.top, F.y), w: m(r.width, F.w), h: m(r.height, F.h) }, ida ? clamp(k * 5) : clamp((1 - k) * 5)); k < 1 ? requestAnimationFrame(paso) : ok(); })(t0);
+});
+async function entrarDesde(el) {
+  if (volando || tapada) return;
+  origen = el; volando = true; raiz.dataset.os = "";
+  if (!quieto) { os.prepara(); await tramoOS(el.getBoundingClientRect(), true); }
+  volando = false; tapada = true; activar(); raiz.style.overflow = "hidden"; os.abre("proyectos", true);
+}
+async function salir() {
+  if (origen) {
+    const el = origen; origen = null; raiz.style.overflow = "";
+    if (!quieto) { os.cierra(true); await tramoOS(el.getBoundingClientRect(), false); }
+    os.cierra(); tapada = false; delete raiz.dataset.os; activar(); $("#irOS").focus({ preventScroll: true }); return;
+  }
+  raiz.style.overflow = "";
+  volando = true; tapada = false; activar();
+  if (mundo && !quieto) {
+    os.cierra(true);
+    const marco = lienzo.getBoundingClientRect();
+    await mundo.fly(null, 1350, (r, t) => os.portal({ x: r.x + marco.left, y: r.y + marco.top, w: r.w, h: r.h }, 1 - clamp((t - 200) / 380)));
+  }
+  os.cierra();
+  volando = false; delete portada.dataset.vuela; delete raiz.dataset.os; activar();
+}
+for (const b of $$("[data-abrir-os]")) b.onclick = () => entrar("monitor");
+
+/* ---------- lo que hay al bajar ---------- */
+montarEleccion(datos, entrarDesde);
+montarCarnet(datos);
+montarSobre(datos);
+montarRuta(datos);
+const consola = montarConsola(datos, extra);
+montarTeclado(datos, extra, (id) => { consola.elige(id); $("#consola").scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" }); });
+montarObra(datos);
+montarContacto(datos);
+montarNav();
+/* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
+const destino = decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
+if (cual) { consola.elige(cual.id); $("#proyectos").scrollIntoView({ behavior: "instant" }); }
+else if (destino === "eidan-os") entrar();
+else if (destino) document.getElementById(destino === "sobre-mi" ? "carnet" : destino)?.scrollIntoView({ behavior: "instant" });

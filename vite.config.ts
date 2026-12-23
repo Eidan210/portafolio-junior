@@ -1,4 +1,4 @@
-import { createReadStream, readFileSync } from "node:fs";
+import { cpSync, createReadStream, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite";
@@ -40,16 +40,16 @@ const PYODIDE_TYPES: Record<string, string> = {
 };
 
 /**
- * Publica el núcleo de Pyodide en `pyodide/` del propio sitio, sin CDN: la terminal en vivo de los
+ * Publica el núcleo de Pyodide en `clasico/pyodide/` del propio sitio, sin CDN: la terminal en vivo de los
  * proyectos en Python lo descarga solo al abrirse (`src/live/python.ts`). Son los archivos que pide
- * `loadPyodide`; en desarrollo se sirven desde node_modules y en el build se copian a `dist/pyodide/`.
+ * `loadPyodide`; en desarrollo se sirven desde node_modules y en el build se copian a `dist/clasico/pyodide/`.
  */
 function pyodideCore(files: readonly string[]): Plugin {
   const dir = fileURLToPath(new URL("./node_modules/pyodide/", import.meta.url));
   return {
     name: "pyodide-core",
     configureServer(server) {
-      server.middlewares.use("/pyodide", (req, res, next) => {
+      server.middlewares.use("/clasico/pyodide", (req, res, next) => {
         const file = (req.url ?? "").split("?")[0]?.replace(/^\//, "") ?? "";
         if (!files.includes(file)) return next();
         res.setHeader("Content-Type", PYODIDE_TYPES[extname(file)] ?? "application/octet-stream");
@@ -57,7 +57,33 @@ function pyodideCore(files: readonly string[]): Plugin {
       });
     },
     generateBundle() {
-      for (const file of files) this.emitFile({ type: "asset", fileName: `pyodide/${file}`, source: readFileSync(join(dir, file)) });
+      for (const file of files) this.emitFile({ type: "asset", fileName: `clasico/pyodide/${file}`, source: readFileSync(join(dir, file)) });
+    },
+  };
+}
+
+/**
+ * La versión anterior sigue completa en `clasico/` (inglés, temas, terminales en vivo). Pide sus imágenes, demos y CV con
+ * rutas relativas a su propia página, así que `public/` también se sirve desde allí: una copia en el build y, en desarrollo,
+ * los mismos archivos.
+ */
+function publicInClasico(): Plugin {
+  const root = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+  let build = false;
+  return {
+    name: "public-in-clasico",
+    configResolved(config) {
+      build = config.command === "build";
+    },
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const file = /^\/clasico\/((?:clawd|cv|demos|img|proyectos)\/.*|favicon[\w-]*\.svg.*|404\.html.*)$/.exec(req.url ?? "")?.[1];
+        if (file) req.url = `/${file}`;
+        next();
+      });
+    },
+    closeBundle() {
+      if (build) cpSync(root("./public"), root("./dist/clasico"), { recursive: true });
     },
   };
 }
@@ -71,9 +97,18 @@ export default defineConfig({
     tailwindcss(),
     preloadFonts([/inter-latin-wght-normal-[\w-]+\.woff2$/, /plus-jakarta-sans-latin-wght-normal-[\w-]+\.woff2$/, /silkscreen-latin-400-normal-[\w-]+\.woff2$/]),
     pyodideCore(["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]),
+    publicInClasico(),
   ],
   // Mapas de fuentes publicados: el código ya es público en GitHub y así los errores del sitio se leen con su fuente.
-  build: { sourcemap: true },
+  build: {
+    sourcemap: true,
+    rolldownOptions: {
+      input: {
+        sitio: fileURLToPath(new URL("./index.html", import.meta.url)),
+        clasico: fileURLToPath(new URL("./clasico/index.html", import.meta.url)),
+      },
+    },
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

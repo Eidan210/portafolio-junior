@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* `src/sitio` tiene su propio CSS: sus textos no deben generar utilidades aquí. */
+@source not "../sitio";
 
 /*
  * Tokens: paleta de marca de Anthropic.
