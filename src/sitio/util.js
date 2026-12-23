@@ -31,5 +31,6 @@ export function animar(el, cuadros, op) {
   return a.finished.catch(() => {}).then(() => a);
 }
 
-/** Suelta el hilo un momento: lo pesado se monta por tramos y la página sigue bajando sin tirones. */
-export const respiro = () => globalThis.scheduler?.yield?.() ?? new Promise((ok) => setTimeout(ok));
+let tramo = 0;
+/** Suelta el hilo hasta el próximo cuadro si ya van unos milisegundos: lo pesado se monta por tramos y la página sigue bajando sin tirones. */
+export const respiro = () => performance.now() - tramo < 7 ? null : new Promise((ok) => { const sigue = () => { tramo = performance.now(); ok(); }, tope = setTimeout(sigue, 80); requestAnimationFrame(() => { clearTimeout(tope); setTimeout(sigue); }); });

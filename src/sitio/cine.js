@@ -164,11 +164,14 @@ export async function crearCine(lienzo, celular, ids) {
   let actor = 0;
   const estreno = crearEstreno({ escena, pon, mat, VS, celular, PW, PH, PY, asientos: gente, puntos });
   /** Una foto de cada Buddy del elenco, para las láminas y el rollo. */
-  async function retratos(n = 384) {
-    const e2 = new THREE.Scene(), c2 = new THREE.PerspectiveCamera(26, 1, 0.1, 30), rt = new THREE.WebGLRenderTarget(n, n, { samples: 4 }), px = new Uint8Array(n * n * 4), luz = U.uLuz.value.clone(); c2.position.set(0.5, 1.15, 5.1); c2.lookAt(0, 0.82, 0); U.uLuz.value.setRGB(0.55, 0.5, 0.48); r.setClearColor(0x000000, 0);
-    const out = []; for (const a of elenco) { await respiro(); const m = a.cu; e2.add(m); m.rotation.y = -0.3; r.setRenderTarget(rt); r.clear(); r.render(e2, c2); r.readRenderTargetPixels(rt, 0, 0, n, n, px); m.rotation.y = 0; a.g.add(m); // de vuelta a la tarima
-      const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"), d = g.createImageData(n, n); for (let y = 0; y < n; y++) d.data.set(px.subarray((n - 1 - y) * n * 4, (n - y) * n * 4), y * n * 4); g.putImageData(d, 0, 0); out.push(c); }
-    r.setRenderTarget(null); rt.dispose(); r.setClearColor(crudo(0x0b0706), 1); U.uLuz.value.copy(luz); return out;
+  async function retratos(n = 256) {
+    const col = 5, fil = Math.ceil(elenco.length / col), an = col * n, al = fil * n, e2 = new THREE.Scene(), c2 = new THREE.PerspectiveCamera(26, 1, 0.1, 30), rt = new THREE.WebGLRenderTarget(an, al, { samples: 4 }), px = new Uint8Array(an * al * 4), luz = U.uLuz.value.clone(); c2.position.set(0.5, 1.15, 5.1); c2.lookAt(0, 0.82, 0); U.uLuz.value.setRGB(0.55, 0.5, 0.48);
+    // Los catorce en una sola imagen y una sola lectura, sin esperar a la gráfica: leerlos uno a uno frenaba la página al llegar.
+    r.setClearColor(0x000000, 0); r.setRenderTarget(rt); r.clear(); rt.scissorTest = true; const auto = r.autoClear; r.autoClear = false;
+    elenco.forEach((a, i) => { const m = a.cu, x = (i % col) * n, y = Math.floor(i / col) * n; e2.add(m); m.rotation.y = -0.3; rt.viewport.set(x, y, n, n); rt.scissor.set(x, y, n, n); r.setRenderTarget(rt); r.render(e2, c2); m.rotation.y = 0; a.g.add(m); }); // y de vuelta a la tarima
+    r.autoClear = auto; r.setRenderTarget(null); r.setClearColor(crudo(0x0b0706), 1); U.uLuz.value.copy(luz); await r.readRenderTargetPixelsAsync(rt, 0, 0, an, al, px); rt.dispose();
+    const out = []; for (let i = 0; i < elenco.length; i++) { await respiro(); const c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"), d = g.createImageData(n, n), x0 = (i % col) * n, y0 = Math.floor(i / col) * n; for (let y = 0; y < n; y++) { const o = ((y0 + n - 1 - y) * an + x0) * 4; d.data.set(px.subarray(o, o + n * 4), y * n * 4); } g.putImageData(d, 0, 0); out.push(c); }
+    return out;
   }
 
   await respiro();
@@ -276,7 +279,13 @@ export async function crearCine(lienzo, celular, ids) {
   function pide() { if (!raf && (viva || quieto)) raf = requestAnimationFrame(cuadro); }
   publico(0);
   // Todo compilado de antemano: así la primera presentación no da tirones.
-  { const vis = []; escena.traverse((o) => { if (!o.visible) { vis.push(o); o.visible = true; } }); r.compile(escena, cam); for (const o of vis) o.visible = false; for (const T of telas) r.initTexture(T.t); }
+  {
+    const vis = [], todo = []; escena.traverse((o) => { if (!o.visible) { vis.push(o); o.visible = true; } if (o.isMesh || o.isPoints || o.isLine) todo.push(o); }); await Promise.race([r.compileAsync(escena, cam), new Promise((ok) => setTimeout(ok, 5000))]);
+    if (r.getContext().isContextLost()) throw new Error("La gráfica soltó la sala"); // sigue la versión plana
+    // La gráfica termina de preparar cada pieza la primera vez que la dibuja: se estrenan aquí, de a pocas y aún fuera de la vista, y no con el telón abriéndose.
+    cam.layers.set(31); for (let i = 0; i < todo.length; i += 3) { await respiro(); const g = todo.slice(i, i + 3), f = g.map((o) => o.frustumCulled); for (const o of g) { o.layers.enable(31); o.frustumCulled = false; } r.render(escena, cam); g.forEach((o, k) => { o.layers.disable(31); o.frustumCulled = f[k]; }); }
+    cam.layers.set(0); for (const o of vis) o.visible = false; for (const T of telas) { await respiro(); r.initTexture(T.t); }
+  }
   return {
     mide, pasa, presenta, apunta, salta, monta, retratos, pide, apura: acaba, get ocupado() { return !!cambio?.grande; }, actua(i) { actor = i; }, plano(o) { Object.assign(tomaM, { ang: 0, cerca: 0, foc: 0 }, o); }, orador(o) { Object.assign(ora, o); pide(); }, aplauso(v = 1.4) { aplaude = v; },
     /** El gran estreno: qué pieza está en el aire, cuánto se oscurece la sala y el apagón antes de la caída. */
