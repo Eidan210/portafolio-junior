@@ -16,8 +16,8 @@
 ![Motion](https://img.shields.io/badge/Motion-14-FFF312?style=flat-square&logo=framer&logoColor=black)
 ![Último commit](https://img.shields.io/github/last-commit/Eidan210/portafolio-junior?style=flat-square&label=último%20commit)
 
-**Mi portafolio one-page, con Clawd como guía.**<br/>
-Buddy recorre la página contigo y cuenta cada proyecto con evidencia.
+**Mi portafolio, con Buddy como anfitrión.**<br/>
+Todo en Eidan OS, un escritorio dentro del navegador, o bajando por la página.
 
 [El problema](#el-problema) ·
 [Tecnologías](#tecnologías) ·
@@ -37,6 +37,29 @@ Mi portafolio personal: una web *one-page* con la paleta de Anthropic, estética
 ![Intro a pantalla completa: Clawd llega desde el hiperespacio, saluda y vuela al hero](docs/intro.webp)
 
 <sub>Intro de escritorio con la entrada <code>hiperespacio</code>, grabada sobre el build de producción.</sub>
+
+## El sitio (`src/sitio`)
+
+La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, al pulsar una pantalla, la cámara entra en **Eidan OS**. Justo debajo se elige cómo seguir: abrir Eidan OS o continuar bajando. La información es la misma.
+
+- **Eidan OS:** ventanas, Dock, Launchpad y terminal con física de muelles; en el celular, pantalla de inicio y gestos.
+- **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica.
+- **Cómo trabajo y trayectoria:** un mazo de cartas y un camino con tiquetes por el que Buddy avanza al bajar.
+- **Stack:** un teclado; cada tecla cuenta para qué uso la tecnología y en qué proyectos se ve.
+- **Proyectos:** una consola con 14 cartuchos, con capturas o sesiones reales de terminal, y el caso de estudio de cada uno.
+- **Contacto:** una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
+
+Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El contenido sale de `src/data`, igual que en la versión anterior. Sin GPU, con ahorro de datos o si WebGL falla, la portada muestra a Buddy en pixel art y el resto funciona igual. Respeta `prefers-reduced-motion`.
+
+| Archivo | Qué hace |
+| :--- | :--- |
+| `index.html` · `src/sitio/app.js` | Página y arranque: escena, vuelo a Eidan OS y secciones |
+| `mundo.ts` | Diorama de `src/scene` con giro, entrada y encuadre propio para celular |
+| `os.js` · `os.css` | Eidan OS |
+| `eleccion.js` · `carnet.js` · `camino.js` · `teclado.js` · `consola.js` · `obra.js` · `contacto.js` | Una sección cada uno |
+| `datos.ts` | Une `src/data` con lo que pinta el sitio |
+
+**Versión anterior:** sigue publicada completa en [`clasico/`](https://eidan210.github.io/portafolio-junior/clasico/), en español e inglés, con las terminales en vivo, los temas y la ruta de Buddy. Los enlaces compartidos con `?lang=en` o `?escritorio=1` la abren solos. Lo que sigue en este README, capturas incluidas, la describe a ella.
 
 ## El problema
 

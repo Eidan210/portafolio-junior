@@ -1,61 +1,210 @@
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Eidan Carreño — Desarrollador de Software</title>
-    <meta name="description" content="Portafolio de Eidan Alexander Carreño: automatización con IA (n8n + Gemini), Python modular y aplicaciones web en JavaScript. Recórrelo con Buddy, su guía interactivo." />
-    <meta name="author" content="Eidan Alexander Carreño" />
-    <meta name="theme-color" content="#141413" />
-    <link rel="canonical" href="https://eidan210.github.io/portafolio-junior/" />
+<!DOCTYPE html>
+<html lang="es" data-idioma="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Eidan Carreño — Desarrollador de Software</title>
+<meta name="description" content="Portafolio de Eidan Alexander Carreño: automatización con IA (n8n + Gemini), Python modular y aplicaciones web en JavaScript. Recórrelo con Buddy, su guía interactivo." />
+<meta name="author" content="Eidan Alexander Carreño" />
+<meta name="theme-color" content="#141413" />
+<link rel="canonical" href="https://eidan210.github.io/portafolio-junior/" />
 
-    <!-- Vista previa al compartir (LinkedIn, WhatsApp, X…). Las URL deben ser absolutas. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Eidan Carreño" />
-    <meta property="og:locale" content="es_CO" />
-    <meta property="og:url" content="https://eidan210.github.io/portafolio-junior/" />
-    <meta property="og:title" content="Eidan Carreño — Desarrollador de Software Junior" />
-    <meta property="og:description" content="Spring Boot, Python y automatización con IA. Recorre el portafolio con Buddy, su guía interactivo." />
-    <meta property="og:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Eidan Alexander Carreño, Desarrollador de Software Junior, junto a Buddy. Stack: JavaScript, Python, n8n, PostgreSQL y Git." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Eidan Carreño — Desarrollador de Software Junior" />
-    <meta name="twitter:description" content="Spring Boot, Python y automatización con IA. Recorre el portafolio con Buddy, su guía interactivo." />
-    <meta name="twitter:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
+<!-- Vista previa al compartir (LinkedIn, WhatsApp, X…). Las URL deben ser absolutas. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Eidan Carreño" />
+<meta property="og:locale" content="es_CO" />
+<meta property="og:url" content="https://eidan210.github.io/portafolio-junior/" />
+<meta property="og:title" content="Eidan Carreño — Desarrollador de Software Junior" />
+<meta property="og:description" content="Spring Boot, Python y automatización con IA. Recorre el portafolio con Buddy, su guía interactivo." />
+<meta property="og:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Eidan Alexander Carreño, Desarrollador de Software Junior, junto a Buddy. Stack: JavaScript, Python, n8n, PostgreSQL y Git." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Eidan Carreño — Desarrollador de Software Junior" />
+<meta name="twitter:description" content="Spring Boot, Python y automatización con IA. Recorre el portafolio con Buddy, su guía interactivo." />
+<meta name="twitter:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
 
-    <link id="favicon" rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <!-- Decoración (Navidad, Halloween o Normal): la misma regla que src/lib/season.ts. La de ?deco= o la elegida en la isla;
-         si no, la de la fecha local (octubre Halloween, noviembre y diciembre Navidad). Va justo después del favicon,
-         para cambiarlo antes de que el navegador lo pida, y los atributos quedan listos en el primer pintado. -->
-    <script>
-      (function () {
-        var ok = function (d) {
-          return d === "xmas" || d === "halloween" || d === "normal";
-        };
-        // ?deco=halloween en la dirección la elige y la recuerda: así se puede compartir un enlace con cada tema.
-        var deco = new URLSearchParams(location.search).get("deco");
-        try {
-          if (ok(deco)) localStorage.setItem("portafolio.deco", deco);
-          else deco = localStorage.getItem("portafolio.deco");
-        } catch (e) {}
-        if (!ok(deco)) {
-          var month = new Date().getMonth(); // 0 = enero
-          deco = month === 10 || month === 11 ? "xmas" : month === 9 ? "halloween" : "normal";
-        }
-        var html = document.documentElement;
-        html.setAttribute("data-deco", deco);
-        if (deco === "normal") return;
-        html.setAttribute("data-season", deco);
-        document.getElementById("favicon").setAttribute("href", "./favicon-" + deco + ".svg");
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <noscript>Este portafolio necesita JavaScript. Contacto: eidanalexander210@gmail.com · github.com/Eidan210</noscript>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<link id="favicon" rel="icon" type="image/svg+xml" href="./favicon.svg">
+<!-- Los enlaces ya compartidos con ?lang=en, ?escritorio=1, ?escena= o ?deco= siguen abriendo la versión que los entiende. -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get("lang") === "en" || q.has("escritorio") || q.has("escena") || q.has("deco")) return location.replace("./clasico/" + location.search + location.hash);
+  var mes = new Date().getMonth(); // 0 = enero
+  if (mes > 8) document.getElementById("favicon").setAttribute("href", mes === 9 ? "./favicon-halloween.svg" : "./favicon-xmas.svg");
+})();
+</script>
+</head>
+<body>
+<header class="isla" id="isla">
+  <a href="#inicio" class="marca"><img src="clawd/clawd.png" alt="" width="34" height="34"><b>Eidan Cuadros</b><i>&lt;/Dev&gt;</i></a>
+  <nav aria-label="Secciones"><div class="saltos" id="saltos"><a href="#carnet">Carnet</a><a href="#sobre">Cómo trabajo</a><a href="#trayectoria">Trayectoria</a><a href="#stack">Stack</a><a href="#proyectos">Proyectos</a><a href="#contacto">Contacto</a></div><button type="button" class="osb" data-abrir-os>Eidan OS</button><button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="saltos" aria-label="Secciones"><i></i><i></i></button></nav>
+</header>
+
+<main>
+<section id="inicio" class="portada" aria-label="Inicio">
+  <canvas id="escena" aria-label="Escena 3D: el escritorio de Buddy en un prado"></canvas>
+  <div class="carga" id="carga" role="status"><img src="clawd/clawd-coding.png" alt="" width="96" height="96"><span><i id="cargaBarra"></i></span><p id="cargaTexto">Montando el escritorio</p></div>
+  <img class="plano" id="plano" src="clawd/clawd-coding.png" alt="Buddy, la mascota del portafolio, tecleando" width="256" height="256" hidden>
+  <div class="ficha">
+    <p class="disp"><i></i><span data-t="availability"></span></p>
+    <p class="nombre" data-t="name"></p>
+    <h1><span data-t="headline"></span> <em data-t="headlineAccent"></em></h1>
+    <p class="lema" data-t="tagline"></p>
+    <div class="botones">
+      <button type="button" class="b1" data-abrir-os>Entrar a Eidan OS</button>
+      <a class="b2" href="./cv/CV-Eidan-Carreno.pdf" target="_blank" rel="noopener">Ver CV</a>
+    </div>
+  </div>
+  <button type="button" class="zona" id="zMonitor" data-z="monitor" aria-label="Entrar al monitor: abre Eidan OS"></button>
+  <button type="button" class="zona" id="zTablet" data-z="tablet" aria-label="Entrar a la pantalla vertical: abre Eidan OS"></button>
+  <button type="button" class="zona zc" id="zClawd" aria-label="Saludar a Buddy"></button>
+  <p class="pista" id="pista"></p>
+  <button type="button" class="noche" id="noche" aria-pressed="true" aria-label="Cambiar entre día y noche"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="luna" d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></button>
+</section>
+
+<section id="elige" class="elige" aria-labelledby="eligeT">
+  <div class="eligeTit"><h2 id="eligeT">¿Cómo quieres verlo?</h2><p>La misma información, de dos maneras.</p></div>
+  <div class="lado ladoOS" data-lado="izq">
+    <canvas class="cieloOS" id="cieloOS" width="480" height="560" aria-hidden="true"></canvas>
+    <div class="aparato" id="aparato" aria-hidden="true"></div>
+    <div class="ladoTxt"><h3>En Eidan OS</h3><p>Un escritorio con ventanas, Dock y terminal. Abres solo lo que te interesa.</p><button type="button" class="b1" id="irOS">Abrir Eidan OS</button></div>
+  </div>
+  <div class="lado ladoBaja" data-lado="der">
+    <div class="tira" aria-hidden="true"><div id="tira"></div></div>
+    <div class="ladoTxt"><h3>Seguir bajando</h3><p>Carnet, trayectoria, stack, proyectos y contacto, uno tras otro.</p><a class="b1 b3" id="irBajo" href="#carnet">Seguir bajando</a></div>
+  </div>
+  <img class="arbitro" id="arbitro" src="clawd/clawd.png" alt="" width="96" height="96">
+</section>
+
+<section id="carnet" class="carnet" aria-labelledby="carnetT">
+  <p class="gigante" aria-hidden="true">EIDAN</p>
+  <div class="cinta"><canvas id="cinta" aria-hidden="true"></canvas></div>
+  <h2 id="carnetT">Este es <br>mi carnet</h2>
+  <p class="carnetPista">Arrástralo, suéltalo y tócalo para girarlo.</p>
+  <div class="datos" id="datos"></div>
+  <div class="cuelga" id="cuelga"><div class="tarjeta" id="tarjeta">
+    <div class="canto" aria-hidden="true"></div>
+    <article class="cara frente" id="cFrente">
+      <div class="ranura" aria-hidden="true"></div>
+      <div class="foto"><img src="img/eidan.webp" alt="Retrato de Eidan Carreño, desarrollador junior" width="470" height="627" draggable="false"></div>
+      <div class="banda"><img src="clawd/clawd-happy.png" alt="" width="40" height="40" draggable="false"><span>Dev</span></div>
+      <h3>Eidan Alexander <br>Carreño</h3>
+      <p data-t="role"></p>
+      <div class="pie"><svg id="barras" aria-hidden="true"></svg><b>@Eidan210</b></div>
+    </article>
+    <article class="cara dorso" id="cDorso" aria-hidden="true">
+      <div class="ranura" aria-hidden="true"></div>
+      <h3>Ficha técnica</h3>
+      <dl id="fichaT"></dl>
+      <div class="enlaces"><a href="./cv/CV-Eidan-Carreno.pdf" target="_blank" rel="noopener">CV</a><a href="https://github.com/Eidan210" target="_blank" rel="noopener">GitHub</a><a id="aLinkedin" target="_blank" rel="noopener">LinkedIn</a></div>
+    </article>
+    <div class="brillo" aria-hidden="true"><i></i></div>
+  </div></div>
+  <button type="button" class="girar" id="girar" aria-pressed="false">Girar el carnet</button>
+</section>
+
+<section id="sobre" class="sobre borde" aria-labelledby="sobreT">
+  <div class="caja sobreG">
+    <div class="lee">
+      <h2 id="sobreT">Diagnóstico antes que parche.</h2>
+      <div id="bio"></div>
+      <h3>Objetivo</h3>
+      <p class="leeP" id="objetivo"></p>
+    </div>
+    <div class="mazoFijo">
+      <div class="mazo" id="mazo" role="group" aria-label="Cómo trabajo, en cuatro cartas"></div>
+      <div class="mazoPie"><button type="button" class="b2 bT" id="otraCarta">Siguiente carta</button><span id="cuentaCarta" aria-live="polite"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="trayectoria" class="ruta borde" aria-labelledby="rutaT">
+  <div class="rutaFija" id="rutaFija">
+    <div class="rutaTit"><h2 id="rutaT">Trayectoria</h2><p>De lo primero a lo que hago ahora.</p></div>
+    <canvas class="capaR" id="rMontes" aria-hidden="true"></canvas>
+    <canvas class="capaR" id="rArboles" aria-hidden="true"></canvas>
+    <ol class="tiquetes" id="tiquetes"></ol>
+    <canvas class="capaR" id="rPiso" aria-hidden="true"></canvas>
+    <img class="camina" id="camina" src="clawd/clawd-looking-right.png" alt="" width="104" height="104">
+  </div>
+</section>
+
+<section id="stack" class="stack borde" aria-labelledby="stackT">
+  <div class="caja">
+    <div class="titular"><h2 id="stackT">Herramientas con evidencia.</h2><p id="stackP"></p></div>
+    <div class="teclado" id="teclado">
+      <div class="visor" id="visor" aria-live="polite"></div>
+      <div class="teclas" id="teclas"></div>
+    </div>
+    <div class="grupos" id="grupos" role="group" aria-label="Resaltar un grupo del teclado"></div>
+  </div>
+</section>
+
+<section id="proyectos" class="proy borde" aria-labelledby="proyT">
+  <div class="caja">
+    <div class="titular"><h2 id="proyT">Software que resuelve algo.</h2><p id="proyP"></p></div>
+    <div class="sala">
+      <div class="consola" id="consola">
+        <div class="tele" id="tele"><div class="imagen" id="imagen"></div><i class="barrido" aria-hidden="true"></i></div>
+        <div class="ranuraC"><div class="boca" id="boca" aria-hidden="true"></div><div class="frenteC"><button type="button" id="antes" aria-label="Proyecto anterior">Anterior</button><span id="cuentaP"></span><button type="button" id="despues" aria-label="Proyecto siguiente">Siguiente</button></div></div>
+      </div>
+      <article class="fichaP" id="fichaP" aria-live="polite"></article>
+    </div>
+    <div class="cartuchos" id="cartuchos" role="group" aria-label="Cartuchos: un proyecto en cada uno"></div>
+  </div>
+</section>
+
+<section id="proyecto" class="obra" aria-labelledby="obraT">
+  <div class="fijo">
+    <canvas id="obra" aria-hidden="true"></canvas>
+    <p class="cartel c1" id="c1"><b>14 proyectos</b><span>Así se ve la calle hoy: cada casa es uno de los que ya existen.</span></p>
+    <p class="cartel c2" id="c2"><b id="piso">Piso 1</b><span>Y esto es lo que se está construyendo al lado.</span></p>
+    <div class="cartel c3" id="c3">
+      <h2 id="obraT">Mi proyecto propio más grande</h2>
+      <p>Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí.</p>
+      <p class="estado"><i></i><i></i><i></i><i></i><i></i><i></i>En obra</p>
+    </div>
+  </div>
+</section>
+<section id="contacto" class="contacto borde" aria-labelledby="contactoT">
+  <div class="caja contactoG">
+    <div class="canales">
+      <h2 id="contactoT">¿Construimos algo juntos?</h2>
+      <p id="contactoP"></p>
+      <ul id="canales"></ul>
+    </div>
+    <div class="mesaC" id="mesaC">
+      <form class="papel" id="papel" novalidate>
+        <div class="membrete"><p>Para <b id="paraN"></b></p><span class="estampilla" aria-hidden="true"><img src="clawd/clawd-happy.png" alt="" width="58" height="58"></span></div>
+        <p class="campo"><label for="cN">Nombre</label><input id="cN" name="name" autocomplete="name"><small id="cN-e" class="err"></small></p>
+        <p class="campo"><label for="cE">Email</label><input id="cE" name="email" type="email" autocomplete="email"><small id="cE-e" class="err"></small></p>
+        <p class="campo campoM"><label for="cM">Mensaje</label><textarea id="cM" name="message" rows="6"></textarea><small id="cM-e" class="err"></small></p>
+        <div class="plantillas" id="plantillas"><span>Empieza con una plantilla</span></div>
+        <div class="envia"><button type="submit" class="b1">Cerrar el sobre</button><small id="notaC"></small></div>
+      </form>
+      <div class="sobreC" id="sobreC" aria-hidden="true">
+        <div class="caraA"><i class="dentro"></i><i class="solapa"><i></i></i><i class="pliegos" id="pliegos"></i><i class="bolsillo"><i class="lados"></i></i><i class="bolsillo pie"><i class="abajo"></i></i><i class="lacre"><svg viewBox="0 3 16 14"><g fill="#5a1a0c" transform="translate(0 .7)"><path d="M2 6h12v5h2v2h-2v1H2v-1H0v-2h2z"/><path d="M3 14h1v2H3zM5 14h1v2H5zM10 14h1v2h-1zM12 14h1v2h-1z"/></g><g fill="#ee9a78"><path d="M2 6h12v5h2v2h-2v1H2v-1H0v-2h2z"/><path d="M3 14h1v2H3zM5 14h1v2H5zM10 14h1v2h-1zM12 14h1v2h-1z"/></g><path fill="#4a1207" d="M4 8h1v2H4zM11 8h1v2h-1z"/></svg></i></div>
+        <div class="caraB"><p class="de" id="sobreDe"></p><p class="para" id="sobrePara"></p><span class="estampilla"><img src="clawd/clawd-happy.png" alt="" width="58" height="58"></span><svg class="matasellos" id="matasellos" viewBox="0 0 190 90"></svg></div>
+      </div>
+      <div class="lista" id="listaC" hidden role="status"><h3 id="listaT"></h3><p id="listaP"></p><a class="b1" id="listaA" target="_blank" rel="noopener"></a><button type="button" class="b2 bT" id="otraC">Escribir otro</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="final">
+  <p id="copy"></p>
+  <p>Ilustraciones de Clawd: <a href="https://icons8.com" target="_blank" rel="noopener">Icons by Icons8</a></p>
+  <a class="b2" href="#inicio">Volver arriba</a>
+</footer>
+
+<dialog class="estudio" id="estudio" aria-labelledby="estudioT"><div class="estudioB" id="estudioB"></div></dialog>
+
+<div id="os" class="os" hidden role="dialog" aria-modal="true" aria-label="Eidan OS"></div>
+<noscript>Este portafolio necesita JavaScript. Contacto: eidanalexander210@gmail.com · github.com/Eidan210</noscript>
+<script type="module" src="/src/sitio/app.js"></script>
+</body>
 </html>

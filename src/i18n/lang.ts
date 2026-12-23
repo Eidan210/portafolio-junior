@@ -32,15 +32,17 @@ function readSaved(): string | null {
   }
 }
 
+/** Idioma que fija la propia página con `<html data-idioma>`: el sitio nuevo solo existe en español. */
+const fixed = typeof window === "undefined" ? "es" : document.documentElement.dataset.idioma;
+
 /** Idioma de esta carga de página. */
-export const lang: Lang =
-  typeof window === "undefined"
-    ? "es"
-    : detectLang({
-        search: window.location.search,
-        saved: readSaved(),
-        languages: navigator.languages?.length ? navigator.languages : [navigator.language],
-      });
+export const lang: Lang = isLang(fixed)
+  ? fixed
+  : detectLang({
+      search: window.location.search,
+      saved: readSaved(),
+      languages: navigator.languages?.length ? navigator.languages : [navigator.language],
+    });
 
 /** La versión del idioma activo. */
 export function pick<T>(versions: { es: T; en: T }): T {

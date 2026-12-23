@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Eidan Carreño — Desarrollador de Software</title>
+    <meta name="description" content="Portafolio de Eidan Alexander Carreño: automatización con IA (n8n + Gemini), Python modular y aplicaciones web en JavaScript. Recórrelo con Buddy, su guía interactivo." />
+    <meta name="author" content="Eidan Alexander Carreño" />
+    <meta name="theme-color" content="#141413" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://eidan210.github.io/portafolio-junior/" />
+
+    <!-- Vista previa al compartir (LinkedIn, WhatsApp, X…). Las URL deben ser absolutas. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Eidan Carreño" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content="https://eidan210.github.io/portafolio-junior/" />
+    <meta property="og:title" content="Eidan Carreño — Desarrollador de Software Junior" />
+    <meta property="og:description" content="Spring Boot, Python y automatización con IA. Recorre el portafolio con Buddy, su guía interactivo." />
+    <meta property="og:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Eidan Alexander Carreño, Desarrollador de Software Junior, junto a Buddy. Stack: JavaScript, Python, n8n, PostgreSQL y Git." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Eidan Carreño — Desarrollador de Software Junior" />
+    <meta name="twitter:description" content="Spring Boot, Python y automatización con IA. Recorre el portafolio con Buddy, su guía interactivo." />
+    <meta name="twitter:image" content="https://eidan210.github.io/portafolio-junior/img/og-image.png" />
+
+    <link id="favicon" rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- Decoración (Navidad, Halloween o Normal): la misma regla que src/lib/season.ts. La de ?deco= o la elegida en la isla;
+         si no, la de la fecha local (octubre Halloween, noviembre y diciembre Navidad). Va justo después del favicon,
+         para cambiarlo antes de que el navegador lo pida, y los atributos quedan listos en el primer pintado. -->
+    <script>
+      (function () {
+        var ok = function (d) {
+          return d === "xmas" || d === "halloween" || d === "normal";
+        };
+        // ?deco=halloween en la dirección la elige y la recuerda: así se puede compartir un enlace con cada tema.
+        var deco = new URLSearchParams(location.search).get("deco");
+        try {
+          if (ok(deco)) localStorage.setItem("portafolio.deco", deco);
+          else deco = localStorage.getItem("portafolio.deco");
+        } catch (e) {}
+        if (!ok(deco)) {
+          var month = new Date().getMonth(); // 0 = enero
+          deco = month === 10 || month === 11 ? "xmas" : month === 9 ? "halloween" : "normal";
+        }
+        var html = document.documentElement;
+        html.setAttribute("data-deco", deco);
+        if (deco === "normal") return;
+        html.setAttribute("data-season", deco);
+        document.getElementById("favicon").setAttribute("href", "./favicon-" + deco + ".svg");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Este portafolio necesita JavaScript. Contacto: eidanalexander210@gmail.com · github.com/Eidan210</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
