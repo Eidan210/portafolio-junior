@@ -42,7 +42,9 @@ export function useOffscreenPause(): void {
       (entries) => {
         const leaving: Element[] = [];
         const returning: Element[] = [];
-        for (const e of entries) {
+        // Con el equipo ocupado llegan juntos varios avisos del mismo elemento (se fue y volvió): solo cuenta el último. Si se
+        // atendía el primero, quedaba en pausa a la vista hasta el siguiente scroll.
+        for (const e of new Map(entries.map((entry) => [entry.target, entry])).values()) {
           const away = e.target.hasAttribute("data-offscreen");
           const r = e.boundingClientRect;
           const rb = e.rootBounds;

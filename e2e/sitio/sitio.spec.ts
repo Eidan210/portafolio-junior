@@ -89,13 +89,3 @@ test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("#proyectos")).toBeAttached();
 });
-
-test("la escena 3D arranca", async ({ page, isMobile }) => {
-  test.skip(isMobile, "WebGL por software: una vez basta");
-  test.slow();
-  const fallos = vigilar(page);
-  await page.goto("./?3d=1");
-  await expect(page.locator("#inicio")).toHaveAttribute("data-lista", "", { timeout: 90_000 });
-  await expect(page.locator("html")).not.toHaveClass(/sin3d/);
-  expect(fallos).toEqual([]);
-});

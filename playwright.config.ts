@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Distinto del 4173 de `npm run preview`, para no chocar con una vista previa abierta.
 const PORT = 4174;
-const SCENE = /scene\.spec\.ts$/;
+const SCENE = /(scene|sitio\/escena)\.spec\.ts$/;
 // Las del sitio (index.html) van en e2e/sitio; las demás prueban la versión anterior, que se publica en clasico/.
 const SITIO = /sitio\//;
 const RAIZ = `http://localhost:${PORT}/`;
@@ -34,8 +34,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
   },
   projects: [
-    { name: "sitio-escritorio", testMatch: SITIO, use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 }, baseURL: RAIZ } },
-    { name: "sitio-movil", testMatch: SITIO, use: { ...devices["Pixel 7"], channel: "chrome", baseURL: RAIZ } },
+    { name: "sitio-escritorio", testMatch: SITIO, testIgnore: SCENE, use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 }, baseURL: RAIZ } },
+    { name: "sitio-movil", testMatch: SITIO, testIgnore: SCENE, use: { ...devices["Pixel 7"], channel: "chrome", baseURL: RAIZ } },
     { name: "escritorio", testIgnore: [SCENE, SITIO], use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } } },
     { name: "movil", testIgnore: [SCENE, SITIO], use: { ...devices["Pixel 7"], channel: "chrome" } },
     // La escena 3D con WebGL por software (SwiftShader): sus pruebas de escritorio y de teléfono van en un solo worker, una
