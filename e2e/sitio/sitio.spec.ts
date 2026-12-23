@@ -19,7 +19,7 @@ test("carga sin errores, con sus secciones y sin desbordar a lo ancho", async ({
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
   }
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Software que funciona");
-  await expect(page.locator("#cuentaP")).toHaveText("1/14");
+  await expect(page.locator("#cuentaP")).toHaveText("1 de 14");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   // Todas las imágenes de la página existen.
   const rotas = await page.evaluate(async () => {
@@ -48,21 +48,26 @@ test("la elección abre Eidan OS y salir devuelve a la página", async ({ page }
   await page.keyboard.press("Escape");
 });
 
-test("la consola cambia de proyecto y abre su caso de estudio", async ({ page }) => {
+test("la sala cambia de charla y abre el caso de estudio", async ({ page }) => {
   await page.goto("./#proyectos");
-  await page.locator("#despues").click();
-  await expect(page.locator("#cuentaP")).toHaveText("2/14");
+  await expect(page.locator("#proyectos")).toHaveAttribute("data-lista", "");
+  await page.locator('.quien[data-i="1"]').click();
+  await expect(page.locator("#infoP h3")).toHaveText("CampusTech Hub");
+  await expect(page.locator("#cuentaP")).toHaveText("2 de 14");
   await page.locator("#abreE").click();
   await expect(page.locator("#estudio")).toBeVisible();
   await page.locator("#cierraE").click();
   await expect(page.locator("#estudio")).toBeHidden();
 });
 
-test("una tecla del stack cuenta para qué la uso y lleva a sus proyectos", async ({ page }) => {
+test("una herramienta del stack cuenta para qué la uso y lleva a sus charlas", async ({ page }) => {
   await page.goto("./#stack");
-  await page.locator('.tecla[data-id="python"]').click();
+  await page.locator('.her[data-t="python"]').click();
   await expect(page.locator("#visor h3")).toHaveText("Python");
-  await expect(page.locator("#visor [data-p]").first()).toBeVisible();
+  const charla = page.locator("#visor [data-p]").first();
+  await expect(charla).toContainText("CampusTech v2.0");
+  await charla.click();
+  await expect(page.locator("#infoP h3")).toContainText("CampusTech v2.0");
 });
 
 test("la carta valida, se guarda en el sobre y queda lista para enviarla", async ({ page, isMobile }) => {
@@ -83,7 +88,7 @@ test("la carta valida, se guarda en el sobre y queda lista para enviarla", async
 
 test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await page.goto("./#proyecto-examenes");
-  await expect(page.locator("#fichaP h3")).toContainText("Ex");
+  await expect(page.locator("#infoP h3")).toContainText("Ex");
   await page.goto("./?lang=en");
   await expect(page).toHaveURL(/\/clasico\/\?lang=en$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");

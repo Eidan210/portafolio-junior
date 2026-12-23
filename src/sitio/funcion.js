@@ -1,0 +1,134 @@
+// La función: el scroll abre el telón y sube el primero. Cada Buddy da la charla de su proyecto y anuncia a quien sigue.
+import { $, $$, clamp, quieto, esCelular, esc, animar, respiro } from "./util.js";
+import { COL, cara, foto, dibuja, tarjeta, retratos, cuenta, W, H } from "./laminas.js";
+import { GUION, ANUNCIO, ESTELAR, ESTRENO } from "./guiones.js";
+import { andar } from "./andares.js";
+import { crearCine } from "./cine.js";
+import * as son from "./sonido.js";
+
+const GRANDES = ["estallido", "vortice", "caida"], LETRAS = "ABCDEFGHJKLMNPRSTUVXYZ0123456789<>/{}[]=+*";
+
+/** `gpu` es falso sin aceleración 3D o con ahorro de datos: la misma charla, proyectada en un lienzo plano. */
+export async function montarFuncion(d, gpu) {
+  const P = d.projects, N = P.length, sec = $("#proyectos"), fija = $("#fija"), lienzo = $("#cine"), rollo = $("#rollo"), info = $("#infoP"), dlg = $("#estudio"), barras = $("#tomas"), sub = $("#sub"), cel = esCelular();
+  let act = 0, b = 0, L = [], reloj = 0, av = 1, turno = 0, nCambio = 0, pausa = quieto, visible = false, listo = false, numero = -1, ultima = -1, vozFin = true, clicT = 0;
+  $("#proyP").textContent = `${N} proyectos, cada uno con su charla. El primero ya está detrás del telón.`;
+
+  /* Sin WebGL queda la misma proyección en un canvas plano, con la charla en subtítulos. */
+  let cine; try { if (!gpu) throw new Error("sin 3D"); cine = await crearCine(lienzo, cel, P.map((p) => p.id)); retratos.push(...await cine.retratos()); cine.monta((g, i, w, h) => tarjeta(g, P[i], i, w, h)); } catch (e) { if (gpu) console.warn("La sala 3D no arrancó:", e); const c = document.createElement("canvas"); c.width = W; c.height = H; c.id = "plana"; lienzo.replaceWith(c); const g = c.getContext("2d"), nada = () => {}; sec.dataset.plana = ""; cine = { mide: (w, h, r) => { c.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; }, pasa: (f) => { f(g); return Promise.resolve(); }, presenta: (i, f) => { f(g); return Promise.resolve(); }, apunta: () => false, refresca: (f) => f(g), salta: nada, actua: nada, plano: nada, orador: nada, aplauso: nada, estreno: nada, apura: nada, acerca: nada, color: nada, entra: nada, puntero: nada, activa: nada, pide: nada, ocupado: false }; }
+
+  const caras = []; for (const c of retratos) { await respiro(); caras.push(c.toDataURL()); }
+
+  /* ---- programa: los catorce que hablan, en orden ---- */
+  rollo.innerHTML = P.map((p, i) => `<button type="button" class="quien"${p.id === ESTELAR ? " data-estelar" : ""} style="--c:${COL[i % COL.length]}" data-i="${i}" aria-pressed="false"><span><img src="${caras[i] ? caras[i] : `clawd/${cara(p)}.png`}" alt="" draggable="false"></span><b>${esc(p.title)}</b></button>`).join("");
+
+  /* ---- medidas: la página decide dónde va la pantalla y la sala se encuadra a ella ---- */
+  let vw = 0, vh = 0;
+  function mide() {
+    const w = fija.clientWidth, h = fija.clientHeight; if (w === vw && h === vh) return; vw = w; vh = h; const movil = innerWidth < 760;
+    const ph = movil ? Math.min(((w - 20) * 9) / 16, h * 0.31) : Math.min(h * 0.475, (w * 0.62 * 9) / 16), pw = (ph * 16) / 9, y = movil ? Math.max(54, h * 0.075) : Math.max(30, h * 0.05), R = { x: (w - pw) / 2, y, w: pw, h: ph };
+    const D = (9 * h) / ph / (2 * Math.tan((18 * Math.PI) / 180)), pies = y + ph / 2 + 6.25 * (ph / 9) * (D / (D - (movil ? 13.4 : 4.9))); fija.style.setProperty("--pies", `${pies.toFixed(1)}px`);
+    for (const [k, v] of Object.entries(R)) fija.style.setProperty("--p" + k, `${v.toFixed(1)}px`); cine.mide(w, h, R);
+  }
+  new ResizeObserver(mide).observe(fija); mide();
+
+  /* ---- ficha y caso de estudio ---- */
+  function escribe(p) {
+    info.innerHTML = `<div><h3>${esc(p.title)}</h3><p class="cat">${esc(p.category.replaceAll(" · ", ", "))}</p></div><div class="bot">${p.demoUrl ? `<a class="b1" href="${esc(p.demoUrl)}" target="_blank" rel="noopener">Ver la demo</a>` : ""}<button type="button" class="${p.demoUrl ? "b2" : "b1"}" id="abreE">${p.caseStudy ? "Caso de estudio" : "Cómo está hecho"}</button><a class="b2" href="${esc(p.repoUrl)}" target="_blank" rel="noopener">Código</a></div>`;
+    $("#abreE").onclick = () => estudio(p);
+  }
+  function estudio(p) {
+    const c = p.caseStudy, q = p.buddy, li = (t, l) => (l?.length ? `<h4>${t}</h4><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+    $("#estudioB").innerHTML = `<header><h3 id="estudioT">${esc(p.title)}</h3><button type="button" class="b2 bT" id="cierraE">Cerrar</button></header><p class="dato">${esc(p.stack.join(", "))}</p><p>${esc(p.summary)}</p>${p.role ? `<h4>Mi parte</h4><p>${esc(p.role)}</p>` : ""}${c ? `<h4>El problema</h4><p>${esc(c.problem)}</p><h4>La solución</h4><p>${esc(c.solution)}</p>${li("Decisiones técnicas", c.decisions)}${li("Resultados", c.results)}${li("Aprendizajes", c.learnings)}` : ""}
+      <div class="dijo"><img src="${caras[P.indexOf(p)] ?? "clawd/clawd-happy.png"}" alt="" width="96" height="96"><div><h4>El reto, según Buddy</h4><p>${esc(q.challenge)}</p><h4>Cómo está hecho</h4><p>${esc(q.architecture)}</p><h4>Lo que queda</h4><p>${esc(q.takeaway)}</p></div></div>`;
+    son.calla(); dlg.showModal(); dlg.scrollTop = 0; document.documentElement.style.overflow = "hidden"; $("#cierraE").onclick = () => dlg.close();
+  }
+  dlg.addEventListener("close", () => { document.documentElement.style.overflow = ""; vozFin = true; }); dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+  /* ---- el guion de una charla: título, gancho, qué es, una cifra, cierre y quién sigue ---- */
+  function charla(i) {
+    const p = P[i], g = GUION[p.id], j = (i + 1) % N, dura = (v) => 1.5 + v.split(" ").length * 0.34, x = cel ? 1 : 1.35;
+    const S = i === 0 ? `Bienvenidos. Arrancamos con ${p.title}.` : [`Gracias. Yo vengo a hablarles de ${p.title}.`, `Hola a todos. Lo mío es ${p.title}.`, `Buenas. En estos segundos les cuento ${p.title}.`][i % 3], X = andar(p.id).x, lado = (k) => (X[k] < -0.3 ? 1 : X[k] > 0.3 ? -1 : 0);
+    const Q = [{ k: "titulo", n: "Presentación", v: S, gesto: "abre", plano: {} }, { k: "frase", n: "El problema", t: g.g[0], v: g.g[1], plano: { ang: 0.17 * lado(1), cerca: 0.7 } }, { k: p.image ? "imagen" : d.term[p.id] ? "terminal" : "piezas", n: "Qué es", v: g.q, gesto: "pantalla", mira: 1, plano: { cerca: 1 } }, { k: "cifra", n: "Una cifra", i: g.c[0], v: g.c[1], plano: { ang: 0.17 * lado(3), cerca: 0.7 } }, { k: "cierre", n: "Con qué quedarse", t: g.f[0], v: g.f[1], gesto: "abre", plano: { ang: 0.08 * (lado(4) || 1), cerca: 0.3 } }, { k: "sigue", n: "Quién sigue", v: ANUNCIO[i % ANUNCIO.length](P[j].title), gesto: "pantalla", plano: { ang: -0.1, cerca: 0.5 }, j }].map((q, k) => ({ ...q, x: X[k] * x, s: dura(q.v) }));
+    if (p.id !== ESTELAR || "plana" in sec.dataset) return Q; // sin 3D no hay piezas que girar: da la charla normal
+    // El estreno: tres piezas a oscuras, el giro, la caída del aparato y recién ahí la app en pantalla.
+    return [...ESTRENO.map((q) => ({ ...q, x: q.x * x, s: dura(q.v) + (q.mas ?? 0), sob: q.p === 6 ? 0.55 : 1, gala: q.p < 6, plano: q.k === "pieza" ? { ang: 0.13 * q.lado, cerca: 0.5 } : q.k === "orbita" ? { cerca: 0.9 } : q.k === "revela" ? { cerca: 0.6 } : { ang: 0.05, cerca: 0.3 } })), ...Q.slice(2).map((q) => ({ ...q, p: q.k === "imagen" ? 7 : 0, sob: q.k === "sigue" ? 0 : 0.35 }))];
+  }
+  const pinta = (g) => dibuja(g, P[act], act, L[b], quieto ? 1 : L[b].k === "terminal" ? av : 1, d.term, L[b].k === "sigue" ? { p: P[L[b].j], i: L[b].j } : null);
+
+  /* ---- subtítulos: las palabras se encienden a medida que las dice ---- */
+  let palabras = [];
+  function subtitula(v) { sub.innerHTML = v.split(" ").map((w) => `<span>${esc(w)}</span>`).join(" "); palabras = [...sub.children]; if (quieto) palabras.forEach((w) => (w.className = "ya")); }
+  function ponBarras() { barras.innerHTML = L.map((q, i) => `<button type="button" data-t="${i}" aria-label="${q.n}"><i></i></button>`).join(""); ponPausa(); avance(); }
+  function avance() { [...barras.children].forEach((e, i) => { e.firstElementChild.style.transform = `scaleX(${i < b ? 1 : i > b ? 0 : quieto ? 1 : clamp(reloj / L[b].s)})`; if (i === b) e.setAttribute("aria-current", "true"); else e.removeAttribute("aria-current"); }); }
+  function ponPausa() { const e = $("#pausa"); e.hidden = quieto; e.setAttribute("aria-label", pausa ? "Seguir la charla" : "Pausar la charla"); e.dataset.p = pausa ? "1" : ""; }
+
+  /** Pasa a la lámina `n` de la charla: aprieta el mando, cambia la pantalla y empieza a hablar. */
+  function lamina(n, seca) {
+    if (cine.ocupado) return;
+    const antes = L[b]?.p; b = clamp(n, 0, L.length - 1); reloj = 0; av = 0; ultima = -1; const q = L[b], yo = ++turno; avance(); subtitula(q.v); cine.plano(q.plano); cine.acerca(1); vozFin = true; son.calla();
+    if (q.gala || q.k === "revela") fija.dataset.gala = q.gala ? "1" : "2"; else fija.removeAttribute("data-gala"); if (q.k === "sigue") { fija.style.setProperty("--s", COL[q.j % COL.length]); [...rollo.children].forEach((e, k) => e.toggleAttribute("data-sigue", k === q.j)); } else [...rollo.children].forEach((e) => e.removeAttribute("data-sigue"));
+    const aire = () => cine.estreno(q.p ?? 0, q.sob ?? 0, P[act].id === ESTELAR ? foto(`proyectos/${P[act].image}`).im : null);
+    if (seca || quieto) { aire(); cine.orador({ x: quieto ? 0 : q.x, habla: quieto ? 0 : 1, gesto: q.gesto ?? "", mira: 0 }); if (quieto) cine.pasa(pinta, "corte"); if (!quieto) habla(q, yo); return; }
+    cine.orador({ gesto: "clic", habla: 0, mira: 0 }); clearTimeout(clicT); clicT = setTimeout(() => { if (yo !== turno) return; if (q.k === "revela") { son.estreno(); aire(); cine.orador({ x: q.x, habla: 0, gesto: "", mira: 0 }); setTimeout(() => { if (yo === turno) cine.pasa(pinta, "corte"); }, 850); setTimeout(() => { if (yo !== turno) return; cine.aplauso(5.5); son.aplausos(5); cine.orador({ habla: 1, gesto: q.gesto }); habla(q, yo); }, 1500); return; }
+      aire(); son.clic(); if (q.k === "imagen" && antes === 6) setTimeout(() => { if (yo === turno) cine.pasa(pinta, "corte"); }, 640); else { if (q.k === "imagen") cine.acerca(1.05); cine.pasa(pinta, "toma", 0.75, 1); } cine.orador({ x: q.x, habla: 1, gesto: q.gesto ?? "", mira: q.mira ?? 0 }); if (q.mira) setTimeout(() => { if (yo === turno) cine.orador({ mira: 0 }); }, 1500); if (q.k === "cierre") setTimeout(() => { if (yo === turno && !pausa) { cine.aplauso(1.8); son.aplausos(1.8); } }, q.s * 780); habla(q, yo); }, 260);
+  }
+  function habla(q, yo) { const v = son.dice(q.v); if (v) { vozFin = false; v.then(() => { if (yo === turno) vozFin = true; }); } }
+
+  /* ---- el paso al siguiente: apagón, luces, los catorce y entra el que toca ---- */
+  const anuncio = $("#anuncio"), voz = $("#voz"); let letras = 0, cambio = 0;
+  function descifra(txt, ms) { cancelAnimationFrame(letras); const t0 = performance.now(), paso = (t) => { const k = clamp((t - t0) / ms), n = Math.floor(k * txt.length); anuncio.textContent = txt.slice(0, n) + [...txt.slice(n, n + 5)].map((c) => (c === " " ? " " : LETRAS[Math.floor(Math.random() * LETRAS.length)])).join(""); if (k < 1) letras = requestAnimationFrame(paso); else anuncio.textContent = txt; }; paso(t0); }
+  function avisa(q, elegido) { if (q < 0) return; const p = P[q]; anuncio.style.setProperty("--c", COL[q % COL.length]); anuncio.toggleAttribute("data-elegido", elegido); [...rollo.children].forEach((e, k) => e.toggleAttribute("data-luz", k === q && !elegido)); if (elegido) { cine.color(COL[q % COL.length]); descifra(p.id === ESTELAR ? "El gran estreno" : p.title, 320); son.golpe(); if (p.id === ESTELAR) { const c = cambio; setTimeout(() => { if (c === cambio && act === q) animar(anuncio, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "none" }).then(() => { if (c === cambio && act === q) anuncio.textContent = ""; }); }, 1500); } } else anuncio.textContent = p.title; }
+  function alinea(i, seca) { [...rollo.children].forEach((e, k) => e.setAttribute("aria-pressed", k === i)); const e = rollo.children[i]; rollo.scrollTo({ left: e.offsetLeft - (rollo.clientWidth - e.offsetWidth) / 2, behavior: quieto || seca ? "instant" : "smooth" }); fija.style.setProperty("--c", COL[i % COL.length]); const j = (i + 1) % N; $("#cuentaP").textContent = `${i + 1} de ${N}`; $("#sigueP").innerHTML = `<img src="${retratos[j]?.toDataURL() ?? `clawd/${cara(P[j])}.png`}" alt=""><span>Que pase</span><b>${esc(P[j].title)}</b>`; $("#sigueP").style.setProperty("--s", COL[j % COL.length]); }
+  async function pon(i, seca) {
+    i = (i + N) % N; if (i === act && listo && !seca) { if (cine.ocupado) cine.salta(); else lamina(0); return; }
+    const p = P[i], enCurso = cine.ocupado; act = i; L = charla(i); b = 0; reloj = 0; av = 0; turno++; clearTimeout(clicT); son.calla(); alinea(i, seca === true);
+    if (enCurso && cine.apunta(i, pinta)) return; // sigue el mismo cambio, con otro elegido
+    const yo = ++cambio; await Promise.race([p.image ? foto(`proyectos/${p.image}`).lista : null, new Promise((ok) => setTimeout(ok, 700))]); if (yo !== cambio) return; cine.acerca(1);
+    if (quieto || seca === true) { cine.actua(i); cine.color(COL[i % COL.length]); cine.pasa(pinta, "corte"); escribe(p); ponBarras(); lamina(0, true); return; }
+    fija.dataset.cambia = ""; anuncio.textContent = ""; $("#saltar").hidden = false; [...rollo.children].forEach((e) => e.removeAttribute("data-sigue")); cine.orador({ habla: 0, gesto: "", mira: 0 }); cine.estreno(0, 0); cine.aplauso(1.2); son.aplausos(3);
+    await cine.presenta(i, pinta, GRANDES[nCambio++ % GRANDES.length], seca === "apertura" ? 0.13 : 0.07, avisa); if (yo !== cambio) return;
+    $("#saltar").hidden = true; anuncio.textContent = ""; [...rollo.children].forEach((e) => e.removeAttribute("data-luz")); escribe(P[act]); voz.textContent = `${P[act].title}, charla ${act + 1} de ${N}`; ponBarras(); lamina(0, true); delete fija.dataset.cambia;
+    [...info.children].forEach((e, k) => animar(e, [{ opacity: 0, transform: "translateY(22px)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: k * 60, easing: "cubic-bezier(.22,1.1,.36,1)" }));
+  }
+  $("#saltar").onclick = () => cine.salta();
+
+  /* ---- reloj de la charla ---- */
+  let ant = 0;
+  function tic(ms) {
+    if (!visible) return; requestAnimationFrame(tic); const dt = Math.min(0.1, (ms - ant) / 1000); ant = ms; if (!listo || pausa || quieto || cine.ocupado || dlg.open || document.hidden || !L.length) return;
+    reloj += dt; const q = L[b], n = Math.floor(clamp((reloj - 0.25) / (q.s - 1.1)) * palabras.length); palabras.forEach((w, i) => { if (i < n && !w.className) w.className = "ya"; }); if (n >= palabras.length && vozFin) cine.orador({ habla: 0 });
+    if (q.k === "terminal") { const m = d.term[P[act].id].lines.length; av = clamp((reloj - 0.7) / (q.s - 2)); const l = Math.max(1, Math.round(av * m)); if (l !== ultima && reloj > 1.1) { ultima = l; cine.refresca(pinta); } }
+    if (reloj >= q.s && (vozFin || reloj > q.s * 2.4)) { if (b < L.length - 1) lamina(b + 1); else pon(act + 1); } avance();
+  }
+  const sigue = (s) => { if (cine.ocupado) { if (s > 0) cine.salta(); return; } if (s > 0 && b === L.length - 1) pon(act + 1); else if (s < 0 && b === 0) pon(act - 1); else lamina(b + s); };
+  barras.addEventListener("click", (e) => { const q = e.target.closest("button"); if (q) lamina(+q.dataset.t); });
+  $("#pausa").onclick = () => { pausa = !pausa; ponPausa(); if (pausa) { son.calla(); cine.orador({ habla: 0 }); } else { cine.orador({ habla: 1 }); if (son.sonido.si) lamina(b); } };
+  $("#sonido").onclick = () => { const v = !son.sonido.si; son.activa(v); const e = $("#sonido"); e.setAttribute("aria-pressed", v); e.textContent = v ? "Silenciar" : "Activar voz"; if (v && listo && !cine.ocupado && !pausa) lamina(b); else vozFin = true; };
+
+  /* ---- entrada con el scroll: telón cerrado, cuenta atrás y sube el primero ---- */
+  const largo = () => sec.offsetHeight - fija.offsetHeight;
+  function scroll() {
+    const k = quieto || largo() < 40 ? 1 : clamp(-sec.getBoundingClientRect().top / largo()); cine.entra(k, quieto); const v = clamp(k * 2.6); $("#cartelera").style.opacity = 1 - v; $("#cartelera").style.transform = `translateY(${-v * 40}px)`; $("#cartelera").inert = v > 0.6; $("#cartelera").style.visibility = v >= 1 ? "hidden" : "";
+    if (k < 0.93) { const n = clamp((0.86 - k) / 0.2, 0, 3), q = Math.round(n * 14); if (q !== numero) { numero = q; if (!listo || k < 0.8) cine.refresca((g) => cuenta(g, Math.max(0.01, q / 14))); } if (listo && k < 0.8) { listo = false; fija.dataset.espera = ""; $("#panel").inert = true; son.calla(); cine.orador({ habla: 0, gesto: "", mira: 0, x: 0 }); cine.estreno(0, 0); fija.removeAttribute("data-gala"); cine.plano({}); } }
+    else if (!listo) { listo = true; numero = -1; delete fija.dataset.espera; $("#panel").inert = false; pausa = quieto; pon(act, quieto ? true : "apertura"); }
+  }
+  /** Con el telón abierto la sala es toda la pantalla: el menú se aparta y vuelve al salir. */
+  function aparta() { const q = fija.getBoundingClientRect(); document.documentElement.toggleAttribute("data-funcion", listo && q.top < 40 && q.bottom > innerHeight * 0.6); }
+  addEventListener("scroll", () => { scroll(); aparta(); }, { passive: true }); addEventListener("resize", () => { scroll(); aparta(); });
+  $("#telon").onclick = () => scrollTo({ top: sec.offsetTop + largo() * 0.99, behavior: quieto ? "instant" : "smooth" });
+
+  /* ---- mandos ---- */
+  $("#antes").onclick = () => sigue(-1); $("#despues").onclick = () => sigue(1); $("#sigueP").onclick = () => pon(act + 1);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && cine.ocupado) cine.salta(); if (!listo || !visible || dlg.open || "os" in document.documentElement.dataset || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowRight" && e.key !== "ArrowLeft") || e.target.closest?.("input,select,textarea,#torres,#legenda")) return; if (fija.getBoundingClientRect().bottom < innerHeight * 0.6) return; e.preventDefault(); if (e.shiftKey) pon(act + (e.key === "ArrowRight" ? 1 : -1)); else sigue(e.key === "ArrowRight" ? 1 : -1); });
+  let g = null, arr = false; rollo.addEventListener("pointerdown", (e) => { arr = false; if (e.pointerType === "mouse" && !e.button) g = { x: e.clientX, s: rollo.scrollLeft }; });
+  addEventListener("pointermove", (e) => { if (g) { const dx = e.clientX - g.x; if (!arr && Math.abs(dx) > 6) { arr = true; rollo.dataset.arr = ""; } if (arr) rollo.scrollLeft = g.s - dx; } if (e.pointerType === "mouse" && visible) cine.puntero((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); }, { passive: true });
+  addEventListener("pointerup", () => { g = null; delete rollo.dataset.arr; });
+  rollo.addEventListener("click", (e) => { if (arr) { arr = false; return; } const q = e.target.closest(".quien"); if (q) pon(+q.dataset.i); });
+  let s0 = null; const area = $("#toca"); area.addEventListener("pointerdown", (e) => { s0 = e.clientX; }); area.addEventListener("pointercancel", () => { s0 = null; }); area.addEventListener("pointerup", (e) => { if (s0 === null) return; const dx = e.clientX - s0; s0 = null; if (listo) sigue(dx > 40 ? -1 : 1); });
+  new IntersectionObserver((es) => { const v = es.at(-1).isIntersecting; if (v === visible) return; visible = v; cine.activa(v); if (v) { ant = performance.now(); requestAnimationFrame(tic); } else son.calla(); }).observe(fija);
+
+  alinea(0, true); cine.color(COL[0]); L = charla(0); escribe(P[0]); ponBarras(); subtitula(L[0].v); fija.dataset.espera = ""; $("#panel").inert = true;
+  Promise.all([foto(`proyectos/${P[0].image}`).lista, document.fonts?.load?.("800 40px 'Plus Jakarta Sans Variable'").catch(() => {})]).then(() => { if (!listo) cine.refresca((q) => cuenta(q, 3)); scroll(); aparta(); sec.dataset.lista = ""; });
+  return { cine, pon, lamina, sonido: son, /** Vuelve a la sala y pasa ese proyecto. */ proyecta(id) { const i = P.findIndex((p) => p.id === id), ya = listo; if (!ya) act = i; scrollTo({ top: sec.offsetTop + largo() * 0.99, behavior: quieto || !ya ? "instant" : "smooth" }); if (ya) setTimeout(() => pon(i), quieto ? 0 : 650); } };
+}

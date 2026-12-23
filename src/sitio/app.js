@@ -4,6 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/silkscreen";
 import "./estilos.css";
 import "./secciones.css";
+import "./charla.css";
 import "./os.css";
 import { datos, extra } from "./datos";
 import { escena3d } from "./escena3d.js";
@@ -13,8 +14,7 @@ import { montarObra } from "./obra.js";
 import { crearOS } from "./os.js";
 import { montarEleccion } from "./eleccion.js";
 import { montarSobre, montarRuta, montarNav } from "./camino.js";
-import { montarTeclado } from "./teclado.js";
-import { montarConsola } from "./consola.js";
+import { montarTorres } from "./torres.js";
 import { montarContacto } from "./contacto.js";
 
 const raiz = document.documentElement, portada = $("#inicio"), lienzo = $("#escena");
@@ -22,6 +22,7 @@ for (const el of $$("[data-t]")) el.textContent = datos.profile[el.dataset.t] ??
 $("#aLinkedin").href = datos.profile.linkedin;
 
 /* ---------- escena ---------- */
+const gpu = escena3d();
 let mundo = null, noche = true, visible = true, volando = false, tapada = false;
 const zonas = { monitor: $("#zMonitor"), tablet: $("#zTablet") };
 const movil = esCelular() || matchMedia("(pointer:coarse)").matches;
@@ -30,7 +31,7 @@ const ETAPA = { sprites: "Llamando a Buddy", world: "Sembrando el prado", desk: 
 const activar = () => mundo?.setActive(visible && !document.hidden && (!tapada || volando));
 
 async function cargarEscena() {
-  if (!escena3d()) return sinEscena("");
+  if (!gpu) return sinEscena("");
   const { createWorld } = await import("./mundo");
   const mes = new Date().getMonth(), navidad = mes === 10 || mes === 11;
   mundo = await createWorld({
@@ -178,13 +179,25 @@ montarEleccion(datos, entrarDesde);
 montarCarnet(datos);
 montarSobre(datos);
 montarRuta(datos);
-const consola = montarConsola(datos, extra);
-montarTeclado(datos, extra, (id) => { consola.elige(id); $("#consola").scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" }); });
+/* La sala de Proyectos es otra escena 3D: su código y su lienzo llegan cuando la sección se acerca. */
+const sala = $("#proyectos"), todo = { ...datos, ...extra };
+if (!gpu) sala.dataset.plana = "";
+$("#proyP").textContent = `${datos.projects.length} proyectos, cada uno con su charla. El primero ya está detrás del telón.`;
+let funcion = null;
+/** Las láminas se dibujan en lienzos: esperan a sus dos letras (con tope, por si no llegan). */
+const letras = () => Promise.race([Promise.all(["800 40px 'Plus Jakarta Sans Variable'", "600 30px 'Inter Variable'"].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
+const abreSala = () => (funcion ??= Promise.all([import("./funcion.js"), letras()]).then(([m]) => m.montarFuncion(todo, gpu)).catch((e) => { funcion = null; throw e; }));
+async function verCharla(id) { if (!funcion) sala.scrollIntoView({ behavior: "instant" }); (await abreSala()).proyecta(id); }
+$("#telon").onclick = () => abreSala().then(() => $("#telon").click());
+new IntersectionObserver((q, o) => { if (q.at(-1).isIntersecting) abreSala().then(() => o.disconnect(), (e) => console.warn("La sala no cargó:", e)); }, { rootMargin: "120% 0px" }).observe(sala);
+const torres = montarTorres(todo, verCharla, gpu, letras);
+// `?diag=1` deja las dos escenas a mano para medirlas, como en la portada anterior.
+if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres };
 montarObra(datos);
 montarContacto(datos);
 montarNav();
 /* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
 const destino = decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
-if (cual) { consola.elige(cual.id); $("#proyectos").scrollIntoView({ behavior: "instant" }); }
+if (cual) verCharla(cual.id);
 else if (destino === "eidan-os") entrar();
 else if (destino) document.getElementById(destino === "sobre-mi" ? "carnet" : destino)?.scrollIntoView({ behavior: "instant" });

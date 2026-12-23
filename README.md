@@ -45,18 +45,22 @@ La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, a
 - **Eidan OS:** ventanas, Dock, Launchpad y terminal con física de muelles; en el celular, pantalla de inicio y gestos.
 - **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica.
 - **Cómo trabajo y trayectoria:** un mazo de cartas y un camino con tiquetes por el que Buddy avanza al bajar.
-- **Stack:** un teclado; cada tecla cuenta para qué uso la tecnología y en qué proyectos se ve.
-- **Proyectos:** una consola con 14 cartuchos, con capturas o sesiones reales de terminal, y el caso de estudio de cada uno.
+- **Stack:** una maqueta 3D con una torre por herramienta y un cubo por cada proyecto que la usa; al tocarla cuenta para qué la uso y lleva a sus charlas.
+- **Proyectos:** una sala de cine en 3D donde 14 Buddies, cada uno con su ropa y su manera de entrar, dan la charla de su proyecto con láminas, subtítulos y voz opcional. CampusControl abre como estreno, y cada proyecto conserva su caso de estudio.
 - **Contacto:** una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
 
-Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El contenido sale de `src/data`, igual que en la versión anterior. Sin GPU, con ahorro de datos o si WebGL falla, la portada muestra a Buddy en pixel art y el resto funciona igual. Respeta `prefers-reduced-motion`.
+Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El contenido sale de `src/data`, igual que en la versión anterior. Sin GPU, con ahorro de datos o si WebGL falla, la portada muestra a Buddy en pixel art, las charlas se proyectan en un lienzo plano y el resto funciona igual. Respeta `prefers-reduced-motion`.
 
 | Archivo | Qué hace |
 | :--- | :--- |
 | `index.html` · `src/sitio/app.js` | Página y arranque: escena, vuelo a Eidan OS y secciones |
 | `mundo.ts` | Diorama de `src/scene` con giro, entrada y encuadre propio para celular |
 | `os.js` · `os.css` | Eidan OS |
-| `eleccion.js` · `carnet.js` · `camino.js` · `teclado.js` · `consola.js` · `obra.js` · `contacto.js` | Una sección cada uno |
+| `eleccion.js` · `carnet.js` · `camino.js` · `obra.js` · `contacto.js` | Una sección cada uno |
+| `torres.js` · `maqueta.js` | Stack: lista, visor y filtros; la maqueta 3D |
+| `funcion.js` · `cine.js` · `estreno.js` · `laminas.js` · `guiones.js` | Proyectos: la charla, la sala 3D, el estreno, lo que se proyecta y lo que se dice |
+| `buddy.js` · `ropa.js` · `andares.js` · `sonido.js` | Buddy en 3D, su vestuario, sus andares y el sonido de la sala |
+| `charla.css` | Estilos de Stack y Proyectos |
 | `datos.ts` | Une `src/data` con lo que pinta el sitio |
 
 **Versión anterior:** sigue publicada completa en [`clasico/`](https://eidan210.github.io/portafolio-junior/clasico/), en español e inglés, con las terminales en vivo, los temas y la ruta de Buddy. Los enlaces compartidos con `?lang=en` o `?escritorio=1` la abren solos. Lo que sigue en este README, capturas incluidas, la describe a ella.
