@@ -83,7 +83,7 @@
 .estudio{width:min(760px,100vw - 28px);max-height:min(86vh,900px);padding:0;border:0;border-radius:28px;background:#f4efe6;color:#1d1a17;overflow:auto;overscroll-behavior:contain}.estudio::backdrop{background:rgb(9 8 7/.74)}
 .estudioB{padding:34px min(6vw,46px) 42px}.estudioB header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-34px calc(-1*min(6vw,46px)) 14px;padding:20px min(6vw,46px);background:#f4efe6}.estudioB h3{font:800 clamp(24px,3.4vw,34px)/1.05 var(--disp);letter-spacing:-.035em}.estudioB h4{margin:24px 0 6px;font:800 19px var(--disp);letter-spacing:-.02em}.estudioB :is(p,li){color:#3f3830}.estudioB ul{margin:0;padding-left:1.2em;display:grid;gap:8px}.dijo{display:flex;gap:18px;margin-top:30px;padding:20px;border-radius:20px;background:#e9dfcf}.dijo img{image-rendering:pixelated;flex:none}.dijo h4:first-child{margin-top:0}
 /* Los retratos de la sala son 3D: van suaves; los de pixel art, nítidos. */
-.dijo img[src^="data:"]{image-rendering:auto}
+.dijo canvas{flex:none;width:96px;height:96px}
 .estudio[open]{animation:sube .5s cubic-bezier(.22,1.15,.36,1)}@keyframes sube{from{opacity:0;transform:translateY(60px) scale(.96)}}
 
 /* ---- contacto: una carta ---- */

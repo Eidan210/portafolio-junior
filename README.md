@@ -46,7 +46,7 @@ La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, a
 - **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica.
 - **Cómo trabajo y trayectoria:** un mazo de cartas y un camino con tiquetes por el que Buddy avanza al bajar.
 - **Stack:** una maqueta 3D con una torre por herramienta y un cubo por cada proyecto que la usa; al tocarla cuenta para qué la uso y lleva a sus charlas.
-- **Proyectos:** una sala de cine en 3D donde 14 Buddies, cada uno con su ropa y su manera de entrar, dan la charla de su proyecto con láminas, subtítulos y voz opcional. CampusControl abre como estreno, y cada proyecto conserva su caso de estudio.
+- **Proyectos:** una sala de cine en 3D donde 14 Buddies, cada uno con su ropa y su manera de entrar, dan la charla de su proyecto con láminas, subtítulos y voz opcional. Cada una arranca con un 3, 2, 1. CampusControl abre como estreno, y cada proyecto conserva su caso de estudio.
 - **Contacto:** una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
 
 Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El contenido sale de `src/data`, igual que en la versión anterior. Sin GPU, con ahorro de datos o si WebGL falla, la portada muestra a Buddy en pixel art, las charlas se proyectan en un lienzo plano y el resto funciona igual. Respeta `prefers-reduced-motion`.

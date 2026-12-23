@@ -48,6 +48,38 @@ test("la elección abre Eidan OS y salir devuelve a la página", async ({ page }
   await page.keyboard.press("Escape");
 });
 
+/** Anota cada número de la cuenta atrás y cuántos milisegundos estuvo en la pantalla. */
+async function anotarCuenta(page: Page) {
+  await page.evaluate(() => {
+    const fija = document.querySelector<HTMLElement>("#fija")!;
+    const vistos: { n: string; ms: number }[] = [];
+    let desde = 0;
+    new MutationObserver(() => {
+      const ahora = performance.now();
+      if (desde) vistos[vistos.length - 1].ms = ahora - desde;
+      desde = fija.dataset.cuenta ? ahora : 0;
+      if (fija.dataset.cuenta) vistos.push({ n: fija.dataset.cuenta, ms: 0 });
+    }).observe(fija, { attributes: true, attributeFilter: ["data-cuenta"] });
+    Object.assign(window, { vistos });
+  });
+  return () => page.evaluate(() => (window as unknown as { vistos: { n: string; ms: number }[] }).vistos.splice(0));
+}
+
+test("cada charla empieza con 3, 2, 1 el tiempo suficiente para verlo", async ({ page }) => {
+  await page.goto("./");
+  const cuenta = await anotarCuenta(page);
+  await page.evaluate(() => document.querySelector("#proyectos")!.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator("#fija")).toHaveAttribute("data-cuenta", "1", { timeout: 20_000 });
+  await expect(page.locator("#fija")).not.toHaveAttribute("data-cuenta", /./);
+  const primera = await cuenta();
+  expect(primera.map((v) => v.n)).toEqual(["3", "2", "1"]);
+  for (const v of primera) expect(v.ms).toBeGreaterThan(400);
+  // Y otra vez en el cambio de proyecto, no solo al abrir.
+  await page.locator('.quien[data-i="1"]').click();
+  await expect(page.locator("#infoP h3")).toHaveText("CampusTech Hub");
+  expect((await cuenta()).map((v) => v.n)).toEqual(["3", "2", "1"]);
+});
+
 test("la sala cambia de charla y abre el caso de estudio", async ({ page }) => {
   await page.goto("./#proyectos");
   await expect(page.locator("#proyectos")).toHaveAttribute("data-lista", "");
