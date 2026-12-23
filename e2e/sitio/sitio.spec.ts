@@ -56,7 +56,8 @@ async function anotarCuenta(page: Page) {
     let desde = 0;
     new MutationObserver(() => {
       const ahora = performance.now();
-      if (desde) vistos[vistos.length - 1].ms = ahora - desde;
+      const ultimo = vistos.at(-1);
+      if (desde && ultimo) ultimo.ms = ahora - desde;
       desde = fija.dataset.cuenta ? ahora : 0;
       if (fija.dataset.cuenta) vistos.push({ n: fija.dataset.cuenta, ms: 0 });
     }).observe(fija, { attributes: true, attributeFilter: ["data-cuenta"] });
