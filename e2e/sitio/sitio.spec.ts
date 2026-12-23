@@ -126,3 +126,12 @@ test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("#proyectos")).toBeAttached();
 });
+
+test("el pie lleva a la versión anterior", async ({ page }) => {
+  await page.goto("./");
+  const enlace = page.getByRole("contentinfo").getByRole("link", { name: "Ver la versión anterior" });
+  await enlace.scrollIntoViewIfNeeded();
+  await enlace.click();
+  await expect(page).toHaveURL(/\/clasico\//);
+  await expect(page.locator("#proyectos")).toBeAttached();
+});

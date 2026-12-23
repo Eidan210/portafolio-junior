@@ -63,7 +63,7 @@ Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El co
 | `charla.css` | Estilos de Stack y Proyectos |
 | `datos.ts` | Une `src/data` con lo que pinta el sitio |
 
-**Versión anterior:** sigue publicada completa en [`clasico/`](https://eidan210.github.io/portafolio-junior/clasico/), en español e inglés, con las terminales en vivo, los temas y la ruta de Buddy. Los enlaces compartidos con `?lang=en` o `?escritorio=1` la abren solos. Lo que sigue en este README, capturas incluidas, la describe a ella.
+**Versión anterior:** sigue publicada completa en [`clasico/`](https://eidan210.github.io/portafolio-junior/clasico/), en español e inglés, con las terminales en vivo, los temas y la ruta de Buddy. Se abre desde el pie del sitio. Los enlaces compartidos con `?lang=en` o `?escritorio=1` la abren solos. Lo que sigue en este README, capturas incluidas, la describe a ella.
 
 ## El problema
 
