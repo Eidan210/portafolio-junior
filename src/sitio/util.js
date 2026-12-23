@@ -30,3 +30,6 @@ export function animar(el, cuadros, op) {
   const a = el.animate(cuadros, { fill: "both", ...op, duration: quieto ? 1 : op.duration, delay: quieto ? 0 : op.delay || 0 });
   return a.finished.catch(() => {}).then(() => a);
 }
+
+/** Suelta el hilo un momento: lo pesado se monta por tramos y la página sigue bajando sin tirones. */
+export const respiro = () => globalThis.scheduler?.yield?.() ?? new Promise((ok) => setTimeout(ok));

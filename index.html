@@ -134,26 +134,38 @@
 
 <section id="stack" class="stack borde" aria-labelledby="stackT">
   <div class="caja">
-    <div class="titular"><h2 id="stackT">Herramientas con evidencia.</h2><p id="stackP"></p></div>
-    <div class="teclado" id="teclado">
+    <div class="titular"><h2 id="stackT">Herramientas con evidencia.</h2><p>Cada cubo es un proyecto real hecho con esa herramienta. Toca una torre y te lleva a sus charlas.</p></div>
+    <div class="taller">
+      <div class="maqueta" id="maqueta"><canvas id="torres" aria-hidden="true"></canvas><p id="visorNota">Arrastra para girarla</p></div>
       <div class="visor" id="visor" aria-live="polite"></div>
-      <div class="teclas" id="teclas"></div>
     </div>
-    <div class="grupos" id="grupos" role="group" aria-label="Resaltar un grupo del teclado"></div>
+    <label class="lente"><span>¿Con qué hice…?</span><select id="conQue"><option value="">Elige un proyecto</option></select></label>
+    <div class="legenda" id="legenda"></div>
+    <div class="capas" id="capas"></div>
   </div>
 </section>
 
-<section id="proyectos" class="proy borde" aria-labelledby="proyT">
-  <div class="caja">
-    <div class="titular"><h2 id="proyT">Software que resuelve algo.</h2><p id="proyP"></p></div>
-    <div class="sala">
-      <div class="consola" id="consola">
-        <div class="tele" id="tele"><div class="imagen" id="imagen"></div><i class="barrido" aria-hidden="true"></i></div>
-        <div class="ranuraC"><div class="boca" id="boca" aria-hidden="true"></div><div class="frenteC"><button type="button" id="antes" aria-label="Proyecto anterior">Anterior</button><span id="cuentaP"></span><button type="button" id="despues" aria-label="Proyecto siguiente">Siguiente</button></div></div>
-      </div>
-      <article class="fichaP" id="fichaP" aria-live="polite"></article>
+<section id="proyectos" class="funcion borde" aria-labelledby="proyT">
+  <div class="fija" id="fija">
+    <canvas id="cine" aria-hidden="true"></canvas>
+    <div class="cartelera" id="cartelera">
+      <h2 id="proyT">Software que resuelve algo.</h2>
+      <p id="proyP"></p>
+      <button type="button" class="b1" id="telon">Abrir el telón</button>
     </div>
-    <div class="cartuchos" id="cartuchos" role="group" aria-label="Cartuchos: un proyecto en cada uno"></div>
+    <p class="anuncio" id="anuncio" aria-hidden="true"></p><p class="oculto" id="voz" aria-live="polite"></p>
+    <button type="button" class="b2 saltar" id="saltar" hidden>Saltar</button>
+    <div class="panel" id="panel">
+      <div class="toca" id="toca" aria-hidden="true"></div>
+      <button type="button" class="b2 sonido" id="sonido" aria-pressed="false">Activar voz</button>
+      <button type="button" class="sigueP" id="sigueP"></button>
+      <p class="sub" id="sub" aria-live="polite"></p>
+      <div class="pieF">
+        <div class="infoP" id="infoP"></div>
+        <div class="mando"><button type="button" class="flecha" id="antes" aria-label="Lámina anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="pausa" id="pausa"><i></i></button><button type="button" class="flecha" id="despues" aria-label="Lámina siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="tomas" id="tomas" role="group" aria-label="Láminas de la charla"></div><p id="cuentaP"></p></div>
+        <div class="rollo" id="rollo" role="group" aria-label="Programa: todos los proyectos"></div>
+      </div>
+    </div>
   </div>
 </section>
 
