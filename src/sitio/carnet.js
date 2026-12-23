@@ -1,4 +1,5 @@
 // El carnet: cuelga de una cinta con física (Verlet), se arrastra con el dedo o el ratón y gira al tocarlo.
+import { tr } from "./idioma.js";
 import { $, clamp, lerp, muelle, quieto, esCelular, esc } from "./util.js";
 
 const HUECO = 34; // px entre el final de la cinta y el borde del carnet (el gancho)
@@ -6,8 +7,8 @@ const HUECO = 34; // px entre el final de la cinta y el borde del carnet (el gan
 export function montarCarnet(d) {
   const sec = $("#carnet"), caja = $("#cuelga"), tarjeta = $("#tarjeta"), brillo = $(".brillo i"), lienzo = $("#cinta"), g = lienzo.getContext("2d");
   const f = Object.fromEntries(d.ficha.map((x) => [x.key, x.value]));
-  $("#datos").innerHTML = [[f.repos, "repositorios públicos"], [f.contribuciones, "contribuciones en el último año"], ["4 de 4", "módulos de Campuslands al 100 %"], ["98", "sobre 100 en la sustentación de Spring Boot"]].map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
-  $("#fichaT").innerHTML = d.ficha.map((x) => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value === true ? "Sí" : x.value)}</dd></div>`).join("");
+  $("#datos").innerHTML = [[f.repos, tr("repositorios públicos")], [f.contribuciones, tr("contribuciones en el último año")], [tr("4 de 4"), tr("módulos de Campuslands al 100 %")], ["98", tr("sobre 100 en la sustentación de Spring Boot")]].map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+  $("#fichaT").innerHTML = d.ficha.map((x) => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value === true ? tr("Sí") : x.value)}</dd></div>`).join("");
   const B = [2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 1, 3, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 2, 3, 1];
   let bx = 0; const rects = B.map((w, i) => { const r = i % 2 ? "" : `<rect x="${bx}" width="${w}" height="14"/>`; bx += w + 1.2; return r; }).join("");
   $("#barras").setAttribute("viewBox", `0 0 ${bx} 14`); $("#barras").setAttribute("preserveAspectRatio", "none"); $("#barras").innerHTML = rects;

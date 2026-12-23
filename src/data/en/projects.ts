@@ -93,7 +93,7 @@ export const en: ProjectsCopy = {
       title: "AI Candidate Screening",
       repo: "Proyecto_n8n",
       summary:
-        "End-to-end recruitment automation: Google Gemini evaluates PDF resumes against job postings, and n8n distributes the results across Sheets, Gmail, and Telegram.",
+        "End-to-end recruitment automation: Google Gemini evaluates PDF résumés against job postings, and n8n distributes the results across Sheets, Gmail, and Telegram.",
       stack: ["n8n", "Google Gemini", "JavaScript", "Google Sheets", "Gmail", "Telegram"],
       metrics: [
         { value: "13", label: "data points per candidate" },
@@ -106,14 +106,14 @@ export const en: ProjectsCopy = {
       category: "AI · Automation",
       buddy: {
         challenge:
-          "HR receives dozens or hundreds of PDF resumes per opening. Reviewing them manually takes days, and what candidates enter in the form doesn't always match their resume.",
+          "HR receives dozens or hundreds of PDF résumés per opening. Reviewing them manually takes days, and what candidates enter in the form doesn't always match their résumé.",
         architecture:
-          "A 39-node n8n workflow where Gemini scores resume compatibility against the job opening and classifies it into three tiers: priority review from 80%, manual between 60% and 79%, and secondary below that. 13 data points per candidate are stored in Sheets, notifications are sent via Gmail and Telegram, and a bot leaves the final call in the recruiter's hands.",
+          "A 39-node n8n workflow where Gemini scores résumé compatibility against the job opening and classifies it into three tiers: priority review from 80%, manual between 60% and 79%, and secondary below that. 13 data points per candidate are stored in Sheets, notifications are sent via Gmail and Telegram, and a bot leaves the final call in the recruiter's hands.",
         takeaway:
           "What I like most: AI proposes, but a human decides. It's human-in-the-loop by design, not by accident.",
       },
       caseStudy: {
-        problem: "I identified that HR spent days manually reviewing hundreds of PDF resumes.",
+        problem: "I identified that HR spent days manually reviewing hundreds of PDF résumés.",
         solution: "I built an n8n workflow that evaluates PDFs with Google Gemini, logs results in Google Sheets, and notifies HR.",
         decisions: [
           "I configured a code node to clean and validate the JSON returned by Gemini, because structured LLM outputs should never be trusted blindly.",
@@ -136,7 +136,7 @@ export const en: ProjectsCopy = {
       repo: "Campus-Libreria",
       summary:
         "Spring Boot REST API to manage books and loans to members, with late fees and two notice channels: email and SMS.",
-      stack: ["Java", "APIs REST", "Spring Boot", "Spring Data JPA", "MySQL", "Lombok", "springdoc OpenAPI"],
+      stack: ["Java", "REST APIs", "Spring Boot", "Spring Data JPA", "MySQL", "Lombok", "springdoc OpenAPI"],
       metrics: [
         { value: "10", label: "REST endpoints" },
         { value: "14", label: "loan days" },
@@ -162,7 +162,7 @@ export const en: ProjectsCopy = {
       stack: ["JavaScript", "n8n", "PostgreSQL", "Gmail", "Google Sheets"],
       metrics: [
         { value: "8", label: "JS modules" },
-        { value: "19 %", label: "VAT at checkout" },
+        { value: "19%", label: "VAT at checkout" },
       ],
       repoUrl: "https://github.com/Eidan210/Proyecto-Automatizacion-mym",
       demoUrl: "https://eidan210.github.io/Proyecto-Automatizacion-mym/app/index.html",
@@ -399,10 +399,10 @@ export const en: ProjectsCopy = {
       title: "Video Game Search App",
       repo: "Control-De-Apis-JS",
       summary: "RAWG REST API client built with async/await and explicit error handling.",
-      stack: ["JavaScript", "APIs REST", "async/await"],
+      stack: ["JavaScript", "REST APIs", "async/await"],
       metrics: [
         { value: "3", label: "filter criteria" },
-        { value: "9,7 KB", label: "total size" },
+        { value: "9.7 KB", label: "total size" },
       ],
       repoUrl: "https://github.com/Eidan210/Control-De-Apis-JS",
       demoUrl: "./demos/videojuegos/index.html?lang=en",
@@ -438,7 +438,7 @@ export const en: ProjectsCopy = {
       repo: "Cajero",
       summary:
         "Java console application with 5 use cases in a single menu—ATM, academic records, online store, address book, and curved grading—solving 25 OOP exercises.",
-      stack: ["Java", "POO", "Maven"],
+      stack: ["Java", "OOP", "Maven"],
       metrics: [
         { value: "25", label: "exercises" },
         { value: "5", label: "use cases" },

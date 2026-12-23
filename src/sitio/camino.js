@@ -1,4 +1,5 @@
 // Cómo trabajo (texto que se ilumina al leer y un mazo de cartas), la trayectoria (tiquetes a lo largo de un camino) y la navegación.
+import { tr } from "./idioma.js";
 import { $, $$, clamp, muelle, quieto, esCelular, esc } from "./util.js";
 
 export function montarSobre(d) {
@@ -18,7 +19,7 @@ export function montarSobre(d) {
   mazo.innerHTML = d.principles.map((p, i) => `<article class="carta k${i % 4}"><img src="clawd/${CARAS[i] === "clawd" ? "clawd" : "clawd-" + CARAS[i]}.png" alt="" width="132" height="132" draggable="false"><small>${esc(p.area)}</small><h4>${esc(p.claim)}</h4><p>${esc(p.detail)}</p></article>`).join("");
   const C = $$(".carta", mazo).map((el, i) => ({ el, i, x: { x: (i % 2 ? 1 : -1) * 500, v: 0 }, y: { x: 120, v: 0 }, r: { x: 40, v: 0 }, s: { x: 1, v: 0 }, sale: 0 }));
   let orden = [...C], raf = 0, ant = 0, visible = false, ini = null;
-  const ordena = () => { orden.forEach((c, k) => { c.el.style.zIndex = 10 - k; c.el.setAttribute("aria-hidden", k > 0); }); $("#cuentaCarta").textContent = `${orden[0].i + 1} de ${T}`; };
+  const ordena = () => { orden.forEach((c, k) => { c.el.style.zIndex = 10 - k; c.el.setAttribute("aria-hidden", k > 0); }); $("#cuentaCarta").textContent = tr("{0} de {1}", orden[0].i + 1, T); };
   const pinta = (c) => { c.el.style.transform = `translate3d(${c.x.x.toFixed(1)}px,${c.y.x.toFixed(1)}px,0) rotate(${c.r.x.toFixed(2)}deg) scale(${c.s.x.toFixed(3)})`; };
   function bucle(now) {
     const dt = ant ? Math.min(0.034, (now - ant) / 1000) : 1 / 60; ant = now; let vivo = !!ini;
@@ -45,7 +46,7 @@ export function montarSobre(d) {
 export function montarRuta(d) {
   const sec = $("#trayectoria"), ol = $("#tiquetes"), buddy = $("#camina"), pasos = [...d.timeline].reverse();
   const sello = (p) => (p.match(/\d{4}/g) ?? [""]).at(-1), ANTES = /Mar 2027/;
-  ol.innerHTML = pasos.map((t) => `<li class="tiq"><div class="tiqP"><div class="tiqA"><small>${esc(t.org.replace(" · ", ", "))}</small><h3>${esc(t.title)}</h3><p>${esc(t.detail)}</p></div><div class="tiqB"><span>${esc(t.period.replace(" — ", " a "))}</span></div></div><i class="sello" style="font-style:normal">${ANTES.test(t.period) ? "Hoy" : sello(t.period)}</i></li>`).join("");
+  ol.innerHTML = pasos.map((t) => `<li class="tiq"><div class="tiqP"><div class="tiqA"><small>${esc(t.org.replace(" · ", ", "))}</small><h3>${esc(t.title)}</h3><p>${esc(t.detail)}</p></div><div class="tiqB"><span>${esc(t.period.replace(" — ", tr(" a ")))}</span></div></div><i class="sello" style="font-style:normal">${ANTES.test(t.period) ? tr("Hoy") : sello(t.period)}</i></li>`).join("");
   const tiqs = $$(".tiq", ol);
   if (quieto) { tiqs.forEach((t) => { t.dataset.v = ""; }); }
   const capas = [["#rMontes", 5, 74, 0.14], ["#rArboles", 5, 40, 0.42], ["#rPiso", 4, 29, 1]].map(([s, k, h, v]) => ({ cv: $(s), k, h, v }));

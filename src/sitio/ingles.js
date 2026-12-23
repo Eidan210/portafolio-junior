@@ -1,0 +1,69 @@
+// Inglés de los textos propios del sitio, con el español como clave. Los guiones de las charlas están en guiones-en.js.
+export const EN = {
+  // index.html
+  "Eidan Carreño — Desarrollador de Software": "Eidan Carreño — Software Developer",
+  "Secciones": "Sections", "Carnet": "ID card", "Cómo trabajo": "How I work", "Trayectoria": "Background", "Proyectos": "Projects", "Contacto": "Contact",
+  "Inicio": "Home", "Escena 3D: el escritorio de Buddy en un prado": "3D scene: Buddy's desk in a meadow", "Montando el escritorio": "Setting up the desk",
+  "Buddy, la mascota del portafolio, tecleando": "Buddy, the portfolio's mascot, typing", "Entrar a Eidan OS": "Enter Eidan OS", "Ver CV": "Résumé (Spanish)", "Resumen rápido": "Quick summary",
+  "Entrar al monitor: abre Eidan OS": "Go into the monitor: opens Eidan OS", "Entrar a la pantalla vertical: abre Eidan OS": "Go into the vertical screen: opens Eidan OS",
+  "Saludar a Buddy": "Say hi to Buddy", "Cambiar entre día y noche": "Switch between day and night",
+  "¿Cómo quieres verlo?": "How do you want to see it?", "La misma información, de dos maneras.": "Same information, two ways.",
+  "En Eidan OS": "In Eidan OS", "Un escritorio con ventanas, Dock y terminal. Abres solo lo que te interesa.": "A desktop with windows, a Dock and a terminal. Open only what interests you.", "Abrir Eidan OS": "Open Eidan OS",
+  "Seguir bajando": "Keep scrolling", "Carnet, trayectoria, stack, proyectos y contacto, uno tras otro.": "ID card, background, stack, projects and contact, one after another.",
+  "Este es": "This is", "mi carnet": "my ID card", "Arrástralo, suéltalo y tócalo para girarlo.": "Drag it, drop it, and tap it to flip it.",
+  "Retrato de Eidan Carreño, desarrollador junior": "Portrait of Eidan Carreño, junior developer", "Ficha técnica": "Fact sheet", "CV": "Résumé", "Girar el carnet": "Flip the card",
+  "Diagnóstico antes que parche.": "Diagnose first, patch second.", "Objetivo": "Goal", "Cómo trabajo, en cuatro cartas": "How I work, in four cards", "Siguiente carta": "Next card",
+  "De lo primero a lo que hago ahora.": "From where I started to what I'm doing now.",
+  "Herramientas con evidencia.": "Tools with proof.", "Cada cubo es un proyecto real hecho con esa herramienta. Toca una torre y te lleva a sus charlas.": "Each cube is a real project built with that tool. Tap a tower to get to its talks.",
+  "Arrastra para girarla": "Drag to spin it", "¿Con qué hice…?": "What did I use for…?", "Elige un proyecto": "Pick a project",
+  "Software que resuelve algo.": "Software that solves something.", "Abrir el telón": "Open the curtain", "Saltar": "Skip", "Activar voz": "Turn voice on",
+  "Lámina anterior": "Previous slide", "Lámina siguiente": "Next slide", "Láminas de la charla": "Slides in this talk", "Programa: todos los proyectos": "Program: all projects",
+  "14 proyectos": "14 projects", "Así se ve la calle hoy: cada casa es uno de los que ya existen.": "This is the street today: each house is a project that already exists.",
+  "Piso 1": "Floor 1", "Y esto es lo que se está construyendo al lado.": "And this is what's going up next door.",
+  "Mi proyecto propio más grande": "My biggest project yet", "Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí.": "I'm building a big project of my own, end to end. When it's ready, it will show up here.", "En obra": "Under construction",
+  "¿Construimos algo juntos?": "Want to build something together?", "Para": "To", "Nombre": "Name", "Mensaje": "Message", "Empieza con una plantilla": "Start from a template", "Cerrar el sobre": "Seal the envelope", "Escribir otro": "Write another one",
+  "Ilustraciones de Clawd:": "Clawd illustrations:", "Ver la versión anterior": "See the previous version", "Volver arriba": "Back to top",
+
+  // Portada
+  "Gira la escena con el dedo. Toca el monitor para entrar.": "Spin the scene with your finger. Tap the monitor to go in.", "Arrastra para girar la escena. Pulsa el monitor para entrar.": "Drag to spin the scene. Click the monitor to go in.",
+  "Llamando a Buddy": "Calling Buddy", "Sembrando el prado": "Planting the meadow", "Encendiendo las luces": "Turning on the lights", "Este navegador no pudo abrir la escena 3D.": "This browser couldn't open the 3D scene.",
+  "{0} proyectos, cada uno con su charla. El primero ya está detrás del telón.": "{0} projects, each with its own talk. The first one is already behind the curtain.",
+  "Archivo": "File", "Ventana": "Window",
+
+  // Carnet, cartas y trayectoria
+  "repositorios públicos": "public repositories", "contribuciones en el último año": "contributions in the last year", "4 de 4": "4 of 4", "módulos de Campuslands al 100 %": "Campuslands modules at 100%", "sobre 100 en la sustentación de Spring Boot": "out of 100 for my Spring Boot project defense", "Sí": "Yes",
+  "{0} de {1}": "{0} of {1}", " a ": " to ", "Hoy": "Now",
+
+  // Stack
+  "próxima": "up next", "a diario": "daily", "También manejo": "I also work with", "En consolidación": "Still strengthening", "proyectos la usan": "projects use it", "proyecto la usa": "project uses it",
+  "Ver su charla": "See its talk", "Todavía sin cubos: aquí caerá el primero.": "No cubes yet: the first one will land here.", "La uso a diario, en todos los proyectos.": "I use it daily, in every project.", "Ver todas las torres": "See all the towers",
+  "Estos son sus cubos: {0} herramientas de la maqueta.": "These are its cubes: {0} tools in the model.", "Estos son sus cubos: {0} herramienta de la maqueta.": "This is its cube: {0} tool in the model.",
+  "Toca una torre": "Tap a tower", "Se abre y te dice en qué proyectos la usé. Las más altas son las que más he usado.": "It opens and tells you which projects I used it in. The tallest ones are the ones I've used most.",
+
+  // Charlas
+  "Ver la demo": "See the demo", "Caso de estudio": "Case study", "Cómo está hecho": "How it's built", "Código": "Code", "Cerrar": "Close", "Mi parte": "My part", "El problema": "The problem", "La solución": "The solution", "Decisiones técnicas": "Technical decisions", "Resultados": "Results", "Aprendizajes": "What I learned",
+  "El reto, según Buddy": "The challenge, according to Buddy", "Lo que queda": "The takeaway",
+  "Bienvenidos. Arrancamos con {0}.": "Welcome. Let's start with {0}.", "Gracias. Yo vengo a hablarles de {0}.": "Thank you. I'm here to talk about {0}.", "Hola a todos. Lo mío es {0}.": "Hi, everyone. Mine is {0}.", "Buenas. En estos segundos les cuento {0}.": "Hello. Give me a few seconds for {0}.",
+  "Presentación": "Opening", "Qué es": "What it is", "Una cifra": "One number", "Con qué quedarse": "The takeaway line", "Quién sigue": "Who's next", "Seguir la charla": "Resume the talk", "Pausar la charla": "Pause the talk", "El gran estreno": "The big premiere", "Que pase": "Bring on", "{0}, charla {1} de {2}": "{0}, talk {1} of {2}", "Silenciar": "Mute",
+  "Reservas": "Bookings", "Préstamos": "Loans", "Incidencias": "Incidents", "Ahora sigue": "Up next",
+
+  // La obra
+  "Preselección IA": "AI Screening", "Librería API": "Library API", "Cafetería": "Coffee Shop", "Exámenes": "Exams", "Carrera Java": "Race Condition", "Videojuegos": "Video Games", "Taller Java": "Java Workshop", "Librería JDBC": "JDBC Bookstore", "Gastos": "Expenses", "EN OBRA": "BUILDING", "Piso {0}": "Floor {0}",
+
+  // Contacto
+  "Una oportunidad": "An opportunity", "Colaborar": "Collaborate", "Una pregunta": "A question",
+  "Hola Eidan, soy de [empresa] y tenemos una vacante que podría interesarte. Me gustaría contarte más y agendar una llamada.": "Hi Eidan, I'm from [company] and we have an opening that might interest you. I'd love to tell you more and set up a call.",
+  "Hola Eidan, vi tu portafolio y me gustaría proponerte colaborar en un proyecto: ": "Hi Eidan, I saw your portfolio and I'd like to propose working together on a project: ", "Hola Eidan, vi tu portafolio y tengo una pregunta sobre ": "Hi Eidan, I saw your portfolio and I have a question about ",
+  "{0}. Escríbeme una carta o por el canal que prefieras.": "{0}. Write me a letter, or use whichever channel you prefer.", "Copiar": "Copy", "Copiado": "Copied", "Cópialo": "Copy it", "Currículum": "Résumé", "PDF": "PDF, in Spanish",
+  "Luego se abre en tu app de correo y tú lo envías. Este sitio no guarda tus datos.": "It then opens in your mail app and you send it. This site doesn't store your data.", "Luego se abre en Gmail y tú lo envías. Este sitio no guarda tus datos.": "It then opens in Gmail and you send it. This site doesn't store your data.",
+  "Escribe tu nombre.": "Enter your name.", "Usa una versión más corta (máximo 100 caracteres).": "Use a shorter version (100 characters max).", "Revisa el formato del email.": "Check the email format.", "Ese email es demasiado largo (máximo 150 caracteres).": "That email is too long (150 characters max).", "Cuéntame un poco más (mínimo 10 caracteres).": "Tell me a bit more (10 characters min).", "Resúmelo un poco (máximo {0} caracteres).": "Shorten it a little ({0} characters max).",
+  "Portafolio": "Portfolio", "Contacto desde el portafolio — {0}": "Message from your portfolio — {0}", "Abrir mi correo": "Open my mail", "Abrir en Gmail": "Open in Gmail", "Tu carta está lista": "Your letter is ready", "Va dirigida a {0} con tu mensaje escrito. Ábrela, revísala y pulsa Enviar para que me llegue.": "It's addressed to {0} with your message written. Open it, check it and press Send so it reaches me.", "De {0}": "From {0}",
+
+  // Eidan OS
+  "Notas": "Notes", "Sobre mí": "About me", "Ajustes": "Settings", "Todos": "All", "Con demo en vivo": "With a live demo", "En equipo": "Team projects", "Con caso de estudio": "With a case study", "Orden": "Command",
+  "No conozco esa app. Prueba: abre notas": "I don't know that app. Try: open notes", "Eidan OS. Escribe <span class=\"k\">ayuda</span> y pulsa Enter.": "Eidan OS. Type <span class=\"k\">help</span> and press Enter.", "{0}: orden no encontrada. Escribe ayuda.": "{0}: command not found. Type help.",
+  "Hablemos": "Let's talk", "Correo": "Email", "Apariencia": "Appearance", "Fondo": "Wallpaper", "Fondo {0}": "{0} wallpaper", "dunas": "dunes", "valle": "valley",
+  "Léeme": "Read me", "Elige una ventana": "Pick a window", "Escritorio": "Desktop", "Buscar": "Search", "Centro de control": "Control Center", "Volver al portafolio": "Back to portfolio", "Noche": "Night", "Cielo oscuro": "Dark sky", "Ver todo": "See everything", "Brillo": "Brightness", "Salir": "Exit", "Hola, soy Eidan": "Hi, I'm Eidan", "Toca una app para abrirla.": "Tap an app to open it.", "Volver al inicio": "Go to the home screen",
+  "Minimizar": "Minimize", "Ampliar": "Zoom", "Abre un par de ventanas y vuelve a probar.": "Open a couple of windows and try again.", "Buscar en Eidan OS": "Search Eidan OS", "Nada con ese nombre. Prueba con una tecnología, como Java.": "Nothing by that name. Try a technology, like Java.",
+  "El reto": "The challenge", "Lo que aprendí": "What I learned", "Ver repositorio": "View repository", "Abrir demo": "Open demo", "Hola. Ábreme y escribe ayuda.": "Hi. Open me and type help.",
+};

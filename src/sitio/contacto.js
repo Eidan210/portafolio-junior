@@ -1,24 +1,25 @@
 // Contacto: se escribe una carta, se cierra el sobre y queda lista para enviarla desde el correo de quien visita.
+import { tr, LOC } from "./idioma.js";
 import { $, $$, quieto, esc, animar, VIVO, SUAVE } from "./util.js";
 
-const MAX = 1500, PLANT = [["Una oportunidad", "Hola Eidan, soy de [empresa] y tenemos una vacante que podría interesarte. Me gustaría contarte más y agendar una llamada."], ["Colaborar", "Hola Eidan, vi tu portafolio y me gustaría proponerte colaborar en un proyecto: "], ["Una pregunta", "Hola Eidan, vi tu portafolio y tengo una pregunta sobre "]];
+const MAX = 1500, PLANT = [[tr("Una oportunidad"), tr("Hola Eidan, soy de [empresa] y tenemos una vacante que podría interesarte. Me gustaría contarte más y agendar una llamada.")], [tr("Colaborar"), tr("Hola Eidan, vi tu portafolio y me gustaría proponerte colaborar en un proyecto: ")], [tr("Una pregunta"), tr("Hola Eidan, vi tu portafolio y tengo una pregunta sobre ")]];
 
 export function montarContacto(d) {
   const p = d.profile, f = $("#papel"), cel = /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent), c = { name: $("#cN"), email: $("#cE"), message: $("#cM") };
-  $("#contactoP").textContent = `${p.availability.replaceAll(" · ", ", ")}. Escríbeme una carta o por el canal que prefieras.`; $("#paraN").textContent = p.shortName; $("#copy").textContent = `© ${new Date().getFullYear()} ${p.name}`;
-  $("#canales").innerHTML = `<li><button type="button" id="copiaE"><b>${esc(p.email)}</b><span>Copiar</span></button></li>` + [["GitHub", p.github, `@${p.githubUser}`], ["LinkedIn", p.linkedin, p.shortName], ["Currículum", p.cv, "PDF"]].map(([n, h, s]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener"><b>${n}</b><span>${esc(s)}</span></a></li>`).join("");
-  $("#copiaE").onclick = async (e) => { const s = $("span", e.currentTarget); try { await navigator.clipboard.writeText(p.email); s.textContent = "Copiado"; } catch { getSelection().selectAllChildren($("#copiaE b")); s.textContent = "Cópialo"; } setTimeout(() => { s.textContent = "Copiar"; }, 2200); };
-  $("#notaC").textContent = `Luego se abre en ${cel ? "tu app de correo" : "Gmail"} y tú lo envías. Este sitio no guarda tus datos.`;
+  $("#contactoP").textContent = tr("{0}. Escríbeme una carta o por el canal que prefieras.", p.availability.replaceAll(" · ", ", ")); $("#paraN").textContent = p.shortName; $("#copy").textContent = `© ${new Date().getFullYear()} ${p.name}`;
+  $("#canales").innerHTML = `<li><button type="button" id="copiaE"><b>${esc(p.email)}</b><span>${tr("Copiar")}</span></button></li>` + [["GitHub", p.github, `@${p.githubUser}`], ["LinkedIn", p.linkedin, p.shortName], [tr("Currículum"), p.cv, tr("PDF")]].map(([n, h, s]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener"><b>${n}</b><span>${esc(s)}</span></a></li>`).join("");
+  $("#copiaE").onclick = async (e) => { const s = $("span", e.currentTarget); try { await navigator.clipboard.writeText(p.email); s.textContent = tr("Copiado"); } catch { getSelection().selectAllChildren($("#copiaE b")); s.textContent = tr("Cópialo"); } setTimeout(() => { s.textContent = tr("Copiar"); }, 2200); };
+  $("#notaC").textContent = tr(cel ? "Luego se abre en tu app de correo y tú lo envías. Este sitio no guarda tus datos." : "Luego se abre en Gmail y tú lo envías. Este sitio no guarda tus datos.");
   $("#plantillas").insertAdjacentHTML("beforeend", PLANT.map(([n], i) => `<button type="button" data-k="${i}">${n}</button>`).join(""));
   $("#plantillas").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const t = PLANT[b.dataset.k][1], m = c.message; m.value = m.value.trim() ? `${m.value.trimEnd()}\n\n${t}` : t; error("message", ""); m.focus({ preventScroll: true }); m.setSelectionRange(m.value.length, m.value.length); };
   const error = (k, t) => { c[k].setAttribute("aria-invalid", !!t); c[k].setAttribute("aria-describedby", c[k].id + "-e"); $(`#${c[k].id}-e`).textContent = t; };
   for (const k in c) c[k].addEventListener("input", () => error(k, ""));
-  function valida() { const n = c.name.value.trim(), e = c.email.value.trim(), m = c.message.value.trim(), r = { name: n.length < 2 ? "Escribe tu nombre." : n.length > 100 ? "Usa una versión más corta (máximo 100 caracteres)." : "", email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? "Revisa el formato del email." : e.length > 150 ? "Ese email es demasiado largo (máximo 150 caracteres)." : "", message: m.length < 10 ? "Cuéntame un poco más (mínimo 10 caracteres)." : m.length > MAX ? `Resúmelo un poco (máximo ${MAX} caracteres).` : "" }; for (const k in r) error(k, r[k]); return Object.keys(r).find((k) => r[k]); }
+  function valida() { const n = c.name.value.trim(), e = c.email.value.trim(), m = c.message.value.trim(), r = { name: n.length < 2 ? tr("Escribe tu nombre.") : n.length > 100 ? tr("Usa una versión más corta (máximo 100 caracteres).") : "", email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? tr("Revisa el formato del email.") : e.length > 150 ? tr("Ese email es demasiado largo (máximo 150 caracteres).") : "", message: m.length < 10 ? tr("Cuéntame un poco más (mínimo 10 caracteres).") : m.length > MAX ? tr("Resúmelo un poco (máximo {0} caracteres).", MAX) : "" }; for (const k in r) error(k, r[k]); return Object.keys(r).find((k) => r[k]); }
   const pli = $("#pliegos"), partes = $$(".dentro,.solapa,.bolsillo", $("#sobreC")), giro = (y, g, mas = "") => `translateY(${y + baja}px) rotateY(${g}deg)${mas}`; let baja = 0;
   /** Matasellos con la fecha de hoy. */
   function sello() {
-    const hoy = new Date().toLocaleDateString("es-CO", { day: "numeric", month: "short" }).replace(/ de |\./g, (x) => (x === "." ? "" : " "));
-    $("#matasellos").innerHTML = `<defs><path id="arcoM" d="M14 45a31 31 0 0 1 62 0"/></defs><g stroke-width="2"><circle cx="45" cy="45" r="42"/><circle cx="45" cy="45" r="26" stroke-width="1.4"/>${[22, 34, 46, 58, 70].map((y) => `<path d="M${90 - Math.abs(46 - y) / 6} ${y}q12-8 24 0t24 0t24 0t24 0"/>`).join("")}</g><text><textPath href="#arcoM" startOffset="50%" text-anchor="middle">Portafolio</textPath></text><text class="f" x="45" y="49.5">${esc(hoy)}</text>`;
+    const hoy = new Date().toLocaleDateString(LOC, { day: "numeric", month: "short" }).replace(/ de |\./g, (x) => (x === "." ? "" : " "));
+    $("#matasellos").innerHTML = `<defs><path id="arcoM" d="M14 45a31 31 0 0 1 62 0"/></defs><g stroke-width="2"><circle cx="45" cy="45" r="42"/><circle cx="45" cy="45" r="26" stroke-width="1.4"/>${[22, 34, 46, 58, 70].map((y) => `<path d="M${90 - Math.abs(46 - y) / 6} ${y}q12-8 24 0t24 0t24 0t24 0"/>`).join("")}</g><text><textPath href="#arcoM" startOffset="50%" text-anchor="middle">${tr("Portafolio")}</textPath></text><text class="f" x="45" y="49.5">${esc(hoy)}</text>`;
   }
   /** La hoja escrita, partida en tercios que se doblan en 3D. Las copias son solo dibujo. */
   function partirHoja() {
@@ -66,9 +67,9 @@ export function montarContacto(d) {
   const sobre = $("#sobreC"), lista = $("#listaC"), fin = $("#listaA"); let ocupado = false;
   f.onsubmit = async (e) => {
     e.preventDefault(); if (ocupado) return; const mal = valida(); if (mal) { c[mal].focus(); if (!quieto) f.animate([0, -10, 9, -6, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 420 }); return; }
-    ocupado = true; const n = c.name.value.trim(), q = encodeURIComponent, as = q(`Contacto desde el portafolio — ${n}`), cu = q(`${c.message.value.trim()}\n\n— ${n} (${c.email.value.trim()})`);
-    fin.href = cel ? `mailto:${p.email}?subject=${as}&body=${cu}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${q(p.email)}&su=${as}&body=${cu}`; fin.textContent = cel ? "Abrir mi correo" : "Abrir en Gmail"; if (cel) fin.removeAttribute("target");
-    $("#listaT").textContent = "Tu carta está lista"; $("#listaP").textContent = `Va dirigida a ${p.email} con tu mensaje escrito. Ábrela, revísala y pulsa Enviar para que me llegue.`; $("#sobreDe").textContent = `De ${n}`; $("#sobrePara").innerHTML = `<small>Para</small>${esc(p.shortName)}<em>${esc(p.location.split(" — ").reverse()[1] || p.location)}</em>`; f.inert = true;
+    ocupado = true; const n = c.name.value.trim(), q = encodeURIComponent, as = q(tr("Contacto desde el portafolio — {0}", n)), cu = q(`${c.message.value.trim()}\n\n— ${n} (${c.email.value.trim()})`);
+    fin.href = cel ? `mailto:${p.email}?subject=${as}&body=${cu}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${q(p.email)}&su=${as}&body=${cu}`; fin.textContent = cel ? tr("Abrir mi correo") : tr("Abrir en Gmail"); if (cel) fin.removeAttribute("target");
+    $("#listaT").textContent = tr("Tu carta está lista"); $("#listaP").textContent = tr("Va dirigida a {0} con tu mensaje escrito. Ábrela, revísala y pulsa Enviar para que me llegue.", p.email); $("#sobreDe").textContent = tr("De {0}", n); $("#sobrePara").innerHTML = `<small>${tr("Para")}</small>${esc(p.shortName)}<em>${esc(p.location.split(" — ").reverse()[1] || p.location)}</em>`; f.inert = true;
     sello(); document.activeElement?.blur?.();
     const caja = $("#mesaC").getBoundingClientRect(); if (caja.top < 60 || caja.bottom > innerHeight) $("#mesaC").scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" });
     if (!quieto) await cerrarSobre();

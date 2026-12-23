@@ -8,6 +8,7 @@
  */
 import { analyzeClawd } from "@/scene/clawdShape";
 import githubStats from "@/data/github-stats.json" with { type: "json" };
+import { pick } from "@/i18n/lang";
 import type { Cell } from "@/scene/ctx";
 
 export type ScreenKind = "monitor" | "tablet";
@@ -18,13 +19,18 @@ export const SCREEN_DESIGN: Record<ScreenKind, { w: number; h: number }> = {
   tablet: { w: 400, h: 505 },
 };
 
+const IDE = pick({
+  es: { rol: 'rol: "Dev Junior"', repos: "repos", ingles: "ingles", disponible: "disponible", errores: "0 errores", portafolio: "portafolio" },
+  en: { rol: 'role: "Junior Dev"', repos: "repos", ingles: "english", disponible: "available", errores: "0 errors", portafolio: "portfolio" },
+});
+
 const MONITOR_LINES: readonly (readonly [string, string])[] = [
   ["#d97757", "const eidan = {"],
-  ["#9fd28a", '  rol: "Dev Junior",'],
+  ["#9fd28a", `  ${IDE.rol},`],
   ["#8ab4f8", '  base: "Floridablanca",'],
-  ["#9fd28a", `  repos: ${githubStats.repos},`],
-  ["#8ab4f8", '  ingles: "B2 → C1",'],
-  ["#9fd28a", "  disponible: true,"],
+  ["#9fd28a", `  ${IDE.repos}: ${githubStats.repos},`],
+  ["#8ab4f8", `  ${IDE.ingles}: "B2 → C1",`],
+  ["#9fd28a", `  ${IDE.disponible}: true,`],
   ["#d97757", "} satisfies Dev;"],
 ];
 export const MONITOR_TOTAL = MONITOR_LINES.reduce((n, l) => n + l[1].length, 0);
@@ -64,7 +70,7 @@ export function paintMonitor(g: CanvasRenderingContext2D, w: number, h: number, 
   g.fillRect(0, dh - 22, dw, 22);
   g.fillStyle = "#1c1b19";
   g.font = `700 12px ${MONO}`;
-  g.fillText("main   ✓ 0 errores   TypeScript", 12, dh - 7);
+  g.fillText(`main   ✓ ${IDE.errores}   TypeScript`, 12, dh - 7);
 
   const LH = 34;
   const TOP = 76;
@@ -250,7 +256,7 @@ export function paintTablet(g: CanvasRenderingContext2D, w: number, h: number, i
   g.fillText("Clawd", dw / 2, ty + tile + 62);
   g.fillStyle = "#8a867f";
   g.font = `600 17px ${MONO}`;
-  g.fillText("portafolio · buddy", dw / 2, ty + tile + 92);
+  g.fillText(`${IDE.portafolio} · buddy`, dw / 2, ty + tile + 92);
   // Tres filas de estado.
   g.textAlign = "left";
   [0, 1, 2].forEach((i) => {

@@ -22,7 +22,7 @@ export const en: ProfileCopy = {
     valueProp:
       "I build REST APIs with Java and Spring Boot, AI automations on n8n, and applications in Python and JavaScript. I prefer native solutions over extra dependencies, and understanding the 'why' before the 'how'.",
     bio: [
-      "My background was built at Campuslands, an intensive program where every module is passed by delivering working software, not theory. The first four modules passed at 100% and the Spring Boot project defended with a 98 out of 100, each with its own repository and commit history.",
+      "My background was built at Campuslands, an intensive program where every module is passed by delivering working software, not theory. I passed the first four modules at 100% and defended my Spring Boot project with a 98 out of 100, each with its own repository and commit history.",
       "I work with Java (Spring Boot), Python, JavaScript, HTML, CSS, and SQL, with Docker and Git every day, moving comfortably across databases, APIs, and workflow automation. I care about the details: the bug no one can spot, the contrast that fails AA, the delivery that actually arrives on time.",
     ],
     objective:
@@ -32,7 +32,7 @@ export const en: ProfileCopy = {
   profileCode: [
     { key: "rol", label: "Role", value: "Junior Dev" },
     { key: "base", label: "Location", value: "Floridablanca, CO" },
-    { key: "campuslands", label: "Campuslands Modules", value: "4/4 at 100%" },
+    { key: "campuslands", label: "Campuslands modules", value: "4/4 at 100%" },
     { key: "repos", label: "Public repositories", value: githubStats.repos, comment: "public" },
     { key: "contribuciones", label: "Contributions in the last year", value: githubStats.contributions, comment: "last year" },
     { key: "ingles", label: "English", value: "B2 → C1" },
@@ -84,7 +84,7 @@ export const en: ProfileCopy = {
       period: "2026",
       title: '"If I Were CEO" challenge',
       org: "Campuslands",
-      detail: "Lead's right hand: coordinated a team of 5, proposal dossier, and an 8-minute pitch before a jury.",
+      detail: "Right hand to the team lead: I coordinated 5 people, the proposal dossier, and an 8-minute pitch to a jury.",
     },
     {
       period: "2025",
