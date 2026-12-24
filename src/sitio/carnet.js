@@ -1,11 +1,11 @@
 // El carnet: cuelga de una cinta con física (Verlet), se arrastra con el dedo o el ratón y gira al tocarlo.
 import { $, clamp, lerp, muelle, quieto, esc } from "./util.js";
-import { crearEclipse } from "./eclipse.js";
+import { crearNombre } from "./nombre.js";
 
 const HUECO = 34; // px entre el final de la cinta y el borde del carnet (el gancho)
 
 export function montarCarnet(d, gpu = false) {
-  const sec = $("#carnet"), caja = $("#cuelga"), tarjeta = $("#tarjeta"), brillo = $(".brillo i"), lienzo = $("#cinta"), g = lienzo.getContext("2d"), eclipse = crearEclipse($("#eclipse"), gpu) ?? crearEclipse($("#eclipse").parentNode.insertBefore(Object.assign(document.createElement("canvas"), { className: "eclipse" }), $("#eclipse")), false);
+  const sec = $("#carnet"), caja = $("#cuelga"), tarjeta = $("#tarjeta"), brillo = $(".brillo i"), lienzo = $("#cinta"), g = lienzo.getContext("2d"), nombre = crearNombre($("#nombre"), gpu) ?? crearNombre($("#nombre").parentNode.insertBefore(Object.assign(document.createElement("canvas"), { className: "nombreG" }), $("#nombre")), false);
   const f = Object.fromEntries(d.ficha.map((x) => [x.key, x.value]));
   $("#datos").innerHTML = [[f.repos, "repositorios públicos"], [f.contribuciones, "contribuciones en el último año"], ["4 de 4", "módulos de Campuslands al 100 %"], ["98", "sobre 100 en la sustentación de Spring Boot"]].map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   $("#fichaT").innerHTML = d.ficha.map((x) => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value === true ? "Sí" : x.value)}</dd></div>`).join("");
@@ -23,16 +23,16 @@ export function montarCarnet(d, gpu = false) {
   function medir() {
     W = sec.clientWidth; const ancho = innerWidth >= 1000, H = sec.clientHeight;
     cw = caja.offsetWidth; ch = caja.offsetHeight; cx = W / 2;
-    descansoY = ancho ? Math.max(104, H * 0.43 - ch / 2) : 150;
-    // En ancho el carnet cuelga entre «EID» y «AN», sin tapar ninguna; en angosto el nombre entero queda debajo y la luz le cae de arriba.
-    const aire = 26 + W * 0.008, borde = Math.max(24, W * 0.044), pie = descansoY + HUECO + ch;
-    const plan = ancho ? { grupos: [{ txt: "EID", x0: borde, x1: cx - cw / 2 - aire, pega: "der" }, { txt: "AN", x0: cx + cw / 2 + aire, x1: W - borde, pega: "izq" }], alto: Math.min(H * 0.46, 430), radio: 300 + W * 0.06, fuga: 0.3, cel: false, carnet: [cw, ch], base: (a) => descansoY + HUECO + ch * 0.45 + a / 2, hasta: () => H }
-      : { grupos: [{ txt: "EIDAN", x0: Math.max(18, cx - 310), x1: Math.min(W - 18, cx + 310), pega: "" }], alto: 200, radio: 190 + W * 0.12, fuga: 0.34, cel: true, carnet: [cw, ch], base: (a) => pie + 14 + a, hasta: (b) => Math.round(b + 130) };
+    descansoY = ancho ? Math.max(118, (H - ch) / 2 - 6) : 150;
+    // En ancho el carnet cuelga entre «EID» y «AN», y las letras pisan donde él termina; en angosto el nombre entero queda debajo.
+    const aire = 20 + W * 0.01, borde = Math.max(24, W * 0.044), pie = descansoY + ch;
+    const plan = ancho ? { grupos: [{ txt: "EID", x0: borde, x1: cx - cw / 2 - aire, pega: "der" }, { txt: "AN", x0: cx + cw / 2 + aire, x1: W - borde, pega: "izq" }], alto: Math.min(H * 0.48, 430), radio: W * 0.3, carnet: [cw, ch], base: () => pie }
+      : { grupos: [{ txt: "EIDAN", x0: Math.max(22, cx - 310), x1: Math.min(W - 22, cx + 310), pega: "" }], alto: 200, radio: 260, carnet: [cw, ch], base: (a) => pie + 62 + a };
     tramo = (descansoY - HUECO + 30) / N; brazo = HUECO + ch * 0.46;
     dpr = Math.min(devicePixelRatio || 1, 2); altoLienzo = Math.min(sec.clientHeight, descansoY + 260);
     lienzo.width = W * dpr; lienzo.height = altoLienzo * dpr; lienzo.style.width = W + "px"; lienzo.style.height = altoLienzo + "px";
     caja.style.transformOrigin = `50% ${-HUECO}px`;
-    eclipse.mide(W, plan, cx, descansoY + brazo, (base) => sec.style.setProperty("--escena", `${Math.round(base + 46)}px`)); colocar(0);
+    nombre.mide(W, plan, cx, descansoY + ch * 0.46, (base) => sec.style.setProperty("--escena", `${Math.round(base + 40)}px`)); colocar(0);
   }
   /** Pone la cinta recta; `alto` la recoge hacia arriba (así cae al entrar en pantalla). */
   function colocar(alto) {
@@ -109,14 +109,14 @@ export function montarCarnet(d, gpu = false) {
     muelle(giro, vuelta ? 180 : 0, dt, 62, 9.5);
     muelle(vira, clamp(vx * 0.035, -38, 38) + punt.x * 13, dt, 70, 11);
     muelle(incl, clamp(-vy * 0.018, -24, 24) - punt.y * 10, dt, 70, 11);
-    pintar(); eclipse.cuadro(q.x + punt.x * 26, q.y + punt.y * 16, dt);
+    pintar(); nombre.cuadro(q.x, q.y, dt);
   }
 
   const girar = () => {
     vuelta = !vuelta;
     $("#girar").setAttribute("aria-pressed", vuelta); $("#cFrente").setAttribute("aria-hidden", vuelta); $("#cDorso").setAttribute("aria-hidden", !vuelta);
     $("#cDorso").inert = !vuelta;
-    if (quieto) { giro.x = vuelta ? 180 : 0; pintar(); } else { incl.v += 90; eclipse.golpe(); }
+    if (quieto) { giro.x = vuelta ? 180 : 0; pintar(); } else { incl.v += 90; nombre.onda(); }
   };
   $("#cDorso").inert = true; $("#girar").onclick = girar;
 
@@ -139,13 +139,13 @@ export function montarCarnet(d, gpu = false) {
   medir(); caja.dataset.listo = "";
   new ResizeObserver(medir).observe(sec);
   document.fonts?.ready.then(pintar);
-  const prueba = { eclipse, para() { visible = false; cancelAnimationFrame(raf); raf = 0; }, cae() { eclipse.apaga(); colocar(0.92); giro.x = -160; eclipse.enciende(); }, avanza(ms) { for (let i = 0; i < ms; i += 16) { ant = 1; bucle(17); } }, jala(x, y) { coge = x === null ? null : { x, y }; } };
+  const prueba = { nombre, para() { visible = false; cancelAnimationFrame(raf); raf = 0; }, cae() { nombre.apaga(); colocar(0.92); giro.x = -160; nombre.enciende(); }, avanza(ms) { for (let i = 0; i < ms; i += 16) { ant = 1; bucle(17); } }, jala(x, y) { coge = x === null ? null : { x, y }; } };
   if (quieto) return prueba;
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
-    if (visible !== cerca) { cerca = visible; eclipse.cerca(visible); }
+    if (visible !== cerca) { cerca = visible; nombre.cerca(visible); }
     if (visible && !raf) { ant = 0; raf = requestAnimationFrame(bucle); }
   }).observe(sec);
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting && !estrenado) { estrenado = true; o.disconnect(); colocar(0.92); giro.x = -160; eclipse.enciende(); } }, { threshold: 0.25 }).observe(sec);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting && !estrenado) { estrenado = true; o.disconnect(); colocar(0.92); giro.x = -160; nombre.enciende(); } }, { threshold: 0.25 }).observe(sec);
   return prueba;
 }
