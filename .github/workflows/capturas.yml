@@ -11,26 +11,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-          path: publicado
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run build
-      - run: cd publicado && npm ci && npm run build
-      - run: |
-          (npx vite preview --port 4180 --strictPort &)
-          (cd publicado && npx vite preview --port 4181 --strictPort &)
-          sleep 5
-          node diag/capturas.mjs
+      - run: node diag/capturas.mjs
       # Las capturas quedan en esta misma rama diag/, que nunca se fusiona.
       - if: always()
         run: |
           git config user.name "Eidan Cuadros"
           git config user.email "eidancuadros21@gmail.com"
-          git add -f capturas
+          git add -f publico
           git commit -m "diag: capturas"
           git push
