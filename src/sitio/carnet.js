@@ -1,5 +1,5 @@
 // El carnet: cuelga de una cinta con física (Verlet), se arrastra con el dedo o el ratón y gira al tocarlo.
-import { $, clamp, lerp, muelle, quieto, esc } from "./util.js";
+import { $, clamp, lerp, muelle, quieto, esCelular, esc } from "./util.js";
 import { crearNombre } from "./nombre.js";
 
 const HUECO = 34; // px entre el final de la cinta y el borde del carnet (el gancho)
@@ -21,18 +21,22 @@ export function montarCarnet(d, gpu = false) {
   let cerca = true, vuelta = false, coge = null, visible = false, raf = 0, ant = 0, t = 0, estrenado = false, punt = { x: 0, y: 0 };
 
   function medir() {
-    W = sec.clientWidth; const ancho = innerWidth >= 1000, H = sec.clientHeight;
+    W = sec.clientWidth; const cel = esCelular(), H = sec.clientHeight;
     cw = caja.offsetWidth; ch = caja.offsetHeight; cx = W / 2;
-    descansoY = ancho ? Math.max(118, (H - ch) / 2 - 6) : 150;
-    // En ancho el carnet cuelga entre «EID» y «AN», y las letras pisan donde él termina; en angosto el nombre entero queda debajo.
-    const aire = 20 + W * 0.01, borde = Math.max(24, W * 0.044), pie = descansoY + ch;
-    const plan = ancho ? { grupos: [{ txt: "EID", x0: borde, x1: cx - cw / 2 - aire, pega: "der" }, { txt: "AN", x0: cx + cw / 2 + aire, x1: W - borde, pega: "izq" }], alto: Math.min(H * 0.48, 430), radio: W * 0.3, carnet: [cw, ch], base: () => pie }
-      : { grupos: [{ txt: "EIDAN", x0: Math.max(22, cx - 310), x1: Math.min(W - 22, cx + 310), pega: "" }], alto: 200, radio: 260, carnet: [cw, ch], base: (a) => pie + 62 + a };
+    descansoY = cel ? 150 : Math.max(118, (H - ch) / 2 - 6);
+    // El nombre va seguido y centrado detrás del carnet. En celular el carnet casi llena el ancho: el nombre asoma por debajo.
+    const plan = { carnet: [cw, ch], textos, ...(cel ? { grupos: [{ txt: "EIDAN", x0: 18, x1: W - 18, pega: "" }], alto: 220, radio: 170, base: (a) => descansoY + ch + a * 0.8 }
+      : { grupos: [{ txt: "EIDAN", x0: W * 0.04, x1: W * 0.96, pega: "" }], alto: Math.min(innerWidth * 0.31, innerHeight * 0.54) * 0.71, radio: W * 0.16, base: (a, fs = a / 0.71) => H / 2 + fs * 0.408 }) };
     tramo = (descansoY - HUECO + 30) / N; brazo = HUECO + ch * 0.46;
     dpr = Math.min(devicePixelRatio || 1, 2); altoLienzo = Math.min(sec.clientHeight, descansoY + 260);
     lienzo.width = W * dpr; lienzo.height = altoLienzo * dpr; lienzo.style.width = W + "px"; lienzo.style.height = altoLienzo + "px";
     caja.style.transformOrigin = `50% ${-HUECO}px`;
     nombre.mide(W, plan, cx, descansoY + ch * 0.46, (base) => sec.style.setProperty("--escena", `${Math.round(base + 40)}px`)); colocar(0);
+  }
+  /** Dónde están los textos que el nombre cruza por detrás. */
+  function textos() {
+    const o = sec.getBoundingClientRect(), r = document.createRange();
+    return [$("#carnetT"), $(".carnetPista"), ...$("#datos").querySelectorAll("b,span")].map((e) => { r.selectNodeContents(e); const q = r.getBoundingClientRect(); return { x: q.x - o.x + q.width / 2, y: q.y - o.y + q.height / 2, w: q.width / 2, h: q.height / 2 }; });
   }
   /** Pone la cinta recta; `alto` la recoge hacia arriba (así cae al entrar en pantalla). */
   function colocar(alto) {
