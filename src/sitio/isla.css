@@ -1,13 +1,15 @@
 /* La isla: una cápsula negra y opaca que cambia de forma con un muelle. Cada cara ya tiene su tamaño final; la cápsula
    crece o se encoge hasta él, así el texto nunca se reacomoda a mitad de camino. */
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.isla{--c:var(--arcilla);--muelle:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 19%,1.06 21.6%,1.071 24.6%,1.058 28.6%,1.007 38.5%,.996 44.7%,1);position:fixed;z-index:40;top:12px;left:0;right:0;margin-inline:auto;width:var(--w,320px);height:var(--h,52px);border-radius:26px}
-.isla[data-viva]{transition:width .72s var(--muelle),height .72s var(--muelle),border-radius .4s}
-.islaC{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#000;box-shadow:0 10px 30px -10px rgb(0 0 0/.7)}
-.isla[data-forma=panel]{border-radius:32px}
-.rostro{position:absolute;top:0;left:50%;width:max-content;max-width:calc(100vw - 24px);min-height:52px;opacity:0;visibility:hidden;transform:translateX(-50%) scale(.95);transform-origin:50% 0;transition:opacity .12s,transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .12s}
-.rostro[data-si]{opacity:1;visibility:visible;transform:translateX(-50%);transition:opacity .22s .07s,transform .45s cubic-bezier(.22,1,.36,1) .03s,visibility 0s}
+.isla{--c:var(--arcilla);position:fixed;z-index:40;top:12px;left:0;right:0;margin-inline:auto;width:320px;height:52px;transform-origin:50% 0}
+.islaC{position:absolute;inset:0;overflow:hidden;border-radius:26px;background:#000;box-shadow:0 10px 30px -10px rgb(0 0 0/.7);contain:layout paint}
+/* Una cara se ve mientras es la suya (data-si) o mientras se recoge (data-va). */
+.rostro{position:absolute;top:0;left:50%;translate:-50%;width:max-content;max-width:calc(100vw - 24px);min-height:52px;visibility:hidden}
+.rostro:is([data-si],[data-va]){visibility:visible}.rostro[data-va]{pointer-events:none}
 .rostro:focus{outline:none}
+[data-m=titulo]{transform-origin:0 50%}.fl{display:block;width:20px;height:20px}.fl svg{display:block}
+.letreroV{position:absolute;inset:0;display:grid!important;place-items:center}
+.fantasma{position:absolute;margin:0;white-space:nowrap;pointer-events:none}
 .isla :focus-visible{outline-offset:-3px;border-radius:18px}
 .isla .marca{min-height:44px;color:var(--claro);white-space:nowrap}
 
@@ -16,9 +18,10 @@
 .rMenu{gap:12px}.saltos{display:flex;gap:2px;margin-left:8px}
 .saltos a{display:grid;place-items:center;height:36px;padding:0 12px;border-radius:18px;font-size:14px;font-weight:500;color:var(--arena);text-decoration:none;transition:background-color .2s,color .2s}
 .saltos a:hover,.saltos a[aria-current]{background:rgb(250 249 245/.14);color:#fff}
-.hace{position:relative;display:grid;place-items:center;height:36px;padding:0 15px;border-radius:18px;background:var(--arcilla);color:#1c0f09;font-size:14px;font-weight:650;text-decoration:none;transition:background-color .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.hace span,.fuerte span{display:block}
+.hace{position:relative;display:grid;place-items:center;height:36px;padding:0 15px;border-radius:18px;background:var(--arcilla);color:#1c0f09;font-size:14px;font-weight:650;text-decoration:none;transition:background-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
 .hace::after{content:"";position:absolute;inset:-8px 0}
-.hace:hover{background:var(--arcilla2)}.hace:active{transform:scale(.95)}
+.hace:hover{background:var(--arcilla2)}.hace:active{scale:.95}
 .abreI{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-4px;border-radius:22px;color:var(--arena);transition:background-color .2s,color .2s}
 .abreI:hover{background:rgb(250 249 245/.14);color:#fff}
 
@@ -28,8 +31,6 @@
 .aqui img,.rAviso img{image-rendering:pixelated;margin-top:-5px}.aqui svg{color:var(--piedra)}
 .rViva{padding-left:8px}
 .rAviso{margin:0;padding:0 24px 0 14px;font:700 15px var(--disp)}
-.isla[data-forma=aviso] .rAviso img{animation:brinca .5s cubic-bezier(.34,1.56,.64,1) .12s}
-@keyframes brinca{40%{transform:translateY(-9px)}}
 
 /* ---- en una charla: su mando ---- */
 .rCharla{width:min(500px,100vw - 24px);justify-content:space-between}
@@ -41,8 +42,8 @@
 .dosI>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dosI small{font:500 12.5px/1.2 "Inter Variable",sans-serif;letter-spacing:0;color:var(--piedra)}
 .mandoI{flex:none;display:flex;align-items:center}
-.mandoI :is(.flecha,.pausa,.sonido){display:grid;place-items:center;width:44px;height:44px;border-radius:22px;color:#fff;transition:background-color .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
-.mandoI :is(.flecha,.pausa,.sonido):hover{background:rgb(250 249 245/.16)}.mandoI :is(.flecha,.pausa,.sonido):active{transform:scale(.88)}
+.mandoI :is(.flecha,.pausa,.sonido){display:grid;place-items:center;width:44px;height:44px;border-radius:22px;color:#fff;transition:background-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.mandoI :is(.flecha,.pausa,.sonido):hover{background:rgb(250 249 245/.16)}.mandoI :is(.flecha,.pausa,.sonido):active{scale:.88}
 .mandoI .pausa i{width:14px;height:16px;background:linear-gradient(90deg,#fff 0 5px,transparent 5px 9px,#fff 9px)}
 .mandoI .pausa[data-p="1"] i{background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
 .sonido .ondas,.sonido[aria-pressed=true] .muda{display:none}.sonido[aria-pressed=true] .ondas{display:inline}
@@ -52,6 +53,7 @@
 
 /* ---- abierta ---- */
 .rPanel{width:min(660px,100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100svh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 0 16px}
+.isla[data-anda] .rPanel{overflow:visible}
 .rPanel::-webkit-scrollbar{display:none}
 .pCab{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 10px 0 14px}
 .rPanel ul{list-style:none;margin:0;padding:0 14px}
@@ -60,11 +62,12 @@
 .pSec a:hover{background:#2b2926}.pSec a[aria-current]{background:var(--claro);color:var(--tinta)}
 .pSec a[data-visto]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--arcilla)}
 .rPanel .pAcc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.pAcc :is(a,button){display:grid;place-items:center;height:44px;padding:0 17px;border-radius:22px;background:rgb(250 249 245/.13);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .2s,transform .25s cubic-bezier(.34,1.56,.64,1)}
-.pAcc :is(a,button):hover{background:rgb(250 249 245/.23)}.pAcc :is(a,button):active{transform:scale(.95)}
-.pAcc .fuerte{background:var(--arcilla);color:#1c0f09}.pAcc .fuerte:hover{background:var(--arcilla2)}
+.pAcc :is(a,button){display:grid;place-items:center;height:44px;padding:0 17px;border-radius:22px;background:rgb(250 249 245/.13);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.pAcc :is(a,button):hover{background:rgb(250 249 245/.23)}.pAcc :is(a,button):active{scale:.95}
+.pAcc .fuerte{position:relative;z-index:1;background:var(--arcilla);color:#1c0f09}.pAcc .fuerte:hover{background:var(--arcilla2)}
 .pCh h2{padding:20px 18px 0;font:700 15px var(--disp);letter-spacing:-.01em;color:var(--arena)}
-.pFila{display:flex;gap:2px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#3a3733 transparent;overscroll-behavior-x:contain}
+.pFila{display:flex;gap:2px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior-x:contain}
+.pFila:is(:hover,:focus-within){scrollbar-color:#3a3733 transparent}
 .pFila button{flex:none;width:92px;padding:6px 4px 8px;display:grid;justify-items:center;align-content:start;gap:6px;border-radius:16px;transition:background-color .2s}
 .pFila button:hover{background:rgb(250 249 245/.1)}
 .pFila span{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--c) 42%,#fff);display:grid;place-items:center;overflow:hidden}
@@ -91,6 +94,6 @@
  .rPanel .pAcc :is(a,button){padding:0 15px}
  .via img{width:24px;height:24px;left:-12px}
 }
-@media (max-width:359px){.rCharla #sonido{display:none}}
+@media (max-width:359px){:is(.rCharla #sonido,.rViva .fl){display:none}}
 @media (max-height:520px){.pSec a{height:44px}}
-@media (prefers-reduced-motion:reduce){.isla[data-viva],.rostro,.rostro[data-si],.via img{transition:none}.isla[data-llego] .via img,.isla[data-forma=aviso] .rAviso img{animation:none}}
+@media (prefers-reduced-motion:reduce){.isla *{transition:none!important}.isla[data-llego] .via img{animation:none}}

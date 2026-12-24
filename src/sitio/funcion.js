@@ -108,9 +108,11 @@ export async function montarFuncion(d, gpu) {
   $("#saltar").onclick = salta;
 
   /* ---- reloj de la charla ---- */
-  let ant = 0;
+  let ant = 0, tarda = 16, cedida = false;
+  /** Si la sala va justa, su dibujo espera mientras la isla cambia de forma; la charla sigue contando. */
+  enIsla.cede = (v) => { const c = v && visible && tarda > 34; if (c !== cedida) { cedida = c; cine.activa(visible && !c); } };
   function tic(ms) {
-    if (!visible) return; requestAnimationFrame(tic); const dt = Math.min(0.1, (ms - ant) / 1000); ant = ms; if (cta > 0 && !document.hidden) { cta -= dt / 0.62; if (cta > 0) pintaCuenta(); else finCuenta(true); return; } if (!listo || pausa || quieto || cine.ocupado || "cambia" in fija.dataset || dlg.open || document.hidden || !L.length) return;
+    if (!visible) return; requestAnimationFrame(tic); const dt = Math.min(0.1, (ms - ant) / 1000); if (!cedida) tarda += (Math.min(ms - ant, 600) - tarda) * 0.12; ant = ms; if (cta > 0 && !document.hidden) { cta -= dt / 0.62; if (cta > 0) pintaCuenta(); else finCuenta(true); return; } if (!listo || pausa || quieto || cine.ocupado || "cambia" in fija.dataset || dlg.open || document.hidden || !L.length) return;
     reloj += dt; const q = L[b], n = Math.floor(clamp((reloj - 0.25) / (q.s - 1.1)) * palabras.length); palabras.forEach((w, i) => { if (i < n && !w.className) w.className = "ya"; }); if (n >= palabras.length && vozFin) cine.orador({ habla: 0 });
     if (q.k === "terminal") { const m = d.term[P[act].id].lines.length; av = clamp((reloj - 0.7) / (q.s - 2)); const l = Math.max(1, Math.round(av * m)); if (l !== ultima && reloj > 1.1) { ultima = l; cine.refresca(pinta); } }
     if (reloj >= q.s && (vozFin || reloj > q.s * 2.4)) { if (b < L.length - 1) lamina(b + 1); else pon(act + 1); } avance();
