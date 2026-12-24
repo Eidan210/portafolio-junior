@@ -63,22 +63,6 @@
 .k0{background:#d97757;color:#1c0f09}.k1{background:#8fb7dc;color:#0e1c2a}.k2{background:#b3c795;color:#182010}.k3{background:#1d1a17;color:#f4efe6}
 .mazoPie{display:flex;align-items:center;gap:16px;font-size:15px;font-variant-numeric:tabular-nums}
 
-/* ---- trayectoria: tiquetes a lo largo del camino ---- */
-.ruta{--f:#26395a;}
-.rutaFija{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:linear-gradient(#1b2a47,#35507a 54%,#d58d6e 86%)}
-.rutaTit{position:absolute;z-index:3;left:max(5vw,22px);top:clamp(84px,12vh,120px)}.rutaTit p{margin-top:10px;font-size:18px;color:#e9e4d8}
-.capaR{position:absolute;left:0;bottom:0;image-rendering:pixelated;will-change:transform;pointer-events:none}
-.tiquetes{list-style:none;margin:0;padding:0;position:absolute;left:0;bottom:116px;height:0;will-change:transform}
-.tiquetes{--po:clamp(56px,17vh,150px)}.tiq{position:absolute;bottom:var(--po);width:440px;filter:drop-shadow(0 14px 16px rgb(10 16 32/.4))}
-.tiq::before{content:"";position:absolute;left:50%;top:60%;bottom:calc(-1*var(--po));width:14px;margin-left:-7px;background:linear-gradient(90deg,#6b4630 40%,#53341f 40%)}
-.tiqP{position:relative;display:grid;grid-template-columns:1fr 96px;min-height:230px;border-radius:18px;color:#1d1a17;background:#f4efe6;-webkit-mask:radial-gradient(circle 11px at calc(100% - 96px) 0,transparent 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 96px) 100%,transparent 98%,#000) 0 100%/100% 51% no-repeat;mask:radial-gradient(circle 11px at calc(100% - 96px) 0,transparent 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 96px) 100%,transparent 98%,#000) 0 100%/100% 51% no-repeat}
-.tiqA{padding:22px 22px 22px 24px;display:flex;flex-direction:column;border-right:2px dashed #cbbfac}.tiqA small{font-size:14px;color:#6b6055;font-weight:600}.tiqA h3{margin:4px 0 10px;font:800 25px/1.08 var(--disp);letter-spacing:-.03em;text-wrap:balance}.tiqA p{font-size:15px;line-height:1.45;color:#3f3830}
-.tiqB{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:0 18px 18px 0}.tiqB span{writing-mode:vertical-rl;font:800 19px/1 var(--disp);letter-spacing:-.01em;white-space:nowrap}.tiqB::after{content:"";position:absolute;right:12px;top:22px;bottom:22px;width:15px;background:repeating-linear-gradient(#1d1a17 0 3px,transparent 3px 5px,#1d1a17 5px 6px,transparent 6px 10px)}.tiqB span{margin-right:22px}
-.sello{position:absolute;right:66px;bottom:-14px;width:104px;height:104px;border-radius:50%;border:4px solid #b8432a;color:#b8432a;display:grid;place-items:center;font:800 27px/1 var(--disp);letter-spacing:-.03em;transform:rotate(-14deg) scale(2);opacity:0;box-shadow:inset 0 0 0 4px #f4efe6,inset 0 0 0 6px #b8432a;mix-blend-mode:multiply}
-.tiq[data-v] .sello{opacity:.86;transform:rotate(-14deg);transition:transform .32s cubic-bezier(.3,1.5,.5,1),opacity .12s}.tiq[data-v] .tiqP{animation:golpe .4s .12s}
-@keyframes golpe{30%{transform:translateY(5px) rotate(.8deg)}}
-.camina{position:absolute;z-index:3;left:max(6vw,20px);bottom:62px;image-rendering:pixelated;will-change:transform}
-
 /* ---- caso de estudio ---- */
 .estudio{width:min(760px,100vw - 28px);max-height:min(86vh,900px);padding:0;border:0;border-radius:28px;background:#f4efe6;color:#1d1a17;overflow:auto;overscroll-behavior:contain}.estudio::backdrop{background:rgb(9 8 7/.74)}
 .estudioB{padding:34px min(6vw,46px) 42px}.estudioB header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-34px calc(-1*min(6vw,46px)) 14px;padding:20px min(6vw,46px);background:#f4efe6}.estudioB h3{font:800 clamp(24px,3.4vw,34px)/1.05 var(--disp);letter-spacing:-.035em}.estudioB h4{margin:24px 0 6px;font:800 19px var(--disp);letter-spacing:-.02em}.estudioB :is(p,li){color:#3f3830}.estudioB ul{margin:0;padding-left:1.2em;display:grid;gap:8px}.dijo{display:flex;gap:18px;margin-top:30px;padding:20px;border-radius:20px;background:#e9dfcf}.dijo img{image-rendering:pixelated;flex:none}.dijo h4:first-child{margin-top:0}
@@ -133,14 +117,11 @@
  .tira{width:230px}
  .sobre{padding:88px 0 92px}.sobreG{display:flex;flex-direction:column;gap:56px}.lee h2{margin-bottom:26px}.leeP{font-size:20px}
  .mazoFijo{position:static;align-self:center}.mazo{height:500px}.carta h4{font-size:30px}.carta img{width:112px;height:112px}
- .tiquetes{--po:clamp(50px,14vh,118px)}.tiq{width:min(84vw,360px)}.tiqP{grid-template-columns:1fr 66px;-webkit-mask:none;mask:none}.tiqA{padding:18px 16px 26px 18px}.tiqA h3{font-size:21px}.tiqA p{font-size:14.5px}.tiqB span{font-size:16px;margin-right:16px}.tiqB::after{right:8px;width:12px}.sello{right:44px;bottom:-30px;width:86px;height:86px;font-size:22px}
- .rutaTit{top:84px}.rutaTit p{margin-top:6px;font-size:16px}.camina{width:84px;height:84px;bottom:56px}
  .titular{margin-bottom:28px}.titular p{font-size:16.5px}
  .contacto{padding:88px 0 70px}.contactoG{gap:44px}.papel{padding:22px 20px 24px;margin-inline:-6px}.membrete b{font-size:23px}.envia{flex-wrap:wrap}.canales ul{margin-top:22px}
 }
 @media (prefers-reduced-motion:reduce){
- .rutaFija{position:relative;height:auto;min-height:0;padding:0 0 150px}.rutaTit{position:relative;padding:110px 0 30px}.tiquetes{position:relative;bottom:auto;height:auto;display:flex;flex-wrap:wrap;gap:28px;padding:0 max(5vw,22px);transform:none!important}.tiq{position:relative;bottom:auto;left:auto!important}.tiq::before{display:none}
- #tira,.pantA .vn,.estudio[open],.tiq[data-v] .tiqP{animation:none}
+ #tira,.pantA .vn,.estudio[open]{animation:none}
 }
 /* Buddy es del mismo color que la primera carta: sobre un recuadro claro se le ve el cuerpo y no solo los ojos. */
 .carta.k0 img{background:#f6e7d6;border-radius:26px;padding:10px}

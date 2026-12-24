@@ -4,6 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/silkscreen";
 import "./estilos.css";
 import "./secciones.css";
+import "./ruta.css";
 import "./charla.css";
 import "./os.css";
 import { datos, extra } from "./datos";
@@ -13,7 +14,8 @@ import { montarCarnet } from "./carnet.js";
 import { montarObra } from "./obra.js";
 import { crearOS } from "./os.js";
 import { montarEleccion } from "./eleccion.js";
-import { montarSobre, montarRuta, montarNav } from "./camino.js";
+import { montarSobre, montarNav } from "./camino.js";
+import { montarRuta } from "./ruta.js";
 import { montarTorres } from "./torres.js";
 import { montarContacto } from "./contacto.js";
 
@@ -178,7 +180,7 @@ for (const b of $$("[data-abrir-os]")) b.onclick = () => entrar("monitor");
 montarEleccion(datos, entrarDesde);
 montarCarnet(datos);
 montarSobre(datos);
-montarRuta(datos);
+const ruta = montarRuta(datos, gpu);
 /* La sala de Proyectos es otra escena 3D: su código y su lienzo llegan cuando la sección se acerca. */
 const sala = $("#proyectos"), todo = { ...datos, ...extra };
 if (!gpu) sala.dataset.plana = "";
@@ -192,7 +194,7 @@ $("#telon").onclick = () => abreSala().then(() => $("#telon").click());
 new IntersectionObserver((q, o) => { if (q.at(-1).isIntersecting) abreSala().then(() => o.disconnect(), (e) => console.warn("La sala no cargó:", e)); }, { rootMargin: "120% 0px" }).observe(sala);
 const torres = montarTorres(todo, verCharla, gpu, letras);
 // `?diag=1` deja las dos escenas a mano para medirlas, como en la portada anterior.
-if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres };
+if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres, ruta };
 montarObra(datos);
 montarContacto(datos);
 montarNav();
