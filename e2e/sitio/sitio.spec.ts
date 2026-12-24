@@ -31,7 +31,7 @@ test("carga sin errores, con sus secciones y sin desbordar a lo ancho", async ({
   expect(fallos).toEqual([]);
 });
 
-test("con el navegador en inglés sigue entero en español", async ({ browser, baseURL }) => {
+test("sin elegir idioma abre en español, también con el navegador en inglés", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ locale: "en-US", baseURL });
   await page.goto("./");
   await expect(page.locator(".ficha [data-t=role], .tarjeta [data-t=role]").first()).toHaveText("Desarrollador de Software Junior");
@@ -121,9 +121,8 @@ test("la carta valida, se guarda en el sobre y queda lista para enviarla", async
 test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await page.goto("./#proyecto-examenes");
   await expect(page.locator("#infoP h3")).toContainText("Ex");
-  await page.goto("./?lang=en");
-  await expect(page).toHaveURL(/\/clasico\/\?lang=en$/);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.goto("./?deco=halloween");
+  await expect(page).toHaveURL(/\/clasico\/\?deco=halloween$/);
   await expect(page.locator("#proyectos")).toBeAttached();
 });
 
@@ -135,3 +134,74 @@ test("el pie lleva a la versión anterior", async ({ page }) => {
   await expect(page).toHaveURL(/\/clasico\//);
   await expect(page.locator("#proyectos")).toBeAttached();
 });
+
+/** Abre la isla, ya con la forma de quien va bajando, y pulsa su botón de idioma. */
+async function cambiarIdioma(page: Page) {
+  await expect(page.locator("#isla")).toHaveAttribute("data-forma", "viva");
+  await page.locator(".rViva .aqui").click();
+  await expect(page.locator("#isla")).toHaveAttribute("data-forma", "panel");
+  await page.locator("#panelI [data-idioma]").click();
+}
+
+test("con ?lang=en todo el sitio sale en inglés y el botón vuelve al español en la misma sección", async ({ page }) => {
+  const fallos = vigilar(page);
+  await page.goto("./?lang=en#trayectoria");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page).toHaveTitle("Eidan Carreño — Software Developer");
+  await expect(page.locator("#rutaT")).toHaveText("Background");
+  await expect(page.locator("#tiquetes .sello").last()).toHaveText("Now");
+  // La sala se monta al acercarse a ella.
+  await page.evaluate(() => document.querySelector("#proyectos")!.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator("#cuentaP")).toHaveText("1 of 14");
+  await page.evaluate(() => document.querySelector("#trayectoria")!.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator("#vT")).toHaveText("Background");
+  // Lo que se ve no deja textos en español a medias.
+  const texto = await page.evaluate(() => document.body.innerText);
+  expect(texto).not.toMatch(/Trayectoria|Cómo trabajo|Escríbeme|Ver CV|Resumen rápido|Hoy\b/);
+  await cambiarIdioma(page);
+  await expect(page).toHaveURL(/lang=es#trayectoria$/);
+  await expect(page.locator("#rutaT")).toHaveText("Trayectoria");
+  // Se recuerda en la visita siguiente, aunque la dirección no lo diga.
+  await cambiarIdioma(page);
+  await expect(page).toHaveURL(/lang=en/);
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(fallos).toEqual([]);
+});
+
+test("la isla dice dónde estás, se abre, lleva a una charla y se vuelve su mando", async ({ page }) => {
+  await page.goto("./#carnet");
+  await expect(page.locator("#vT")).toHaveText("Carnet");
+  await expect(page.locator("#vA")).toContainText("Ver CV");
+  await page.locator(".rViva .aqui").click();
+  const panel = page.locator("#panelI");
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#isla")).toHaveAttribute("data-forma", "viva");
+  await page.locator(".rViva .aqui").click();
+  await panel.getByRole("button", { name: "CampusTech Hub" }).click();
+  await expect(page.locator("#infoP h3")).toHaveText("CampusTech Hub");
+  await expect(page.locator("#isla")).toHaveAttribute("data-forma", "charla", { timeout: 30_000 });
+  await expect(page.locator("#cT")).toHaveText("CampusTech Hub", { timeout: 30_000 });
+});
+
+for (const [idioma, ruta, boton, titulo, volver] of [
+  ["español", "resumen", "Resumen rápido", "Desarrollador de Software Junior", "Ver el portafolio completo"],
+  ["inglés", "summary", "Quick summary", "Junior Software Developer", "See the full portfolio"],
+] as const) {
+  test(`el resumen rápido en ${idioma} abre desde la portada, cabe y devuelve al portafolio`, async ({ page }) => {
+    const fallos = vigilar(page);
+    await page.goto(ruta === "summary" ? "./?lang=en" : "./");
+    await page.locator("#inicio").getByRole("link", { name: boton }).click();
+    await expect(page).toHaveURL(new RegExp(`/${ruta}/$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Eidan Carreño");
+    await expect(page.locator(".yo header p")).toHaveText(titulo);
+    await expect(page.getByRole("article")).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+    await page.getByRole("link", { name: volver }).click();
+    await expect(page.locator("#inicio")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", ruta === "summary" ? "en" : "es");
+    expect(fallos).toEqual([]);
+  });
+}

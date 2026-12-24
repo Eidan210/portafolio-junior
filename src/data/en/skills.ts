@@ -127,12 +127,12 @@ export const en: SkillsCopy = {
     },
     {
       id: "api",
-      name: "APIs REST",
+      name: "REST APIs",
       icon: "api",
       category: "datos",
       role: "Fetch clients and Express APIs, with error handling",
       brand: "#9ECE6A",
-      match: ["APIs REST", "Express"],
+      match: ["REST APIs", "Express"],
       capacities: ["Validating HTTP status, not just the request"],
     },
     {

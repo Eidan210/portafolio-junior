@@ -1,4 +1,5 @@
 // Eidan OS: ventanas, Dock y gestos con la física de macOS. En celular, pantalla de inicio y apps estilo iOS.
+import { tr, LOC, ingles } from "./idioma.js";
 import { $, $$, clamp, lerp, smooth, muelle, animar, SUAVE, VIVO, quieto, esCelular, esc } from "./util.js";
 import { paintWallpaper } from "@/os/wallpapers";
 
@@ -6,15 +7,15 @@ const I = (d, x = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentCo
 const GH = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.8c-2.800.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.100.6-1.4-2.2-.2-4.6-1.1-4.6-5 0-1.100.4-2 1-2.7-.1-.3-.4-1.300.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c2-1.3 2.8-1 2.8-1 .5 1.400.2 2.400.1 2.700.6.7 1 1.6 1 2.7 0 3.9-2.4 4.8-4.6 5 .4.300.7.9.7 1.9v2.7c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8z"/></svg>';
 const CARPETA = '<svg viewBox="0 0 64 52"><path d="M4 8a5 5 0 0 1 5-5h14l6 6h26a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" fill="#6cb4f5"/><path d="M4 17a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V17Z" fill="#8fcaff"/></svg>';
 export const APPS = {
-  proyectos: { n: "Proyectos", f: "linear-gradient(#7cc0ff,#2f8df0)", i: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2.5 2.5h7A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>', w: 860, h: 540 },
+  proyectos: { n: tr("Proyectos"), f: "linear-gradient(#7cc0ff,#2f8df0)", i: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2.5 2.5h7A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>', w: 860, h: 540 },
   terminal: { n: "Terminal", f: "linear-gradient(#4a4a50,#17171a)", i: I('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/>'), w: 640, h: 400 },
-  notas: { n: "Notas", f: "linear-gradient(#ffe17a,#f5b51f)", i: I('<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', 'style="color:#5b4310"'), w: 560, h: 480 },
-  sobre: { n: "Sobre mí", f: "linear-gradient(#f6c4ad,#e08a68)", i: '<img src="clawd/clawd-happy.png" alt="">', w: 660, h: 560 },
-  contacto: { n: "Contacto", f: "linear-gradient(#58a8ff,#1a6df0)", i: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>'), w: 480, h: 370 },
-  ajustes: { n: "Ajustes", f: "linear-gradient(#b9bdc6,#7d828d)", i: I('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>'), w: 500, h: 380 },
+  notas: { n: tr("Notas"), f: "linear-gradient(#ffe17a,#f5b51f)", i: I('<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>', 'style="color:#5b4310"'), w: 560, h: 480 },
+  sobre: { n: tr("Sobre mí"), f: "linear-gradient(#f6c4ad,#e08a68)", i: '<img src="clawd/clawd-happy.png" alt="">', w: 660, h: 560 },
+  contacto: { n: tr("Contacto"), f: "linear-gradient(#58a8ff,#1a6df0)", i: I('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>'), w: 480, h: 370 },
+  ajustes: { n: tr("Ajustes"), f: "linear-gradient(#b9bdc6,#7d828d)", i: I('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>'), w: 500, h: 380 },
 };
 export const ico = (k) => `<span class="o-ico" style="background:${APPS[k].f}">${APPS[k].i}</span>`;
-const LINKS = (p) => [["GitHub", p.github, "linear-gradient(#3b3f46,#15171b)", GH], ["LinkedIn", p.linkedin, "linear-gradient(#2f8fe0,#0a5fae)", '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9h3.5v10H5zM6.75 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM11 9h3.3v1.5c.6-1 1.7-1.8 3.2-1.8 2.9 0 3.5 1.9 3.5 4.5V19h-3.5v-5.2c0-1.3-.1-2.4-1.5-2.4s-1.5 1.1-1.5 2.3V19H11z"/></svg>'], ["CV", p.cv, "linear-gradient(#ff8f86,#e8453c)", I('<path d="M6 2.5h8l5 5V21.5H6zM14 2.5v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>')]];
+const LINKS = (p) => [["GitHub", p.github, "linear-gradient(#3b3f46,#15171b)", GH], ["LinkedIn", p.linkedin, "linear-gradient(#2f8fe0,#0a5fae)", '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9h3.5v10H5zM6.75 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM11 9h3.3v1.5c.6-1 1.7-1.8 3.2-1.8 2.9 0 3.5 1.9 3.5 4.5V19h-3.5v-5.2c0-1.3-.1-2.4-1.5-2.4s-1.5 1.1-1.5 2.3V19H11z"/></svg>'], [tr("CV"), p.cv, "linear-gradient(#ff8f86,#e8453c)", I('<path d="M6 2.5h8l5 5V21.5H6zM14 2.5v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>')]];
 
 export function crearOS(raiz, d, { alSalir, alNoche }) {
   let montado = false, noche = true, fondo = "cordillera", abierto = false, reloj = 0, Z = 10;
@@ -23,39 +24,39 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
 
   /* ---------- contenido de las apps ---------- */
   const mini = (p) => `<span class="f-min">${p.image ? `<img src="proyectos/${p.image}" alt="" loading="lazy" draggable="false">` : CARPETA}</span>`;
-  const FILTROS = { "Todos": () => true, "Con demo en vivo": (p) => p.demoUrl, "En equipo": (p) => /Equipo/.test(p.category) || p.id === "campuscontrol", "Con caso de estudio": (p) => p.caseStudy };
+  const FILTROS = { [tr("Todos")]: () => true, [tr("Con demo en vivo")]: (p) => p.demoUrl, [tr("En equipo")]: (p) => /Equipo|Team/.test(p.category) || p.id === "campuscontrol", [tr("Con caso de estudio")]: (p) => p.caseStudy };
   const vistas = {
     proyectos(c) {
       const pinta = (f) => { $(".f-red", c).innerHTML = d.projects.filter(FILTROS[f]).map((p) => `<button type="button" data-p="${p.id}">${mini(p)}<span>${esc(p.title)}</span><small>${esc(p.category)}</small></button>`).join(""); };
       c.innerHTML = `<div class="f-app"><div class="f-lat">${Object.keys(FILTROS).map((f, i) => `<button type="button" aria-pressed="${!i}">${f}</button>`).join("")}</div><div class="f-red"></div></div>`;
-      pinta("Todos");
+      pinta(tr("Todos"));
       $(".f-lat", c).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $$(".f-lat button", c).forEach((x) => x.setAttribute("aria-pressed", x === b)); pinta(b.textContent); if (!quieto) $$(".f-red button", c).forEach((x, i) => x.animate([{ opacity: 0, transform: "scale(.86)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: i * 18, easing: VIVO, fill: "backwards" })); };
       $(".f-red", c).onclick = (e) => { const b = e.target.closest("[data-p]"); if (b) vistaRapida(d.projects.find((p) => p.id === b.dataset.p), $(".f-min", b)); };
     },
     terminal(c) {
-      c.innerHTML = '<div class="t-app"><div></div><form><span class="k">eidan@os ~ %</span><input id="termino" aria-label="Orden" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>';
+      c.innerHTML = `<div class="t-app"><div></div><form><span class="k">eidan@os ~ %</span><input id="termino" aria-label="${tr("Orden")}" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>`;
       const caja = $(".t-app", c), sal = caja.firstElementChild, inp = $("input", c), p = d.profile;
       const di = (h) => { sal.insertAdjacentHTML("beforeend", `<p>${h}</p>`); caja.scrollTop = 1e6; };
       const OR = {
-        ayuda: () => di('<span class="k">proyectos</span>  los 14 repositorios\n<span class="k">stack</span>      tecnologías que uso\n<span class="k">sobre</span>      quién soy\n<span class="k">abre</span> notas  abre una app\n<span class="k">noche</span>      cambia la apariencia\n<span class="k">limpia</span>     vacía la pantalla\n<span class="k">salir</span>      vuelve a la escena'),
+        ayuda: () => di(ingles ? '<span class="k">projects</span>  all 14 repositories\n<span class="k">stack</span>     technologies I use\n<span class="k">about</span>     who I am\n<span class="k">open</span> notes  open an app\n<span class="k">night</span>     switch the appearance\n<span class="k">clear</span>     empty the screen\n<span class="k">exit</span>      back to the scene' : '<span class="k">proyectos</span>  los 14 repositorios\n<span class="k">stack</span>      tecnologías que uso\n<span class="k">sobre</span>      quién soy\n<span class="k">abre</span> notas  abre una app\n<span class="k">noche</span>      cambia la apariencia\n<span class="k">limpia</span>     vacía la pantalla\n<span class="k">salir</span>      vuelve a la escena'),
         proyectos: () => d.projects.forEach((x) => di(`<span class="k">${esc(x.title)}</span>  <span class="d">${esc(x.category)}</span>`)),
         stack: () => d.skills.categories.forEach((k) => di(`<span class="k">${esc(k.label)}</span>\n  ${esc(d.skills.techs.filter((t) => t.category === k.id && t.status !== "next").map((t) => t.name).join(", "))}`)),
         sobre: () => di(`${esc(p.name)}, ${esc(p.role)}\n<span class="d">${esc(p.location)}</span>\n${esc(p.valueProp)}`),
         noche: () => alNoche(!noche), limpia: () => { sal.innerHTML = ""; }, salir: () => alSalir(),
-        abre: (a) => { const k = Object.keys(APPS).find((x) => x.startsWith((a || "-").normalize("NFD").replace(/[^a-z]/g, ""))); k ? abrir(k) : di("No conozco esa app. Prueba: abre notas"); },
+        abre: (a) => { const k = Object.keys(APPS).find((x) => [x, APPS[x].n.toLowerCase()].some((n) => n.startsWith((a || "-").normalize("NFD").replace(/[^a-z]/g, "") || "-"))); k ? abrir(k) : di(tr("No conozco esa app. Prueba: abre notas")); },
       };
-      OR.help = OR.ayuda; OR.ls = OR.proyectos; OR.clear = OR.limpia; OR.whoami = OR.sobre; OR.exit = OR.salir; OR.open = OR.abre;
-      di('Eidan OS. Escribe <span class="k">ayuda</span> y pulsa Enter.');
-      $("form", c).onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); inp.value = ""; di(`<span class="d">eidan@os ~ %</span> ${esc(v)}`); if (!v) return; const [o, ...a] = v.toLowerCase().split(/\s+/); OR[o] ? OR[o](a[0]) : di(`${esc(o)}: orden no encontrada. Escribe ayuda.`); };
+      OR.help = OR.ayuda; OR.ls = OR.proyectos; OR.clear = OR.limpia; OR.whoami = OR.sobre; OR.exit = OR.salir; OR.open = OR.abre; OR.projects = OR.proyectos; OR.about = OR.sobre; OR.night = OR.noche;
+      di(tr('Eidan OS. Escribe <span class="k">ayuda</span> y pulsa Enter.'));
+      $("form", c).onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); inp.value = ""; di(`<span class="d">eidan@os ~ %</span> ${esc(v)}`); if (!v) return; const [o, ...a] = v.toLowerCase().split(/\s+/); OR[o] ? OR[o](a[0]) : di(tr("{0}: orden no encontrada. Escribe ayuda.", esc(o))); };
       caja.onclick = () => { if (!getSelection().toString()) inp.focus({ preventScroll: true }); };
     },
-    notas(c) { c.innerHTML = `<div class="n-app"><h3>Cómo trabajo</h3>${d.principles.map((x) => `<h4>${esc(x.claim)}</h4><p>${esc(x.detail)}</p>`).join("")}</div>`; },
+    notas(c) { c.innerHTML = `<div class="n-app"><h3>${tr("Cómo trabajo")}</h3>${d.principles.map((x) => `<h4>${esc(x.claim)}</h4><p>${esc(x.detail)}</p>`).join("")}</div>`; },
     sobre(c) { const p = d.profile; c.innerHTML = `<div class="s-app"><div class="s-cab"><img src="img/eidan.webp" alt="Eidan Carreño" draggable="false"><div><h3>${esc(p.name)}</h3><p>${esc(p.role)}<br>${esc(p.location)}</p></div></div>${p.bio.map((b) => `<p>${esc(b)}</p>`).join("")}<ol>${d.timeline.map((t) => `<li><span>${esc(t.period)}</span><div><b>${esc(t.title)}</b><br>${esc(t.org)}</div></li>`).join("")}</ol></div>`; },
-    contacto(c) { const p = d.profile; c.innerHTML = `<div class="c-app"><h3>Hablemos</h3><a href="mailto:${p.email}"><b>Correo</b><span>${esc(p.email)}</span></a><a href="${p.linkedin}" target="_blank" rel="noopener"><b>LinkedIn</b><span>Eidan Carreño</span></a><a href="${p.github}" target="_blank" rel="noopener"><b>GitHub</b><span>@${esc(p.githubUser)}</span></a></div>`; },
-    ajustes(c) { c.innerHTML = `<div class="aj-app"><h3>Ajustes</h3><button type="button" data-n><b>Apariencia</b><span>Cambiar entre día y noche</span></button><div><b>Fondo</b><span class="o-fondos" style="width:210px;margin:0"></span></div></div>`; $("[data-n]", c).onclick = () => alNoche(!noche); fondos($(".o-fondos", c)); },
+    contacto(c) { const p = d.profile; c.innerHTML = `<div class="c-app"><h3>${tr("Hablemos")}</h3><a href="mailto:${p.email}"><b>${tr("Correo")}</b><span>${esc(p.email)}</span></a><a href="${p.linkedin}" target="_blank" rel="noopener"><b>LinkedIn</b><span>Eidan Carreño</span></a><a href="${p.github}" target="_blank" rel="noopener"><b>GitHub</b><span>@${esc(p.githubUser)}</span></a></div>`; },
+    ajustes(c) { c.innerHTML = `<div class="aj-app"><h3>${tr("Ajustes")}</h3><button type="button" data-n><b>${tr("Apariencia")}</b><span>${tr("Cambiar entre día y noche")}</span></button><div><b>${tr("Fondo")}</b><span class="o-fondos" style="width:210px;margin:0"></span></div></div>`; $("[data-n]", c).onclick = () => alNoche(!noche); fondos($(".o-fondos", c)); },
   };
   function fondos(c) {
-    c.innerHTML = ["cordillera", "dunas", "valle"].map((f) => `<button type="button" data-f="${f}" aria-label="Fondo ${f}" aria-pressed="${f === fondo}"><canvas width="150" height="94"></canvas></button>`).join("");
+    c.innerHTML = ["cordillera", "dunas", "valle"].map((f) => `<button type="button" data-f="${f}" aria-label="${tr("Fondo {0}", tr(f))}" aria-pressed="${f === fondo}"><canvas width="150" height="94"></canvas></button>`).join("");
     $$("button", c).forEach((b) => { paintWallpaper($("canvas", b).getContext("2d"), 150, 94, b.dataset.f, noche); b.onclick = () => { fondo = b.dataset.f; pintarFondo(true); $$("[data-f]", raiz).forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === fondo)); }; });
   }
 
@@ -64,22 +65,22 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
     if (montado) return; montado = true;
     raiz.innerHTML = `<div class="o-lente"><div class="o-pant">
       <canvas class="o-papel"></canvas>
-      <div class="o-iconos"><button type="button" data-app="proyectos">${CARPETA}Proyectos</button><button type="button" data-app="notas"><svg viewBox="0 0 48 60"><path d="M6 4a4 4 0 0 1 4-4h22l10 10v46a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#fff"/><path d="M12 18h24M12 26h24M12 34h18M12 42h22" stroke="#b9b9b9" stroke-width="2.6"/></svg>Léeme</button></div>
-      <p class="o-mc">Elige una ventana</p>
+      <div class="o-iconos"><button type="button" data-app="proyectos">${CARPETA}${tr("Proyectos")}</button><button type="button" data-app="notas"><svg viewBox="0 0 48 60"><path d="M6 4a4 4 0 0 1 4-4h22l10 10v46a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#fff"/><path d="M12 18h24M12 26h24M12 34h18M12 42h22" stroke="#b9b9b9" stroke-width="2.6"/></svg>${tr("Léeme")}</button></div>
+      <p class="o-mc">${tr("Elige una ventana")}</p>
       <div class="o-mesa"><div class="o-guia"></div></div>
-      <div class="o-barra"><button type="button" data-lanz aria-label="Launchpad"><img src="clawd/clawd.png" alt="" width="22" height="22"></button><button type="button" id="oNombre"><b>Escritorio</b></button><span class="sep"></span>
+      <div class="o-barra"><button type="button" data-lanz aria-label="Launchpad"><img src="clawd/clawd.png" alt="" width="22" height="22"></button><button type="button" id="oNombre"><b>${tr("Escritorio")}</b></button><span class="sep"></span>
         <button type="button" data-mc title="F3">${I('<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="7" y="14" width="10" height="6" rx="1.5"/>')}Mission Control</button>
-        <button type="button" data-bus aria-label="Buscar" title="Ctrl K">${I('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>')}</button>
-        <button type="button" data-cc aria-label="Centro de control">${I('<rect x="3" y="4" width="18" height="7" rx="3.5"/><circle cx="7" cy="7.5" r="1.5"/><rect x="3" y="14" width="18" height="7" rx="3.5"/><circle cx="17" cy="17.5" r="1.5"/>')}</button>
-        <time></time><button type="button" class="o-salir" data-salir>Volver al portafolio</button></div>
+        <button type="button" data-bus aria-label="${tr("Buscar")}" title="Ctrl K">${I('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>')}</button>
+        <button type="button" data-cc aria-label="${tr("Centro de control")}">${I('<rect x="3" y="4" width="18" height="7" rx="3.5"/><circle cx="7" cy="7.5" r="1.5"/><rect x="3" y="14" width="18" height="7" rx="3.5"/><circle cx="17" cy="17.5" r="1.5"/>')}</button>
+        <time></time><button type="button" class="o-salir" data-salir>${tr("Volver al portafolio")}</button></div>
       <nav class="o-dock" aria-label="Dock"></nav>
       <div class="o-velo"></div><div class="o-lanz" aria-label="Launchpad"></div>
-      <div class="o-cc" role="group" aria-label="Centro de control"><button type="button" data-n aria-pressed="true"><b>Noche</b><small>Cielo oscuro</small></button><button type="button" data-mc2><b>Mission Control</b><small>Ver todo</small></button><div class="an"><label for="oBrillo">Brillo</label><input id="oBrillo" type="range" min="30" max="100" value="100"></div><div class="an"><b>Fondo</b><div class="o-fondos"></div></div></div>
+      <div class="o-cc" role="group" aria-label="${tr("Centro de control")}"><button type="button" data-n aria-pressed="true"><b>${tr("Noche")}</b><small>${tr("Cielo oscuro")}</small></button><button type="button" data-mc2><b>Mission Control</b><small>${tr("Ver todo")}</small></button><div class="an"><label for="oBrillo">${tr("Brillo")}</label><input id="oBrillo" type="range" min="30" max="100" value="100"></div><div class="an"><b>${tr("Fondo")}</b><div class="o-fondos"></div></div></div>
       <div class="o-avisos" aria-live="polite"></div>
-      <div class="o-cel"><div class="o-est"><time></time><button type="button" class="o-salir" data-salir>Salir</button></div>
-        <div class="o-ini"><div class="o-tarj"><img src="clawd/clawd-happy.png" alt=""><span><b>Hola, soy Eidan</b>Toca una app para abrirla.</span></div><div class="o-rej">${Object.keys(APPS).map((k) => `<button type="button" data-app="${k}">${ico(k)}${APPS[k].n}</button>`).join("")}</div>
+      <div class="o-cel"><div class="o-est"><time></time><button type="button" class="o-salir" data-salir>${tr("Salir")}</button></div>
+        <div class="o-ini"><div class="o-tarj"><img src="clawd/clawd-happy.png" alt=""><span><b>${tr("Hola, soy Eidan")}</b>${tr("Toca una app para abrirla.")}</span></div><div class="o-rej">${Object.keys(APPS).map((k) => `<button type="button" data-app="${k}">${ico(k)}${APPS[k].n}</button>`).join("")}</div>
           <div class="o-muelle">${LINKS(d.profile).map(([n, h, f, i]) => `<a href="${h}" target="_blank" rel="noopener" aria-label="${n}"><span class="o-ico" style="background:${f}">${i}</span></a>`).join("")}</div></div>
-        <div class="o-asa" role="button" tabindex="0" aria-label="Volver al inicio"></div></div>
+        <div class="o-asa" role="button" tabindex="0" aria-label="${tr("Volver al inicio")}"></div></div>
       <div class="o-brillo"></div><div class="o-arranque"><img src="clawd/clawd.png" alt=""><span><i></i></span></div>
     </div></div>`;
     lente = $(".o-lente", raiz); pant = $(".o-pant", raiz); mesa = $(".o-mesa", raiz); dock = $(".o-dock", raiz); papel = $(".o-papel", raiz); velo = $(".o-velo", raiz);
@@ -93,7 +94,7 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
     ondaDock(); gestoCelular(); pintarFondo(); hora();
     new ResizeObserver(() => { if (abierto) { pintarFondo(); for (const w of wins.values()) if (w.max) ponerCaja(w, cajaMax()); } }).observe(raiz);
   }
-  function hora() { const t = new Date(); const s = $$("time", raiz); s[0].textContent = t.toLocaleDateString("es-CO", { weekday: "short", day: "numeric", month: "short" }) + "  " + t.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }); s[1].textContent = t.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }).replace(/\s?[ap].*$/i, ""); }
+  function hora() { const t = new Date(); const s = $$("time", raiz); s[0].textContent = t.toLocaleDateString(LOC, { weekday: "short", day: "numeric", month: "short" }) + "  " + t.toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" }); s[1].textContent = t.toLocaleTimeString(LOC, { hour: "numeric", minute: "2-digit" }).replace(/\s?[ap].*$/i, ""); }
   function pintarFondo(suave) {
     const W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (W * H)));
     if (suave && !quieto) { const v = papel.cloneNode(); v.getContext("2d").drawImage(papel, 0, 0); papel.after(v); v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease", fill: "both" }).finished.then(() => v.remove()); }
@@ -145,7 +146,7 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
     const ya = wins.get(id); if (ya) { if (ya.min) restaurar(id); else { alFrente(id); if (!quieto) ya.el.animate([{ scale: 1 }, { scale: 1.012 }, { scale: 1 }], { duration: 260, easing: "ease-out" }); } return; }
     const a = APPS[id], el = document.createElement("section"), W = innerWidth, H = innerHeight, n = wins.size, w = Math.min(a.w, W - 150), h = Math.min(a.h, H - 150);
     el.className = "o-win"; el.dataset.id = id; el.setAttribute("role", "group"); el.setAttribute("aria-label", a.n);
-    el.innerHTML = `<div class="o-tit"><span class="o-sem"><button type="button" class="r" aria-label="Cerrar"><svg viewBox="0 0 10 10"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button><button type="button" class="a" aria-label="Minimizar"><svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button><button type="button" class="v" aria-label="Ampliar"><svg viewBox="0 0 10 10"><path d="M5 2v6M2 5h6"/></svg></button></span>${a.n}</div><div class="o-cont"></div><i class="asa"></i>`;
+    el.innerHTML = `<div class="o-tit"><span class="o-sem"><button type="button" class="r" aria-label="${tr("Cerrar")}"><svg viewBox="0 0 10 10"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button><button type="button" class="a" aria-label="${tr("Minimizar")}"><svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button><button type="button" class="v" aria-label="${tr("Ampliar")}"><svg viewBox="0 0 10 10"><path d="M5 2v6M2 5h6"/></svg></button></span>${a.n}</div><div class="o-cont"></div><i class="asa"></i>`;
     vistas[id]($(".o-cont", el)); mesa.append(el);
     const win = { el, max: false, min: false }; wins.set(id, win);
     ponerCaja(win, { x: Math.round((W - w) / 2 + ((n * 34) % 170) - 40), y: Math.round(Math.max(40, (H - h) / 2 - 34 + ((n * 28) % 112))), w, h });
@@ -232,7 +233,7 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
 
   /* ---------- Mission Control ---------- */
   function mission(on) {
-    if (esCelular() || on === raiz.hasAttribute("data-mision")) return; const v = [...wins.values()].filter((w) => !w.min); if (on && !v.length) { avisar("proyectos", "Mission Control", "Abre un par de ventanas y vuelve a probar."); return; }
+    if (esCelular() || on === raiz.hasAttribute("data-mision")) return; const v = [...wins.values()].filter((w) => !w.min); if (on && !v.length) { avisar("proyectos", "Mission Control", tr("Abre un par de ventanas y vuelve a probar.")); return; }
     raiz.toggleAttribute("data-mision", on); papel.classList.toggle("mc", on);
     const n = v.length, col = Math.ceil(Math.sqrt(n * 1.25)), fil = Math.ceil(n / col), W = innerWidth, H = innerHeight - 170, cw = (W - 80) / col, ch = H / fil;
     v.sort((a, b) => a.x - b.x).forEach((w, i) => {
@@ -251,9 +252,9 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
   function centro(on) { const c = $(".o-cc", raiz); if (on === c.hasAttribute("data-v")) return; if (on) c.setAttribute("data-v", ""); animar(c, on ? [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "none" }] : [{ opacity: 1 }, { opacity: 0, transform: "scale(.9)" }], { duration: on ? 420 : 160, easing: on ? VIVO : "ease-in" }).then((a) => { if (!on) { c.removeAttribute("data-v"); a.cancel(); } }); }
   let busca = null;
   function buscar() {
-    if (busca) return cerrarBusca(); busca = document.createElement("div"); busca.className = "o-bus"; busca.innerHTML = '<input id="oBusca" placeholder="Buscar en Eidan OS" aria-label="Buscar" autocomplete="off"><ul></ul>'; pant.append(busca); velo.dataset.v = "";
+    if (busca) return cerrarBusca(); busca = document.createElement("div"); busca.className = "o-bus"; busca.innerHTML = `<input id="oBusca" placeholder="${tr("Buscar en Eidan OS")}" aria-label="${tr("Buscar")}" autocomplete="off"><ul></ul>`; pant.append(busca); velo.dataset.v = "";
     const inp = $("input", busca), ul = $("ul", busca); let sel = 0, res = [];
-    const pon = () => { const q = inp.value.trim().toLowerCase(); res = [...Object.keys(APPS).map((k) => ({ n: APPS[k].n, t: "App", i: ico(k), f: () => abrir(k, dock.querySelector(`[data-app=${k}]`)) })), ...d.projects.map((p) => ({ n: p.title, t: p.category, s: p.stack.join(" "), i: ico("proyectos"), f: () => vistaRapida(p) }))].filter((x) => !q || (x.n + x.t + (x.s || "")).toLowerCase().includes(q)).slice(0, 6); sel = 0; ul.innerHTML = res.map((x, i) => `<li><button type="button" ${i ? "" : "data-on"} data-i="${i}">${x.i}<b>${esc(x.n)}</b><small>${esc(x.t)}</small></button></li>`).join("") || '<li style="padding:10px">Nada con ese nombre. Prueba con una tecnología, como Java.</li>'; };
+    const pon = () => { const q = inp.value.trim().toLowerCase(); res = [...Object.keys(APPS).map((k) => ({ n: APPS[k].n, t: "App", i: ico(k), f: () => abrir(k, dock.querySelector(`[data-app=${k}]`)) })), ...d.projects.map((p) => ({ n: p.title, t: p.category, s: p.stack.join(" "), i: ico("proyectos"), f: () => vistaRapida(p) }))].filter((x) => !q || (x.n + x.t + (x.s || "")).toLowerCase().includes(q)).slice(0, 6); sel = 0; ul.innerHTML = res.map((x, i) => `<li><button type="button" ${i ? "" : "data-on"} data-i="${i}">${x.i}<b>${esc(x.n)}</b><small>${esc(x.t)}</small></button></li>`).join("") || `<li style="padding:10px">${tr("Nada con ese nombre. Prueba con una tecnología, como Java.")}</li>`; };
     const va = (i) => { const r = res[i]; cerrarBusca(); r?.f(); };
     inp.oninput = pon; ul.onclick = (e) => { const b = e.target.closest("button"); if (b) va(+b.dataset.i); };
     inp.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = clamp(sel + (e.key === "ArrowDown" ? 1 : -1), 0, res.length - 1); $$("button", ul).forEach((b, i) => b.toggleAttribute("data-on", i === sel)); } if (e.key === "Enter") va(sel); };
@@ -268,7 +269,7 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
   function vistaRapida(p, desde) {
     if (vista) return; const W = innerWidth, H = innerHeight, cel = W < 760, w = Math.min(cel ? W - 20 : 700, W - 20), h = Math.min(cel ? H - 110 : 640, H - 90), x = (W - w) / 2, y = cel ? 58 : (H - h) / 2 - 8, r = desde?.getBoundingClientRect();
     const v = document.createElement("article"); v.className = "o-vista"; v.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
-    v.innerHTML = `<div class="o-tit">${esc(p.title)}<button type="button">Cerrar</button></div><div class="o-cont"><div class="p-hoja">${mini(p)}<h3>${esc(p.title)}</h3><p class="cat">${esc(p.category)}</p><p>${esc(p.summary)}</p><div class="p-cif">${p.metrics.map((m) => `<div><b>${esc(m.value)}</b><span>${esc(m.label)}</span></div>`).join("")}</div>${p.role ? `<h4>Mi parte</h4><p>${esc(p.role)}</p>` : ""}${p.buddy ? `<h4>El reto</h4><p>${esc(p.buddy.challenge)}</p><h4>Lo que aprendí</h4><p>${esc(p.buddy.takeaway)}</p>` : ""}<div class="p-tec">${p.stack.map((s) => `<span>${esc(s)}</span>`).join("")}</div><div class="p-bot"><a href="${p.repoUrl}" target="_blank" rel="noopener">Ver repositorio</a>${p.demoUrl ? `<a href="${p.demoUrl}" target="_blank" rel="noopener">Abrir demo</a>` : ""}</div></div></div>`;
+    v.innerHTML = `<div class="o-tit">${esc(p.title)}<button type="button">${tr("Cerrar")}</button></div><div class="o-cont"><div class="p-hoja">${mini(p)}<h3>${esc(p.title)}</h3><p class="cat">${esc(p.category)}</p><p>${esc(p.summary)}</p><div class="p-cif">${p.metrics.map((m) => `<div><b>${esc(m.value)}</b><span>${esc(m.label)}</span></div>`).join("")}</div>${p.role ? `<h4>${tr("Mi parte")}</h4><p>${esc(p.role)}</p>` : ""}${p.buddy ? `<h4>${tr("El reto")}</h4><p>${esc(p.buddy.challenge)}</p><h4>${tr("Lo que aprendí")}</h4><p>${esc(p.buddy.takeaway)}</p>` : ""}<div class="p-tec">${p.stack.map((s) => `<span>${esc(s)}</span>`).join("")}</div><div class="p-bot"><a href="${p.repoUrl}" target="_blank" rel="noopener">${tr("Ver repositorio")}</a>${p.demoUrl ? `<a href="${p.demoUrl}" target="_blank" rel="noopener">${tr("Abrir demo")}</a>` : ""}</div></div></div>`;
     pant.append(v); velo.dataset.v = ""; const o = r ? `translate(${r.x - x}px,${r.y - y}px) scale(${r.width / w},${r.height / h})` : "translate(4%,4%) scale(.92)"; vista = { v, o, desde }; if (desde) desde.style.visibility = "hidden";
     animar(v, [{ transform: o, opacity: r ? 1 : 0, borderRadius: r ? "60px" : "16px" }, { transform: "none", opacity: 1, borderRadius: cel ? "24px" : "16px" }], { duration: 520, easing: SUAVE }); $("button", v).onclick = cerrarVista; $("button", v).focus({ preventScroll: true });
   }
@@ -312,7 +313,7 @@ export function crearOS(raiz, d, { alSalir, alNoche }) {
         animar(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease" }).then(() => { a.style.display = "none"; });
         if (!quieto) { papel.animate([{ transform: "scale(1.09)" }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.16,1,.3,1)" }); dock.animate([{ transform: "translateY(110px)" }, { transform: "none" }], { duration: 720, delay: 120, easing: VIVO, fill: "backwards" }); $(".o-barra", raiz).animate([{ transform: "translateY(-32px)" }, { transform: "none" }], { duration: 480, delay: 120, easing: SUAVE, fill: "backwards" }); $$(".o-rej button,.o-muelle a,.o-tarj", raiz).forEach((x, i) => x.animate([{ opacity: 0, transform: "scale(.5) translateY(30px)" }, { opacity: 1, transform: "none" }], { duration: 640, delay: 60 + i * 34, easing: VIVO, fill: "backwards" })); }
         if (!esCelular() && !wins.size) setTimeout(() => abierto && abrir(id, dock.querySelector(`[data-app=${id}]`)), quieto ? 0 : 620);
-        if (!esCelular()) setTimeout(() => abierto && avisar("terminal", "Terminal", "Hola. Ábreme y escribe ayuda."), 2600);
+        if (!esCelular()) setTimeout(() => abierto && avisar("terminal", "Terminal", tr("Hola. Ábreme y escribe ayuda.")), 2600);
       };
       b.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(.7)", offset: 0.5 }, { transform: "scaleX(1)" }], { duration: t, easing: "ease-in-out", fill: "both" }).finished.then(entra).catch(entra);
       raiz.tabIndex = -1; raiz.focus({ preventScroll: true });
