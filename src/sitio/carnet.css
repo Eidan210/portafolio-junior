@@ -1,0 +1,4 @@
+/* El nombre detrás del carnet, con los bordes encendidos. Lo demás de la sección está en estilos.css. */
+.nombreG{position:absolute;left:0;top:0;display:block;pointer-events:none}
+.cuelga,.cuelga *{user-select:none;-webkit-user-select:none}
+@media (max-width:759px){.carnet h2{margin-top:var(--escena,calc(min(78vw,350px)*1.5 + 260px))}.carnet :is(h2,.carnetPista,.datos,.girar){position:relative;inset:auto}}

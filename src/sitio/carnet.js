@@ -1,11 +1,12 @@
 // El carnet: cuelga de una cinta con física (Verlet), se arrastra con el dedo o el ratón y gira al tocarlo.
 import { tr } from "./idioma.js";
 import { $, clamp, lerp, muelle, quieto, esCelular, esc } from "./util.js";
+import { crearNombre } from "./nombre.js";
 
 const HUECO = 34; // px entre el final de la cinta y el borde del carnet (el gancho)
 
-export function montarCarnet(d) {
-  const sec = $("#carnet"), caja = $("#cuelga"), tarjeta = $("#tarjeta"), brillo = $(".brillo i"), lienzo = $("#cinta"), g = lienzo.getContext("2d");
+export function montarCarnet(d, gpu = false) {
+  const sec = $("#carnet"), caja = $("#cuelga"), tarjeta = $("#tarjeta"), brillo = $(".brillo i"), lienzo = $("#cinta"), g = lienzo.getContext("2d"), nombre = crearNombre($("#nombre"), gpu) ?? crearNombre($("#nombre").parentNode.insertBefore(Object.assign(document.createElement("canvas"), { className: "nombreG" }), $("#nombre")), false);
   const f = Object.fromEntries(d.ficha.map((x) => [x.key, x.value]));
   $("#datos").innerHTML = [[f.repos, tr("repositorios públicos")], [f.contribuciones, tr("contribuciones en el último año")], [tr("4 de 4"), tr("módulos de Campuslands al 100 %")], ["98", tr("sobre 100 en la sustentación de Spring Boot")]].map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
   $("#fichaT").innerHTML = d.ficha.map((x) => `<div><dt>${esc(x.label)}</dt><dd>${esc(x.value === true ? tr("Sí") : x.value)}</dd></div>`).join("");
@@ -18,17 +19,25 @@ export function montarCarnet(d) {
   const p = Array.from({ length: N + 1 }, () => ({ x: 0, y: 0, px: 0, py: 0 }));
   const q = { x: 0, y: 0, px: 0, py: 0 };          // centro de masa del carnet
   const giro = { x: 0, v: 0 }, incl = { x: 0, v: 0 }, vira = { x: 0, v: 0 };
-  let vuelta = false, coge = null, visible = false, raf = 0, ant = 0, t = 0, estrenado = false, punt = { x: 0, y: 0 };
+  let cerca = true, vuelta = false, coge = null, visible = false, raf = 0, ant = 0, t = 0, estrenado = false, punt = { x: 0, y: 0 };
 
   function medir() {
-    W = sec.clientWidth; const cel = esCelular();
+    W = sec.clientWidth; const cel = esCelular(), H = sec.clientHeight;
     cw = caja.offsetWidth; ch = caja.offsetHeight; cx = W / 2;
-    descansoY = cel ? 150 : Math.max(118, (sec.clientHeight - ch) / 2 - 6);
+    descansoY = cel ? 150 : Math.max(118, (H - ch) / 2 - 6);
+    // El nombre va seguido y centrado detrás del carnet. En celular el carnet casi llena el ancho: el nombre asoma por debajo.
+    const plan = { carnet: [cw, ch], textos, ...(cel ? { grupos: [{ txt: "EIDAN", x0: 18, x1: W - 18, pega: "" }], alto: 220, radio: 170, base: (a) => descansoY + ch + a * 0.8 }
+      : { grupos: [{ txt: "EIDAN", x0: W * 0.04, x1: W * 0.96, pega: "" }], alto: Math.min(innerWidth * 0.31, innerHeight * 0.54) * 0.71, radio: W * 0.16, base: (a, fs = a / 0.71) => H / 2 + fs * 0.408 }) };
     tramo = (descansoY - HUECO + 30) / N; brazo = HUECO + ch * 0.46;
     dpr = Math.min(devicePixelRatio || 1, 2); altoLienzo = Math.min(sec.clientHeight, descansoY + 260);
     lienzo.width = W * dpr; lienzo.height = altoLienzo * dpr; lienzo.style.width = W + "px"; lienzo.style.height = altoLienzo + "px";
     caja.style.transformOrigin = `50% ${-HUECO}px`;
-    colocar(0);
+    nombre.mide(W, plan, cx, descansoY + ch * 0.46, (base) => sec.style.setProperty("--escena", `${Math.round(base + 40)}px`)); colocar(0);
+  }
+  /** Dónde están los textos que el nombre cruza por detrás. */
+  function textos() {
+    const o = sec.getBoundingClientRect(), r = document.createRange();
+    return [$("#carnetT"), $(".carnetPista"), ...$("#datos").querySelectorAll("b,span")].map((e) => { r.selectNodeContents(e); const q = r.getBoundingClientRect(); return { x: q.x - o.x + q.width / 2, y: q.y - o.y + q.height / 2, w: q.width / 2, h: q.height / 2 }; });
   }
   /** Pone la cinta recta; `alto` la recoge hacia arriba (así cae al entrar en pantalla). */
   function colocar(alto) {
@@ -105,14 +114,14 @@ export function montarCarnet(d) {
     muelle(giro, vuelta ? 180 : 0, dt, 62, 9.5);
     muelle(vira, clamp(vx * 0.035, -38, 38) + punt.x * 13, dt, 70, 11);
     muelle(incl, clamp(-vy * 0.018, -24, 24) - punt.y * 10, dt, 70, 11);
-    pintar();
+    pintar(); nombre.cuadro(q.x, q.y, dt);
   }
 
   const girar = () => {
     vuelta = !vuelta;
     $("#girar").setAttribute("aria-pressed", vuelta); $("#cFrente").setAttribute("aria-hidden", vuelta); $("#cDorso").setAttribute("aria-hidden", !vuelta);
     $("#cDorso").inert = !vuelta;
-    if (quieto) { giro.x = vuelta ? 180 : 0; pintar(); } else incl.v += 90;
+    if (quieto) { giro.x = vuelta ? 180 : 0; pintar(); } else { incl.v += 90; nombre.onda(); }
   };
   $("#cDorso").inert = true; $("#girar").onclick = girar;
 
@@ -135,10 +144,13 @@ export function montarCarnet(d) {
   medir(); caja.dataset.listo = "";
   new ResizeObserver(medir).observe(sec);
   document.fonts?.ready.then(pintar);
-  if (quieto) return;
+  const prueba = { nombre, para() { visible = false; cancelAnimationFrame(raf); raf = 0; }, cae() { nombre.apaga(); colocar(0.92); giro.x = -160; nombre.enciende(); }, avanza(ms) { for (let i = 0; i < ms; i += 16) { ant = 1; bucle(17); } }, jala(x, y) { coge = x === null ? null : { x, y }; } };
+  if (quieto) return prueba;
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
+    if (visible !== cerca) { cerca = visible; nombre.cerca(visible); }
     if (visible && !raf) { ant = 0; raf = requestAnimationFrame(bucle); }
   }).observe(sec);
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting && !estrenado) { estrenado = true; o.disconnect(); colocar(0.92); giro.x = -160; } }, { threshold: 0.25 }).observe(sec);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting && !estrenado) { estrenado = true; o.disconnect(); colocar(0.92); giro.x = -160; nombre.enciende(); } }, { threshold: 0.25 }).observe(sec);
+  return prueba;
 }
