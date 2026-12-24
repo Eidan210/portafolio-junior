@@ -1,0 +1,16 @@
+pc-en-sin3d ancho de más: 0
+pc-en-sin3d cuenta: 3 2 1
+pc-es-sin3d ancho de más: 0
+pc-es-sin3d cuenta: 2 1
+cel-en-sin3d ancho de más: 0
+cel-en-sin3d cuenta: 2 1
+cel-es-sin3d ancho de más: 0
+cel-es-sin3d cuenta: 2 1
+TIEMPOS pc nuevo (mediana/p95/máx ms) {"elige":"26/33/79","carnet":"24/29/66","sobre":"17/21/35","trayectoria":"31/46/60","stack":"17/17/36","proyecto":"80/127/145","contacto":"17/17/105"}
+TIEMPOS pc publicado (mediana/p95/máx ms) {"elige":"25/30/92","carnet":"22/27/46","sobre":"17/17/35","trayectoria":"30/37/81","stack":"17/17/40","proyecto":"72/146/211","contacto":"17/17/96"}
+TIEMPOS cel nuevo (mediana/p95/máx ms) {"elige":"17/17/33","carnet":"17/17/43","sobre":"17/17/45","trayectoria":"17/18/22","stack":"17/17/24","proyecto":"38/73/94","contacto":"17/17/55"}
+TIEMPOS cel publicado (mediana/p95/máx ms) {"elige":"17/17/19","carnet":"17/17/24","sobre":"17/17/25","trayectoria":"17/17/18","stack":"17/17/21","proyecto":"38/62/79","contacto":"17/17/68"}
+pc-en ancho de más: 0
+pc-es ancho de más: 0
+cel-en ancho de más: 0
+cel-es ancho de más: 0
