@@ -135,6 +135,14 @@ test("el pie lleva a la versión anterior", async ({ page }) => {
   await expect(page.locator("#proyectos")).toBeAttached();
 });
 
+/** Abre la isla, ya con la forma de quien va bajando, y pulsa su botón de idioma. */
+async function cambiarIdioma(page: Page) {
+  await expect(page.locator("#isla")).toHaveAttribute("data-forma", "viva");
+  await page.locator(".rViva .aqui").click();
+  await expect(page.locator("#isla")).toHaveAttribute("data-forma", "panel");
+  await page.locator("#panelI [data-idioma]").click();
+}
+
 test("con ?lang=en todo el sitio sale en inglés y el botón vuelve al español en la misma sección", async ({ page }) => {
   const fallos = vigilar(page);
   await page.goto("./?lang=en#trayectoria");
@@ -150,13 +158,11 @@ test("con ?lang=en todo el sitio sale en inglés y el botón vuelve al español 
   // Lo que se ve no deja textos en español a medias.
   const texto = await page.evaluate(() => document.body.innerText);
   expect(texto).not.toMatch(/Trayectoria|Cómo trabajo|Escríbeme|Ver CV|Resumen rápido|Hoy\b/);
-  await page.locator("[data-abre-isla]:visible").first().click();
-  await page.locator("#panelI [data-idioma]").click();
+  await cambiarIdioma(page);
   await expect(page).toHaveURL(/lang=es#trayectoria$/);
   await expect(page.locator("#rutaT")).toHaveText("Trayectoria");
   // Se recuerda en la visita siguiente, aunque la dirección no lo diga.
-  await page.locator("[data-abre-isla]:visible").first().click();
-  await page.locator("#panelI [data-idioma]").click();
+  await cambiarIdioma(page);
   await expect(page).toHaveURL(/lang=en/);
   await page.goto("./");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
