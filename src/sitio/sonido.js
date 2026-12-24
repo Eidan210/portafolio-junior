@@ -1,4 +1,6 @@
 // Voz y sonido de la sala, solo si quien visita los activa: la voz la pone el navegador y los aplausos se sintetizan.
+import { ingles } from "./idioma.js";
+
 let ctx = null, ruido = null; export const sonido = { si: false, volumen: 1 };
 function abre() { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); ctx.resume?.(); if (!ruido) { ruido = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return ctx; }
 export function activa(v) { sonido.si = v; try { if (v) abre(); else { ctx?.suspend(); speechSynthesis?.cancel(); } } catch { /* sin audio, sigue en silencio */ } }
@@ -14,7 +16,7 @@ export function estreno() {
 }
 /** Dice la frase en español. Devuelve null si no hay voz, o una promesa que termina con ella. */
 export function dice(txt) {
-  if (!sonido.si || !("speechSynthesis" in window)) return null; const V = speechSynthesis.getVoices(), v = V.find((q) => /^es[-_](CO|MX|US|419)/i.test(q.lang)) ?? V.find((q) => /^es/i.test(q.lang)); if (!v) return null;
+  if (!sonido.si || !("speechSynthesis" in window)) return null; const V = speechSynthesis.getVoices(), v = V.find((q) => (ingles ? /^en[-_]US/i : /^es[-_](CO|MX|US|419)/i).test(q.lang)) ?? V.find((q) => (ingles ? /^en/i : /^es/i).test(q.lang)); if (!v) return null;
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = 1.06; u.volume = sonido.volumen; return new Promise((ok) => { u.onend = u.onerror = () => ok(); speechSynthesis.speak(u); });
 }
 export const calla = () => { try { speechSynthesis?.cancel(); } catch { /* nada */ } };

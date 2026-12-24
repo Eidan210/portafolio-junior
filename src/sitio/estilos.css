@@ -116,3 +116,7 @@ h1,h2,h3,p,dl,dd{margin:0}
  #bCel{display:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}.obra{height:100vh}}
+
+/* Botón de idioma: muestra al que se cambia. */
+.isla nav .idioma{width:44px;padding:0;background:rgb(250 249 245/.12);color:#fff}.isla nav .idioma:hover{background:rgb(250 249 245/.22);color:#fff}
+@media (max-width:430px){.marca b span{display:none}}

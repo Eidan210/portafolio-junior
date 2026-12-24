@@ -1,5 +1,8 @@
 // Lo que dice cada Buddy en su charla. Todo sale de los datos del proyecto; aquí solo está dicho en corto.
 // g: gancho [lámina, voz] · q: qué es · c: cifra [índice en `metrics`, voz] · f: cierre [lámina, voz]
+import { ingles } from "./idioma.js";
+import { ANUNCIO_EN, ESTRENO_EN, GUION_EN } from "./guiones-en.js";
+
 /** El gran lanzamiento de la noche: el proyecto más importante. */
 export const ESTELAR = "campuscontrol";
 /** Su charla: tres cosas, que resultan ser una sola. `p` es la pieza que hay en el aire (ver estreno.js). */
@@ -11,9 +14,9 @@ export const ESTRENO = [
   { k: "orbita", n: "Las tres", v: "Reservas, préstamos, incidencias. Reservas, préstamos, incidencias. ¿Ya lo están viendo?", x: 0, gesto: "levanta", p: 4 },
   { k: "frase", n: "El giro", t: "No son tres apps. Es una sola.", v: "No son tres apps. Es una sola.", x: -2.4, gesto: "abre", p: 5, mas: 1.2 },
   { k: "revela", n: "El estreno", v: "Se llama CampusControl.", x: -3.5, gesto: "pantalla", p: 6, mas: 4.4 },
-];
+].map((q, i) => { if (!ingles) return q; const [n, t, v] = ESTRENO_EN[i]; return { ...q, n, v, ...(t && { t }) }; });
 
-export const GUION = {
+const GUION_ES = {
   campuscontrol: { g: ["La misma aula, reservada dos veces.", "En Campuslands, las aulas, los equipos y las incidencias dependían de registros dispersos."], q: "CampusControl junta reservas, préstamos e incidencias en una sola app, y una IA clasifica cada incidencia.", c: [1, "Lleva 57 pruebas automatizadas, y sus 7 reglas de negocio viven en un solo archivo."], f: ["La IA propone. La persona confirma.", "Si el modelo falla, el sistema lo dice y deja clasificar a mano. Eidan lideró la parte técnica de un equipo de 4."] },
   "campustech-hub": { g: ["Sin cupo no hay inscripción.", "Nadie debería poder inscribirse en un taller que ya está lleno, terminado o cancelado."], q: "Es una plataforma para publicar talleres y mentorías: una API REST en Spring Boot, con JWT y roles.", c: [0, "Eidan hizo talleres e inscripciones: 9 endpoints, con sus cupos y sus estados."], f: ["Cada taller cambia de estado sin saltos.", "Inscribirse ocupa un cupo, y cancelar antes de empezar lo libera."] },
   preseleccion: { g: ["Cientos de CV. Una sola vacante.", "Recursos Humanos recibe decenas o cientos de hojas de vida en PDF, y revisarlas a mano toma días."], q: "Gemini compara cada CV con la vacante, y n8n reparte el resultado entre Sheets, Gmail y Telegram.", c: [1, "Son 39 nodos en n8n, que guardan 13 datos de cada candidato."], f: ["La IA puntúa. El reclutador decide.", "La decisión final siempre queda en manos de una persona."] },
@@ -29,4 +32,6 @@ export const GUION = {
   campustech: { g: ["Un inventario a mano se contradice.", "Sin trazabilidad ni categorías, los datos terminan siendo inconsistentes."], q: "CampusTech registra, muestra y reporta el inventario en Python, y lo guarda en JSON.", c: [0, "Son 5 módulos, y cada uno hace una sola cosa."], f: ["La segunda versión es el proyecto.", "Nació de reescribir la primera, que estaba hecha en un solo bloque."] },
   gastos: { g: ["¿En qué se fue el mes?", "Los apuntes sueltos de gastos no se pueden sumar por periodo ni filtrar."], q: "Esta herramienta los registra y los agrupa por día, semana y mes, desde la terminal.", c: [0, "Son 6 módulos, separados por responsabilidad."], f: ["Pequeño y bien cortado.", "Cada gasto queda guardado en JSON, listo para el siguiente reporte."] },
 };
-export const ANUNCIO = [(t) => `Eso es todo por mi parte. Ahora sube ${t}.`, (t) => `Y sigue alguien que tienen que conocer: ${t}.`, (t) => `Prepárense, porque ahora viene ${t}.`, (t) => `Un aplauso para quien sigue: ${t}.`];
+const ANUNCIO_ES = [(t) => `Eso es todo por mi parte. Ahora sube ${t}.`, (t) => `Y sigue alguien que tienen que conocer: ${t}.`, (t) => `Prepárense, porque ahora viene ${t}.`, (t) => `Un aplauso para quien sigue: ${t}.`];
+export const GUION = ingles ? GUION_EN : GUION_ES;
+export const ANUNCIO = ingles ? ANUNCIO_EN : ANUNCIO_ES;

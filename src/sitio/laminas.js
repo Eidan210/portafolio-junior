@@ -1,4 +1,5 @@
 // Las láminas de la charla: una idea por pantalla, con letra enorme. Se dibujan en un canvas y se proyectan en el muro.
+import { tr } from "./idioma.js";
 export const COL = ["#d97757", "#6a9bcc", "#a9bd8b", "#e0b05f", "#c98bb0", "#7fb8ad"];
 const CARA = { "campustech-hub": "coding", "campus-libreria": "looking-left", cafeteria: "happy", "frescura-total-proyecto-java": "thinking", carrera: "dizzy", "taller-java": "clawd", "libreria-jdbc-mvc": "looking-right", campustech: "sunglasses", gastos: "winking" };
 export const cara = (p) => (CARA[p.id] === "clawd" ? "clawd" : "clawd-" + (CARA[p.id] ?? "happy"));
@@ -44,14 +45,14 @@ function cifra(g, p, c, av, term, i, b) {
 /* Las láminas del estreno: casi todo negro, para que mande lo que flota delante. */
 function noche(g) { g.fillStyle = "#020202"; g.fillRect(0, 0, W, H); }
 function pieza(g, p, c, av, term, i, b) { noche(g); const x = b.lado > 0 ? 880 : 400; g.fillStyle = "#fff"; g.textAlign = "center"; g.letterSpacing = "-5px"; const { f, L } = encaja(g, b.t, 700, 170, 80, 1); centra(g, L, f, x, 282); }
-function orbita(g) { noche(g); g.textAlign = "center"; g.letterSpacing = "-3px"; g.font = `800 92px ${DISP}`; g.fillStyle = "#2b2926"; ["Reservas", "Préstamos", "Incidencias"].forEach((t, k) => g.fillText(t, W / 2, 190 + k * 118)); }
+function orbita(g) { noche(g); g.textAlign = "center"; g.letterSpacing = "-3px"; g.font = `800 92px ${DISP}`; g.fillStyle = "#2b2926"; [tr("Reservas"), tr("Préstamos"), tr("Incidencias")].forEach((t, k) => g.fillText(t, W / 2, 190 + k * 118)); }
 function revela(g, p) { noche(g); g.fillStyle = "#fff"; g.textAlign = "center"; g.letterSpacing = "-5px"; const { f, L } = encaja(g, p.title, 1180, 150, 80, 1); centra(g, L, f, W / 2, 92); }
 function piezas(g, p, c) { negro(g, c); g.textAlign = "center"; g.letterSpacing = "-2px"; const N = p.stack.slice(0, 6), f = Math.min(104, 590 / N.length / 1.1); N.forEach((t, k) => { g.font = `800 ${f}px ${DISP}`; g.fillStyle = k % 2 ? c : "#fff"; g.fillText(t, W / 2, H / 2 + (k - (N.length - 1) / 2) * f * 1.12 + f * 0.35); }); }
 /** Quién sigue: su nombre y su silueta, todavía a oscuras. */
 function sigue(g, p, c, av, term, i, b, sig) {
   const q = sig.p, cq = COL[sig.i % COL.length]; g.fillStyle = "#050505"; g.fillRect(0, 0, W, H); g.fillStyle = cq; g.beginPath(); g.arc(1000, 390, 250, 0, 7); g.fill();
   if (retratos[sig.i]) { const l = 460, t = document.createElement("canvas"); t.width = t.height = l; const x = t.getContext("2d"); x.drawImage(retratos[sig.i], 0, 0, l, l); x.globalCompositeOperation = "source-in"; x.fillStyle = "#0a0908"; x.fillRect(0, 0, l, l); g.drawImage(t, 1000 - l / 2, 390 - l / 2); }
-  g.fillStyle = "#b9b3a8"; g.font = `600 44px ${TEXTO}`; g.fillText("Ahora sigue", 74, 150); g.fillStyle = "#fff"; g.letterSpacing = "-4px"; const { f, L } = encaja(g, q.title, 640, 130, 66, 4); L.forEach((l, k) => g.fillText(l, 70, 190 + f * (0.86 + k * 1.02)));
+  g.fillStyle = "#b9b3a8"; g.font = `600 44px ${TEXTO}`; g.fillText(tr("Ahora sigue"), 74, 150); g.fillStyle = "#fff"; g.letterSpacing = "-4px"; const { f, L } = encaja(g, q.title, 640, 130, 66, 4); L.forEach((l, k) => g.fillText(l, 70, 190 + f * (0.86 + k * 1.02)));
 }
 function imagen(g, p, c, av, term, i) {
   g.fillStyle = NOCHE; g.fillRect(0, 0, W, H); const f = foto(`proyectos/${p.image}`); if (!f.ok) { piezas(g, p, c); return; }
