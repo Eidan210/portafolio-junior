@@ -1,5 +1,6 @@
 // «La obra»: un edificio enorme en pixel art junto a las 14 casitas de los proyectos actuales. Al bajar, la cámara sube
 // por los pisos y al final se aleja para que se vea lo grande que es. Un solo lienzo, sin WebGL.
+import { tr } from "./idioma.js";
 import { $, clamp, lerp, smooth, quieto } from "./util.js";
 
 const AN = 900, AL = 1180, SUELO = 1120;           // mundo en píxeles de arte
@@ -7,7 +8,7 @@ const TX = 356, TW = 232, PISO = 46, PISOS = 18;   // el edificio
 const C = { muro: "#2a2f4d", muro2: "#232843", losa: "#4a5078", viga: "#c96a45", viga2: "#8f4429", amar: "#ffc35c", luz: "#ffd99a", andam: "#7c86b8", noche: "#0b1026", crema: "#faf9f5", cielo: "#6a9bcc", oliva: "#8fae63", arc: "#d97757" };
 const azar = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 const lienzoDe = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; };
-const NOM = ["CampusControl", "CampusTech Hub", "Preselección IA", "Librería API", "Mym Designsx", "Cafetería", "Frescura Total", "Exámenes", "Carrera Java", "Videojuegos", "Taller Java", "Librería JDBC", "CampusTech v2", "Gastos"];
+const NOM = ["CampusControl", "CampusTech Hub", "Preselección IA", "Librería API", "Mym Designsx", "Cafetería", "Frescura Total", "Exámenes", "Carrera Java", "Videojuegos", "Taller Java", "Librería JDBC", "CampusTech v2", "Gastos"].map((n) => tr(n));
 
 export async function montarObra(d) {
   const sec = $("#proyecto"), cv = $("#obra"), g = cv.getContext("2d", { alpha: false });
@@ -81,7 +82,7 @@ export async function montarObra(d) {
   for (let i = 0; i < 15; i++) mueble.planta(TX + 10 + i * 15, s(12)); R(m, "#6ab0ff", TX + 100, s(12) - 4, 40, 4);
   // Andamio y lona a los lados del tramo en obra.
   for (const x0 of [TX - 26, TX + TW + 6]) for (let y = pisoY(17); y < s(11); y += 23) { R(m, C.andam, x0, y, 20, 1); R(m, "#b08a5a", x0, y + 21, 20, 2); for (let k = 0; k < 20; k++) R(m, "#525b8e", x0 + k, y + k, 1, 1); R(m, C.andam, x0, y, 1, 23); R(m, C.andam, x0 + 19, y, 1, 23); }
-  { m.fillStyle = "rgba(143,174,99,.34)"; m.fillRect(TX + TW + 6, pisoY(15), 20, 4 * PISO); const y = pisoY(13) + 5; R(m, C.crema, TX + 40, y, 152, 32); R(m, C.arc, TX + 40, y, 152, 3); R(m, C.arc, TX + 40, y + 29, 152, 3); m.drawImage(caras.happy, 0, 5, 16, 11, TX + 48, y + 9, 24, 16); m.fillStyle = "#1c1512"; m.font = "400 16px Silkscreen, monospace"; m.textBaseline = "middle"; m.fillText("EN OBRA", TX + 84, y + 17); }
+  { m.fillStyle = "rgba(143,174,99,.34)"; m.fillRect(TX + TW + 6, pisoY(15), 20, 4 * PISO); const y = pisoY(13) + 5; R(m, C.crema, TX + 40, y, 152, 32); R(m, C.arc, TX + 40, y, 152, 3); R(m, C.arc, TX + 40, y + 29, 152, 3); m.drawImage(caras.happy, 0, 5, 16, 11, TX + 48, y + 9, 24, 16); m.fillStyle = "#1c1512"; m.font = "400 16px Silkscreen, monospace"; m.textBaseline = "middle"; m.fillText(tr("EN OBRA"), TX + 84, y + 17); }
   // Conos y vallas en la calle.
   for (const x of [TX - 26, TX - 14, TX + TW + 16, TX + TW + 28]) { R(m, C.arc, x + 2, SUELO - 8, 3, 3); R(m, C.crema, x + 1, SUELO - 5, 5, 2); R(m, C.arc, x, SUELO - 3, 7, 3); }
 
@@ -171,7 +172,7 @@ export async function montarObra(d) {
     pon(c1, 1 - smooth(0.08, 0.15, p), -60 * smooth(0.06, 0.16, p));
     pon(c2, smooth(0.17, 0.22, p) * (1 - smooth(0.68, 0.73, p)));
     pon(c3, quieto ? 1 : smooth(0.84, 0.95, p), 40 * (1 - smooth(0.84, 0.97, p)));
-    const n = clamp(Math.floor((SUELO - k.y) / PISO) + 1, 1, PISOS); if (n !== pisoN && k.alej < 0.2) { pisoN = n; piso.textContent = `Piso ${n}`; }
+    const n = clamp(Math.floor((SUELO - k.y) / PISO) + 1, 1, PISOS); if (n !== pisoN && k.alej < 0.2) { pisoN = n; piso.textContent = tr("Piso {0}", n); }
   }
   function bucle(now) { raf = visible ? requestAnimationFrame(bucle) : 0; const dt = ant ? Math.min(0.05, (now - ant) / 1000) : 1 / 60; ant = now; t += dt; suave += (prog - suave) * (1 - Math.exp(-10 * dt)); pintar(); }
 

@@ -32,7 +32,7 @@ function readSaved(): string | null {
   }
 }
 
-/** Idioma que fija la propia página con `<html data-idioma>`: el sitio nuevo solo existe en español. */
+/** Idioma que fija la propia página con `<html data-idioma>`: el sitio nuevo lo decide en el `<head>`, antes de pintar. */
 const fixed = typeof window === "undefined" ? "es" : document.documentElement.dataset.idioma;
 
 /** Idioma de esta carga de página. */

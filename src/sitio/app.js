@@ -4,31 +4,52 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/silkscreen";
 import "./estilos.css";
 import "./secciones.css";
+import "./carnet.css";
+import "./ruta.css";
 import "./charla.css";
 import "./os.css";
+import "./isla.css";
 import { datos, extra } from "./datos";
 import { escena3d } from "./escena3d.js";
+import { tr, traducir, ingles } from "./idioma.js";
+import { switchLang } from "@/i18n/lang";
 import { $, $$, clamp, quieto, esCelular } from "./util.js";
 import { montarCarnet } from "./carnet.js";
 import { montarObra } from "./obra.js";
 import { crearOS } from "./os.js";
 import { montarEleccion } from "./eleccion.js";
-import { montarSobre, montarRuta, montarNav } from "./camino.js";
+import { montarSobre } from "./camino.js";
+import { montarRuta } from "./ruta.js";
 import { montarTorres } from "./torres.js";
 import { montarContacto } from "./contacto.js";
+import { montarIsla } from "./isla.js";
 
 const raiz = document.documentElement, portada = $("#inicio"), lienzo = $("#escena");
+traducir(document.body);
+if (ingles) document.title = tr(document.title);
+document.documentElement.dataset.texto = "";
+/* El idioma se decide al cargar (los datos lo eligen al importarse): cambiarlo recarga en la misma sección. */
+for (const b of $$("[data-idioma]", $("#isla"))) {
+  if (ingles) { b.textContent = "ES"; b.lang = "es"; b.setAttribute("aria-label", "Leerlo en español"); }
+  b.onclick = () => switchLang(ingles ? "es" : "en", $$("main > section[id]").find((x) => x.getBoundingClientRect().bottom > innerHeight * 0.4)?.id ?? "inicio");
+}
+if (ingles) for (const a of $$("[data-resumen]")) a.href = "./summary/";
 for (const el of $$("[data-t]")) el.textContent = datos.profile[el.dataset.t] ?? "";
 $("#aLinkedin").href = datos.profile.linkedin;
 
 /* ---------- escena ---------- */
 const gpu = escena3d();
-let mundo = null, noche = true, visible = true, volando = false, tapada = false;
+let mundo = null, noche = true, visible = true, volando = false, tapada = false, cede = false;
 const zonas = { monitor: $("#zMonitor"), tablet: $("#zTablet") };
 const movil = esCelular() || matchMedia("(pointer:coarse)").matches;
-$("#pista").textContent = movil ? "Gira la escena con el dedo. Toca el monitor para entrar." : "Arrastra para girar la escena. Pulsa el monitor para entrar.";
-const ETAPA = { sprites: "Llamando a Buddy", world: "Sembrando el prado", desk: "Montando el escritorio", ready: "Encendiendo las luces" };
-const activar = () => mundo?.setActive(visible && !document.hidden && (!tapada || volando));
+$("#pista").textContent = movil ? tr("Gira la escena con el dedo. Toca el monitor para entrar.") : tr("Arrastra para girar la escena. Pulsa el monitor para entrar.");
+const ETAPA = { sprites: tr("Llamando a Buddy"), world: tr("Sembrando el prado"), desk: tr("Montando el escritorio"), ready: tr("Encendiendo las luces") };
+const activar = () => { mundo?.setActive(visible && !document.hidden && (volando || (!tapada && !cede))); mide3d(); };
+/* Cuánto tarda de verdad cada cuadro con la escena a la vista. Si el equipo va justo, la escena espera quieta el medio segundo
+   que la isla tarda en cambiar de forma: así la isla nunca va a tirones. Con un equipo holgado no se detiene nada. */
+let tardanza = 16, antes3d = 0, mide = 0;
+function mide3d() { if (mide || !mundo || !visible || cede) return; antes3d = 0; mide = requestAnimationFrame(function m(t) { if (antes3d) tardanza += (Math.min(t - antes3d, 600) - tardanza) * 0.15; antes3d = t; mide = mundo && visible && !cede && !document.hidden ? requestAnimationFrame(m) : 0; }); }
+const alMover = (v) => { const c = v && tardanza > 30; if (c !== cede) { cede = c; activar(); } };
 
 async function cargarEscena() {
   if (!gpu) return sinEscena("");
@@ -50,7 +71,7 @@ function sinEscena(aviso) {
   mundo = null; portada.dataset.lista = ""; raiz.classList.add("sin3d"); $("#pista").textContent = aviso; $("#plano").hidden = false;
   for (const el of [$("#noche"), zonas.monitor, zonas.tablet, $("#zClawd")]) el.hidden = true;
 }
-cargarEscena().catch((e) => { console.warn("escena", e); sinEscena("Este navegador no pudo abrir la escena 3D."); });
+cargarEscena().catch((e) => { console.warn("escena", e); sinEscena(tr("Este navegador no pudo abrir la escena 3D.")); });
 
 let soltar = 0;
 new IntersectionObserver(([e]) => {
@@ -176,13 +197,13 @@ for (const b of $$("[data-abrir-os]")) b.onclick = () => entrar("monitor");
 
 /* ---------- lo que hay al bajar ---------- */
 montarEleccion(datos, entrarDesde);
-montarCarnet(datos);
+const carnet = montarCarnet(datos, gpu);
 montarSobre(datos);
-montarRuta(datos);
+const ruta = montarRuta(datos, gpu);
 /* La sala de Proyectos es otra escena 3D: su código y su lienzo llegan cuando la sección se acerca. */
 const sala = $("#proyectos"), todo = { ...datos, ...extra };
 if (!gpu) sala.dataset.plana = "";
-$("#proyP").textContent = `${datos.projects.length} proyectos, cada uno con su charla. El primero ya está detrás del telón.`;
+$("#proyP").textContent = tr("{0} proyectos, cada uno con su charla. El primero ya está detrás del telón.", datos.projects.length);
 let funcion = null;
 /** Las láminas se dibujan en lienzos: esperan a sus dos letras (con tope, por si no llegan). */
 const letras = () => Promise.race([Promise.all(["800 40px 'Plus Jakarta Sans Variable'", "600 30px 'Inter Variable'"].map((f) => document.fonts.load(f))).catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
@@ -192,10 +213,10 @@ $("#telon").onclick = () => abreSala().then(() => $("#telon").click());
 new IntersectionObserver((q, o) => { if (q.at(-1).isIntersecting) abreSala().then(() => o.disconnect(), (e) => console.warn("La sala no cargó:", e)); }, { rootMargin: "120% 0px" }).observe(sala);
 const torres = montarTorres(todo, verCharla, gpu, letras);
 // `?diag=1` deja las dos escenas a mano para medirlas, como en la portada anterior.
-if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres };
+if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres, carnet, ruta, get pieza() { return pieza.prueba; }, get tardanza() { return tardanza; } };
 montarObra(datos);
 montarContacto(datos);
-montarNav();
+const pieza = montarIsla(datos, { entrar, verCharla, alMover });
 /* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
 const destino = decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
 if (cual) verCharla(cual.id);

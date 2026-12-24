@@ -1,0 +1,33 @@
+/* La trayectoria: tiquetes a lo largo de un camino que empieza de noche y llega a hoy al amanecer. */
+.ruta{--f:#0c1330}
+.rutaFija{position:sticky;top:0;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#0c1330}
+.ruta[data-plana] .rutaFija{background:linear-gradient(#1b2a47,#35507a 54%,#d58d6e 86%)}.ruta[data-plana] .paisaje,.ruta:not([data-plana]) .capaR{display:none}
+.paisaje{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.capaR{position:absolute;left:0;bottom:0;image-rendering:pixelated;will-change:transform;pointer-events:none}
+.rutaTit{position:absolute;z-index:3;left:max(5vw,22px);top:clamp(84px,12vh,120px)}.rutaTit p{margin-top:10px;font-size:18px;color:#f6f2e8}.rutaTit{text-shadow:0 1px 14px rgb(12 19 48/.5)}
+.tiquetes{--po:clamp(40px,13vh,118px);list-style:none;margin:0;padding:0;position:absolute;z-index:1;left:0;bottom:116px;height:0}
+.tiq{--corte:radial-gradient(circle 12px at calc(100% - 132px) 0,transparent 98%,#000) 0 0/100% 51% no-repeat,radial-gradient(circle 12px at calc(100% - 132px) 100%,transparent 98%,#000) 0 100%/100% 51% no-repeat;position:absolute;left:0;bottom:var(--po);width:500px;transform-origin:50% calc(100% + var(--po));will-change:transform}
+.tiq::before{content:"";position:absolute;left:50%;top:60%;bottom:calc(-1*var(--po));width:15px;margin-left:-8px;background:linear-gradient(90deg,#8a5d3f 20%,#6b4630 20% 60%,#4a2e1c 60%)}
+.tiq::after{content:"";position:absolute;inset:0;z-index:3;border-radius:18px;background:#0c1330;opacity:var(--l,0);pointer-events:none}
+.tiqP{position:relative;display:grid;grid-template-columns:1fr 132px;min-height:224px;border-radius:18px;color:#1d1a17;background:#f4efe6;box-shadow:0 1px 0 #fff inset,0 -7px 0 #ddd2bf inset}
+.tiqP,.tiq::after{-webkit-mask:var(--corte);mask:var(--corte)}
+.tiqA{padding:24px 22px 26px 26px;display:flex;flex-direction:column;border-right:2px dashed #cbbfac}.tiqA small{font-size:14.5px;color:#6b6055;font-weight:600}.tiqA h3{margin:5px 0 10px;font:800 27px/1.07 var(--disp);letter-spacing:-.035em;text-wrap:balance}.tiqA p{font-size:15.5px;line-height:1.45;color:#3f3830}
+.tiqB{padding:26px 10px 0 18px;font:800 18px/1.15 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sello{position:absolute;right:22px;bottom:22px;z-index:2;width:92px;height:92px;border-radius:50%;border:4px solid currentColor;color:#b8432a;display:grid;place-items:center;font-style:normal;transform:rotate(-14deg) scale(2.1);opacity:0;box-shadow:inset 0 0 0 4px #f4efe6,inset 0 0 0 6px currentColor}
+.sello svg{width:50px;height:auto}.sello b{font:800 25px/1 var(--disp);letter-spacing:-.03em}
+.tiq[data-v] .sello{opacity:.9;transform:rotate(-14deg);transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .1s}.tiq[data-v] .tiqP{animation:golpe .42s .12s}
+@keyframes golpe{30%{transform:translateY(6px) rotate(.9deg)}}
+.camina{position:absolute;z-index:3;left:max(6vw,20px);bottom:62px;width:104px;height:104px}.camina img{display:block;width:100%;height:100%;image-rendering:pixelated;will-change:transform}
+.camina.salta{animation:brinca .5s cubic-bezier(.3,.7,.4,1)}@keyframes brinca{35%{translate:0 -34px;scale:.94 1.07}78%{translate:0 0;scale:1.07 .92}}
+.farol{position:absolute;right:-19px;bottom:22px;width:30px;opacity:var(--farol,1);filter:drop-shadow(0 0 10px rgb(255 176 84/.9)) drop-shadow(0 0 26px rgb(255 150 60/.55));transition:right .25s}.camina[data-mira=izq] .farol{right:93px}
+@media (max-width:759px){
+ .rutaTit{top:84px}.rutaTit p{margin-top:6px;font-size:16px}
+ .tiquetes{--po:clamp(30px,8vh,70px);bottom:112px}.tiq{--corte:none;width:min(84vw,360px)}.tiqP{grid-template-columns:1fr;min-height:0}
+ .tiqA{border:0;padding:18px 18px 8px}.tiqA h3{font-size:22px}.tiqA p{font-size:14.5px}.tiqB{margin:0 18px;padding:11px 0 16px;border-top:2px dashed #cbbfac;min-height:58px;font-size:16.5px}.tiqB br{display:none}
+ .sello{right:16px;bottom:-16px;width:76px;height:76px;background:#f4efe6}.sello svg{width:40px}.sello b{font-size:21px}
+ .camina{width:84px;height:84px;bottom:56px}.farol{width:25px;right:-15px;bottom:18px}.camina[data-mira=izq] .farol{right:74px}
+}
+@media (prefers-reduced-motion:reduce){
+ .rutaFija{position:relative;height:auto;min-height:0;padding:0 0 190px}.rutaTit{position:relative;top:auto;left:auto;padding:110px max(5vw,22px) 30px}.tiquetes{position:relative;bottom:auto;height:auto;display:flex;flex-wrap:wrap;gap:28px;padding:0 max(5vw,22px)}.tiq{position:relative;bottom:auto}.tiq::before,.farol{display:none}
+ .tiq[data-v] .tiqP,.camina.salta{animation:none}
+}
