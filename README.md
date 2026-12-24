@@ -40,11 +40,14 @@ Mi portafolio personal: una web *one-page* con la paleta de Anthropic, estética
 
 ## El sitio (`src/sitio`)
 
-La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, al pulsar una pantalla, la cámara entra en **Eidan OS**. Justo debajo se elige cómo seguir: abrir Eidan OS o continuar bajando. La información es la misma.
+La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, al pulsar una pantalla, la cámara entra en **Eidan OS**. Justo debajo se elige cómo seguir: abrir Eidan OS o continuar bajando. La información es la misma, en español o en inglés (botón EN o `?lang=en`).
 
 - **Eidan OS:** ventanas, Dock, Launchpad y terminal con física de muelles; en el celular, pantalla de inicio y gestos.
-- **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica.
-- **Cómo trabajo y trayectoria:** un mazo de cartas y un camino con tiquetes por el que Buddy avanza al bajar.
+- **La isla:** la cápsula de arriba dice en qué sección vas y ofrece lo que ahí sirve, es el mando de las charlas y se abre con las secciones, los accesos y los 14 proyectos.
+- **Resumen rápido:** [una página aparte](https://eidan210.github.io/portafolio-junior/resumen/), sin 3D, con lo que mira primero quien contrata ([en inglés](https://eidan210.github.io/portafolio-junior/summary/)).
+- **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica. Detrás, el nombre con los bordes encendidos (un shader de WebGL2).
+- **Cómo trabajo:** un mazo de cartas.
+- **Trayectoria:** Buddy camina de noche con un farol, el año de cada paso sale por detrás de las montañas y amanece al llegar a hoy.
 - **Stack:** una maqueta 3D con una torre por herramienta y un cubo por cada proyecto que la usa; al tocarla cuenta para qué la uso y lleva a sus charlas.
 - **Proyectos:** una sala de cine en 3D donde 14 Buddies, cada uno con su ropa y su manera de entrar, dan la charla de su proyecto con láminas, subtítulos y voz opcional. Cada una arranca con un 3, 2, 1. CampusControl abre como estreno, y cada proyecto conserva su caso de estudio.
 - **Contacto:** una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
@@ -56,14 +59,18 @@ Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El co
 | `index.html` · `src/sitio/app.js` | Página y arranque: escena, vuelo a Eidan OS y secciones |
 | `mundo.ts` | Diorama de `src/scene` con giro, entrada y encuadre propio para celular |
 | `os.js` · `os.css` | Eidan OS |
-| `eleccion.js` · `carnet.js` · `camino.js` · `obra.js` · `contacto.js` | Una sección cada uno |
+| `eleccion.js` · `carnet.js` · `camino.js` · `ruta.js` · `obra.js` · `contacto.js` | Una sección cada uno |
+| `nombre.js` · `paisaje.js` | Los shaders del nombre tras el carnet y del paisaje de la trayectoria |
+| `isla.js` · `pieza.js` | La isla: qué enseña y cómo se mueve |
+| `idioma.js` · `ingles.js` · `guiones-en.js` | Inglés de lo que escribe el propio sitio; el contenido lo pone `src/data` |
+| `resumen/` · `summary/` · `resumen.js` | El resumen rápido, una página por idioma |
 | `torres.js` · `maqueta.js` | Stack: lista, visor y filtros; la maqueta 3D |
 | `funcion.js` · `cine.js` · `estreno.js` · `laminas.js` · `guiones.js` | Proyectos: la charla, la sala 3D, el estreno, lo que se proyecta y lo que se dice |
 | `buddy.js` · `ropa.js` · `andares.js` · `sonido.js` | Buddy en 3D, su vestuario, sus andares y el sonido de la sala |
 | `charla.css` | Estilos de Stack y Proyectos |
 | `datos.ts` | Une `src/data` con lo que pinta el sitio |
 
-**Versión anterior:** sigue publicada completa en [`clasico/`](https://eidan210.github.io/portafolio-junior/clasico/), en español e inglés, con las terminales en vivo, los temas y la ruta de Buddy. Se abre desde el pie del sitio. Los enlaces compartidos con `?lang=en` o `?escritorio=1` la abren solos. Lo que sigue en este README, capturas incluidas, la describe a ella.
+**Versión anterior:** sigue publicada completa en [`clasico/`](https://eidan210.github.io/portafolio-junior/clasico/), en español e inglés, con las terminales en vivo, los temas y la ruta de Buddy. Se abre desde el pie del sitio. Los enlaces compartidos con `?escritorio=1`, `?escena=` o `?deco=` la abren solos. Lo que sigue en este README, capturas incluidas, la describe a ella.
 
 ## El problema
 

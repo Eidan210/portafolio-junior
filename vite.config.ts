@@ -20,11 +20,14 @@ function preloadFonts(patterns: readonly RegExp[]): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(_html, ctx) {
+        // Las páginas que viven en una carpeta (clasico/, resumen/, summary/) suben un nivel para llegar a los archivos.
+        const raiz = "../".repeat(ctx.path.split("/").length - 2) || "./";
+        const quieren = /^\/(resumen|summary)\//.test(ctx.path) ? patterns.filter((p) => !p.source.startsWith("silkscreen")) : patterns;
         return Object.keys(ctx.bundle ?? {})
-          .filter((file) => patterns.some((p) => p.test(file)))
+          .filter((file) => quieren.some((p) => p.test(file)))
           .map((file) => ({
             tag: "link",
-            attrs: { rel: "preload", as: "font", type: "font/woff2", href: `./${file}`, crossorigin: "" },
+            attrs: { rel: "preload", as: "font", type: "font/woff2", href: `${raiz}${file}`, crossorigin: "" },
             injectTo: "head" as const,
           }));
       },
@@ -106,6 +109,9 @@ export default defineConfig({
       input: {
         sitio: fileURLToPath(new URL("./index.html", import.meta.url)),
         clasico: fileURLToPath(new URL("./clasico/index.html", import.meta.url)),
+        // El resumen rápido, una página por idioma.
+        resumen: fileURLToPath(new URL("./resumen/index.html", import.meta.url)),
+        summary: fileURLToPath(new URL("./summary/index.html", import.meta.url)),
       },
     },
   },

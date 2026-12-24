@@ -1,16 +1,17 @@
 // La isla: una sola cápsula que cambia de forma. Arriba es el menú; al bajar dice dónde estás y ofrece lo que ahí sirve;
 // en una charla es su mando; al tocarla se abre con secciones, accesos y los proyectos; y si copias el correo, avisa ella.
 import { $, $$, clamp, muelle, quieto, esc } from "./util.js";
+import { tr } from "./idioma.js";
 import { crearPieza } from "./pieza.js";
 import { COL, cara } from "./laminas.js";
 
 /** Cada sección: su nombre, la cara de Buddy y la acción que más sirve estando ahí. */
 const LUGAR = {
-  inicio: ["Eidan Cuadros", "clawd", "os"], elige: ["Elige cómo verlo", "clawd-thinking", "os"], carnet: ["Carnet", "clawd-happy", "cv"],
-  sobre: ["Cómo trabajo", "clawd-looking-right", "escribe"], trayectoria: ["Trayectoria", "clawd-looking-right", "linkedin"], stack: ["Stack", "clawd-coding", "charlas"],
-  proyectos: ["Proyectos", "clawd-sunglasses", "telon"], proyecto: ["En obra", "clawd-exclamation-mark", "escribe"], contacto: ["Contacto", "clawd-in-love", "correo"],
+  inicio: ["Eidan Cuadros", "clawd", "os"], elige: [tr("Elige cómo verlo"), "clawd-thinking", "os"], carnet: [tr("Carnet"), "clawd-happy", "cv"],
+  sobre: [tr("Cómo trabajo"), "clawd-looking-right", "escribe"], trayectoria: [tr("Trayectoria"), "clawd-looking-right", "linkedin"], stack: ["Stack", "clawd-coding", "charlas"],
+  proyectos: [tr("Proyectos"), "clawd-sunglasses", "telon"], proyecto: [tr("En obra"), "clawd-exclamation-mark", "escribe"], contacto: [tr("Contacto"), "clawd-in-love", "correo"],
 };
-const ACCION = { os: ["button", "Eidan OS"], cv: ["cv", "Ver CV"], escribe: ["#contacto", "Escríbeme"], linkedin: ["linkedin", "LinkedIn"], charlas: ["#proyectos", "Ver las charlas"], telon: ["button", "Abrir el telón"], vuelve: ["button", "Volver a la charla"], correo: ["button", "Copiar correo"] };
+const ACCION = { os: ["button", "Eidan OS"], cv: ["cv", tr("Ver CV")], escribe: ["#contacto", tr("Escríbeme")], linkedin: ["linkedin", "LinkedIn"], charlas: ["#proyectos", tr("Ver las charlas")], telon: ["button", tr("Abrir el telón")], vuelve: ["button", tr("Volver a la charla")], correo: ["button", tr("Copiar correo")] };
 
 let recibe = () => {}, pideHilo = () => {};
 /** Lo que la sala de Proyectos le cuenta a la isla: quién habla (o null) y cuánto lleva la charla. */
@@ -67,7 +68,7 @@ export function montarIsla(d, { entrar, verCharla, alMover = () => {} }) {
 
   /* ---- avisos: la isla lo dice y vuelve a lo suyo ---- */
   function di(txt) { cierra(); clearTimeout(tAviso); $("#aT").textContent = $("#aT").dataset.v = txt; $("#avisoI").textContent = txt; aviso = true; ponForma(); pieza.golpe(-1.4); tAviso = setTimeout(() => { aviso = false; $("#avisoI").textContent = ""; ponForma(); }, 2400); }
-  const correo = async () => di((await copia(d.profile.email)) ? "Correo copiado" : d.profile.email);
+  const correo = async () => di((await copia(d.profile.email)) ? tr("Correo copiado") : d.profile.email);
 
   /* ---- dónde estás ---- */
   const cv = $(".pAcc .fuerte", panel).getAttribute("href");
@@ -77,7 +78,7 @@ export function montarIsla(d, { entrar, verCharla, alMover = () => {} }) {
     if (id === "os") v.firstChild.onclick = () => entrar("monitor"); if (id === "correo") v.firstChild.onclick = correo; if (id === "telon" || id === "vuelve") v.firstChild.onclick = () => $("#telon").click();
   }
   function ponLugar(id) {
-    if (!LUGAR[id]) return; const cambia = id !== lugar; lugar = id; const [t, img] = LUGAR[id]; pieza.texto($("#vT"), t, dir); $("#vImg").src = `clawd/${img}.png`; ponAccion();
+    if (!LUGAR[id]) return; const cambia = id !== lugar; lugar = id; $("#idiomaV").hidden = id !== "inicio"; const [t, img] = LUGAR[id]; pieza.texto($("#vT"), t, dir); $("#vImg").src = `clawd/${img}.png`; ponAccion();
     for (const a of $$(".saltos a,.pSec a", isla)) { const si = a.hash === "#" + id; if (si) { a.setAttribute("aria-current", "true"); a.dataset.visto = ""; } else a.removeAttribute("aria-current"); }
     ponForma(); if (cambia && forma === "viva") pieza.golpe(0.8);
   }
@@ -90,7 +91,7 @@ export function montarIsla(d, { entrar, verCharla, alMover = () => {} }) {
     sala = e; if (e) {
       // Mientras la presentación recorre a todos, los nombres pasan de golpe; cuando hay uno elegido, entra con su salto.
       const T = $("#cT"), ya = performance.now(), veloz = ya - tTitulo < 220; if (T.textContent !== e.titulo) { tTitulo = ya; if (veloz || forma !== "charla") T.textContent = T.dataset.v = e.titulo; else pieza.texto(T, e.titulo); }
-      if (forma === "charla") { if (pieza.texto($("#cS"), e.dice) && e.dice === "Que pase") pieza.golpe(1.2); } else $("#cS").textContent = e.dice; isla.style.setProperty("--c", e.color); rostros.charla.toggleAttribute("data-cambia", e.cambia);
+      if (forma === "charla") { if (pieza.texto($("#cS"), e.dice) && e.dice === tr("Que pase")) pieza.golpe(1.2); } else $("#cS").textContent = e.dice; isla.style.setProperty("--c", e.color); rostros.charla.toggleAttribute("data-cambia", e.cambia);
       if (e.i !== cual) { cual = e.i; const q = $("#cImg"); if (e.cara) { const c = document.createElement("canvas"); c.width = c.height = 96; c.getContext("2d").drawImage(e.cara, 0, 0, 96, 96); q.replaceChildren(c); } else q.innerHTML = `<img src="clawd/${e.img}.png" alt="">`; [...$("#pFila").children].forEach((b, i) => b.toggleAttribute("data-habla", i === e.i)); }
     } else { cual = -1; for (const b of $("#pFila").children) b.removeAttribute("data-habla"); }
     ponAccion(); ponForma();

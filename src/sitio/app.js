@@ -12,6 +12,7 @@ import "./isla.css";
 import { datos, extra } from "./datos";
 import { escena3d } from "./escena3d.js";
 import { tr, traducir, ingles } from "./idioma.js";
+import { switchLang } from "@/i18n/lang";
 import { $, $$, clamp, quieto, esCelular } from "./util.js";
 import { montarCarnet } from "./carnet.js";
 import { montarObra } from "./obra.js";
@@ -28,9 +29,11 @@ traducir(document.body);
 if (ingles) document.title = tr(document.title);
 document.documentElement.dataset.texto = "";
 /* El idioma se decide al cargar (los datos lo eligen al importarse): cambiarlo recarga en la misma sección. */
-const otro = $("#idioma");
-if (ingles) { otro.textContent = "ES"; otro.lang = "es"; otro.setAttribute("aria-label", "Leerlo en español"); }
-otro.onclick = () => { const aqui = $$("main > section[id]").find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4)?.id ?? "inicio"; window.cambiaIdioma(ingles ? "es" : "en", aqui); };
+for (const b of $$("[data-idioma]", $("#isla"))) {
+  if (ingles) { b.textContent = "ES"; b.lang = "es"; b.setAttribute("aria-label", "Leerlo en español"); }
+  b.onclick = () => switchLang(ingles ? "es" : "en", $$("main > section[id]").find((x) => x.getBoundingClientRect().bottom > innerHeight * 0.4)?.id ?? "inicio");
+}
+if (ingles) for (const a of $$("[data-resumen]")) a.href = "./summary/";
 for (const el of $$("[data-t]")) el.textContent = datos.profile[el.dataset.t] ?? "";
 $("#aLinkedin").href = datos.profile.linkedin;
 
@@ -215,7 +218,7 @@ montarObra(datos);
 montarContacto(datos);
 const pieza = montarIsla(datos, { entrar, verCharla, alMover });
 /* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
-const destino = window.destinoInicial ?? decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
+const destino = decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
 if (cual) verCharla(cual.id);
 else if (destino === "eidan-os") entrar();
 else if (destino) document.getElementById(destino === "sobre-mi" ? "carnet" : destino)?.scrollIntoView({ behavior: "instant" });

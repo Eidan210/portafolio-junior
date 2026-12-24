@@ -97,7 +97,7 @@ h1,h2,h3,p,dl,dd{margin:0}
  .noche{top:76px;right:14px}
  .ficha{left:22px;right:66px;top:80px;transform:none;width:auto}
  .ficha h1{font-size:clamp(30px,9.4vw,40px)}.nombre{margin-top:8px;font-size:16px}.lema{margin-top:8px;font-size:14.5px}.disp{font-size:12.5px}
- .ficha .botones{margin-top:14px;flex-wrap:nowrap}.b1,.b2{min-height:44px;padding:0 17px;font-size:14.5px;white-space:nowrap}
+ .ficha .botones{gap:8px;margin-top:14px;width:calc(100vw - 48px);max-width:none}.b1,.b2{min-height:44px;padding:0 17px;font-size:14.5px;white-space:nowrap}
  .pista{left:22px;right:22px;bottom:70px;text-align:center;text-shadow:0 1px 8px #000}
  .zona{width:26vw;height:12vh}
  .carnet{height:auto;max-height:none;padding:0 22px 40px;display:flex;flex-direction:column}
@@ -110,6 +110,4 @@ h1,h2,h3,p,dl,dd{margin:0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}.obra{height:100vh}}
 
-/* Botón de idioma: muestra al que se cambia. */
-.isla nav .idioma{width:44px;padding:0;background:rgb(250 249 245/.12);color:#fff}.isla nav .idioma:hover{background:rgb(250 249 245/.22);color:#fff}
 @media (max-width:430px){.marca b span{display:none}}

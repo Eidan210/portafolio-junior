@@ -49,7 +49,7 @@ export async function montarFuncion(d, gpu) {
   dlg.addEventListener("close", () => { document.documentElement.style.overflow = ""; vozFin = true; }); dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
   /** Le cuenta a la isla quién está en escena; `luz` es el que alumbra la presentación mientras se elige. */
-  const cuentaIsla = (luz) => { const i = luz ?? act; enIsla.charla(!dentro ? null : { sala: "funcion" in document.documentElement.dataset, lista: listo, i, titulo: P[i].title, dice: !listo ? "Ya casi" : luz !== undefined ? "¿Quién sigue?" : "cambia" in fija.dataset ? "Que pase" : L[b]?.n ?? "", cambia: !listo || "cambia" in fija.dataset, color: COL[i % COL.length], cara: retratos[i] ?? null, img: cara(P[i]) }); };
+  const cuentaIsla = (luz) => { const i = luz ?? act; enIsla.charla(!dentro ? null : { sala: "funcion" in document.documentElement.dataset, lista: listo, i, titulo: P[i].title, dice: !listo ? tr("Ya casi") : luz !== undefined ? tr("¿Quién sigue?") : "cambia" in fija.dataset ? tr("Que pase") : L[b]?.n ?? "", cambia: !listo || "cambia" in fija.dataset, color: COL[i % COL.length], cara: retratos[i] ?? null, img: cara(P[i]) }); };
 
   /* ---- el guion de una charla: título, gancho, qué es, una cifra, cierre y quién sigue ---- */
   function charla(i) {

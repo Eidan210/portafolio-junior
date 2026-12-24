@@ -16,5 +16,5 @@ export function traducir(raiz) {
   if (!ingles) return;
   const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.data.trim(); if (t && EN[t]) n.data = n.data.replace(t, () => EN[t]); }
-  for (const el of raiz.querySelectorAll("[aria-label],[alt]")) for (const at of ["aria-label", "alt"]) { const t = el.getAttribute(at); if (t && EN[t]) el.setAttribute(at, EN[t]); }
+  for (const el of raiz.querySelectorAll("[aria-label],[alt],[title]")) for (const at of ["aria-label", "alt", "title"]) { const t = el.getAttribute(at); if (t && EN[t]) el.setAttribute(at, EN[t]); }
 }

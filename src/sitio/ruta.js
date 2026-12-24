@@ -1,11 +1,12 @@
 // La trayectoria: Buddy camina de noche con un farol, el año de cada paso sale por detrás de las montañas y al llegar a hoy amanece.
 import { $, $$, clamp, smooth, quieto, esCelular, esc } from "./util.js";
 import { crearPaisaje } from "./paisaje.js";
+import { tr } from "./idioma.js";
 
 export function montarRuta(d, gpu = false) {
   const sec = $("#trayectoria"), fija = $("#rutaFija"), ol = $("#tiquetes"), buddy = $("#camina"), img = $("#caminaB"), tit = $(".rutaTit"), pasos = [...d.timeline].reverse(), N = pasos.length;
-  const ANTES = /Mar 2027/, hoy = (p) => ANTES.test(p), anios = pasos.map((t) => (hoy(t.period) ? "Hoy" : t.period.match(/\d{4}/)?.[0] ?? ""));
-  ol.innerHTML = pasos.map((t) => `<li class="tiq"><div class="tiqP"><div class="tiqA"><small>${esc(t.org.replace(" · ", ", "))}</small><h3>${esc(t.title)}</h3><p>${esc(t.detail)}</p></div><div class="tiqB"><span>${t.period.split(" — ").map(esc).join(" <br>a ")}</span></div></div><i class="sello" aria-hidden="true">${hoy(t.period) ? "<b>Hoy</b>" : `<svg viewBox="0 0 16 11" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h12v4h2v2h-2v3h-1v2h-1V9h-1v2h-1V9H6v2H5V9H4v2H3V9H2V6H0V4h2zM4 2v2h1V2zM11 2v2h1V2z" fill-rule="evenodd"/></svg>`}</i></li>`).join("");
+  const ANTES = /Mar 2027/, hoy = (p) => ANTES.test(p), anios = pasos.map((t) => (hoy(t.period) ? tr("Hoy") : t.period.match(/\d{4}/)?.[0] ?? ""));
+  ol.innerHTML = pasos.map((t) => `<li class="tiq"><div class="tiqP"><div class="tiqA"><small>${esc(t.org.replace(" · ", ", "))}</small><h3>${esc(t.title)}</h3><p>${esc(t.detail)}</p></div><div class="tiqB"><span>${t.period.split(" — ").map(esc).join(` <br>${tr("a")} `)}</span></div></div><i class="sello" aria-hidden="true">${hoy(t.period) ? `<b>${tr("Hoy")}</b>` : `<svg viewBox="0 0 16 11" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h12v4h2v2h-2v3h-1v2h-1V9h-1v2h-1V9H6v2H5V9H4v2H3V9H2V6H0V4h2zM4 2v2h1V2zM11 2v2h1V2z" fill-rule="evenodd"/></svg>`}</i></li>`).join("");
   const tiqs = $$(".tiq", ol), lienzo = $("#paisaje"), paisaje = gpu ? crearPaisaje(lienzo) : null; sec.toggleAttribute("data-plana", !paisaje);
   if (quieto) tiqs.forEach((t) => { t.dataset.v = ""; });
   const capas = paisaje ? [] : [["#rMontes", 5, 74, 0.14], ["#rArboles", 5, 40, 0.42], ["#rPiso", 4, 29, 1]].map(([s, k, h, v]) => ({ cv: $(s), k, h, v }));
