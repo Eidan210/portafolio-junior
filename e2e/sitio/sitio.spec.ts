@@ -121,8 +121,8 @@ test("la carta valida, se guarda en el sobre y queda lista para enviarla", async
 test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await page.goto("./#proyecto-examenes");
   await expect(page.locator("#infoP h3")).toContainText("Ex");
-  await page.goto("./?escritorio=1");
-  await expect(page).toHaveURL(/\/clasico\/\?escritorio=1$/);
+  await page.goto("./?deco=halloween");
+  await expect(page).toHaveURL(/\/clasico\/\?deco=halloween$/);
   await expect(page.locator("#proyectos")).toBeAttached();
 });
 
@@ -142,7 +142,11 @@ test("con ?lang=en todo el sitio sale en inglés y el botón vuelve al español 
   await expect(page).toHaveTitle("Eidan Carreño — Software Developer");
   await expect(page.locator("#rutaT")).toHaveText("Background");
   await expect(page.locator("#tiquetes .sello").last()).toHaveText("Now");
+  // La sala se monta al acercarse a ella.
+  await page.evaluate(() => document.querySelector("#proyectos")!.scrollIntoView({ behavior: "instant" }));
   await expect(page.locator("#cuentaP")).toHaveText("1 of 14");
+  await page.evaluate(() => document.querySelector("#trayectoria")!.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator("#vT")).toHaveText("Background");
   // Lo que se ve no deja textos en español a medias.
   const texto = await page.evaluate(() => document.body.innerText);
   expect(texto).not.toMatch(/Trayectoria|Cómo trabajo|Escríbeme|Ver CV|Resumen rápido|Hoy\b/);
