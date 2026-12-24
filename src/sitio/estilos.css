@@ -15,12 +15,8 @@ h1,h2,h3,p,dl,dd{margin:0}
 .b2{background:rgb(250 249 245/.12)}.b2:hover{background:rgb(250 249 245/.2)}
 .b1:active,.b2:active{transform:scale(.95)}
 
-/* ---- isla ---- */
-.isla{position:fixed;z-index:40;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:26px;height:52px;padding:0 10px 0 8px;border-radius:26px;background:#000;box-shadow:0 10px 30px -10px rgb(0 0 0/.7);white-space:nowrap}
 .marca{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--disp)}
 .marca img{image-rendering:pixelated;margin-top:-6px}.marca i{font:400 11px var(--px);color:var(--arcilla2)}
-.isla nav{display:flex;gap:4px}.isla nav>*{display:grid;place-items:center;height:36px;padding:0 13px;border-radius:18px;font-size:14px;font-weight:500;color:var(--arena);text-decoration:none}
-.isla nav>*:hover{background:rgb(250 249 245/.1);color:#fff}.isla nav button{background:var(--arcilla);color:#1c0f09;font-weight:600}.isla nav button:hover{background:var(--arcilla2);color:#1c0f09}
 
 /* ---- portada ---- */
 .portada{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0d1530;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -99,7 +95,6 @@ h1,h2,h3,p,dl,dd{margin:0}
 @media (min-width:760px) and (max-width:1180px){.portada:not([data-dia])::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(64% 58% at 14% 49%,rgb(9 13 28/.9),rgb(9 13 28/.66) 52%,transparent 80%)}.portada[data-vuela]::before{opacity:0}}
 @media (max-width:759px){
  .portada[data-dia]::after{background:linear-gradient(rgb(226 236 208/.85),rgb(226 236 208/.6) 34%,transparent 52%)}
- .isla{gap:8px;left:12px;right:12px;transform:none;justify-content:space-between}.marca i,.isla nav a{display:none}.isla nav{flex:none}
  .noche{top:76px;right:14px}
  .ficha{left:22px;right:66px;top:80px;transform:none;width:auto}
  .ficha h1{font-size:clamp(30px,9.4vw,40px)}.nombre{margin-top:8px;font-size:16px}.lema{margin-top:8px;font-size:14.5px}.disp{font-size:12.5px}

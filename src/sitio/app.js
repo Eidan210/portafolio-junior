@@ -6,6 +6,7 @@ import "./estilos.css";
 import "./secciones.css";
 import "./charla.css";
 import "./os.css";
+import "./isla.css";
 import { datos, extra } from "./datos";
 import { escena3d } from "./escena3d.js";
 import { $, $$, clamp, quieto, esCelular } from "./util.js";
@@ -13,9 +14,10 @@ import { montarCarnet } from "./carnet.js";
 import { montarObra } from "./obra.js";
 import { crearOS } from "./os.js";
 import { montarEleccion } from "./eleccion.js";
-import { montarSobre, montarRuta, montarNav } from "./camino.js";
+import { montarSobre, montarRuta } from "./camino.js";
 import { montarTorres } from "./torres.js";
 import { montarContacto } from "./contacto.js";
+import { montarIsla } from "./isla.js";
 
 const raiz = document.documentElement, portada = $("#inicio"), lienzo = $("#escena");
 for (const el of $$("[data-t]")) el.textContent = datos.profile[el.dataset.t] ?? "";
@@ -195,7 +197,7 @@ const torres = montarTorres(todo, verCharla, gpu, letras);
 if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres };
 montarObra(datos);
 montarContacto(datos);
-montarNav();
+montarIsla(datos, { entrar, verCharla });
 /* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
 const destino = decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
 if (cual) verCharla(cual.id);

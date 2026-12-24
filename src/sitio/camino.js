@@ -1,4 +1,4 @@
-// Cómo trabajo (texto que se ilumina al leer y un mazo de cartas), la trayectoria (tiquetes a lo largo de un camino) y la navegación.
+// Cómo trabajo (texto que se ilumina al leer y un mazo de cartas) y la trayectoria (tiquetes a lo largo de un camino).
 import { $, $$, clamp, muelle, quieto, esCelular, esc } from "./util.js";
 
 export function montarSobre(d) {
@@ -74,11 +74,4 @@ export function montarRuta(d) {
     buddy.style.transform = `translate3d(0,${(-Math.abs(Math.sin(x / 34)) * 13).toFixed(1)}px,0) rotate(${(Math.sin(x / 34) * 4).toFixed(1)}deg)`;
   }
   medir(); new ResizeObserver(medir).observe(sec); addEventListener("scroll", mover, { passive: true });
-}
-
-export function montarNav() {
-  const s = $("#saltos"), m = $("#menu"), as = $$("a", s), ab = (v) => { s.toggleAttribute("data-ab", v); m.setAttribute("aria-expanded", v); };
-  m.onclick = () => ab(!s.hasAttribute("data-ab")); s.onclick = () => ab(false); addEventListener("keydown", (e) => e.key === "Escape" && ab(false)); addEventListener("pointerdown", (e) => { if (!e.target.closest(".isla")) ab(false); });
-  const io = new IntersectionObserver((es) => { for (const e of es) { const a = as.find((x) => x.hash === "#" + e.target.id); if (a) e.isIntersecting ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); } }, { rootMargin: "-45% 0px -54% 0px" });
-  for (const a of as) io.observe($(a.hash));
 }
