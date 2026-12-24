@@ -1,0 +1,7 @@
+pc-en-sin3d ancho de más: 0
+pc-en-sin3d cuenta: 3 2 1
+cel-es-sin3d ancho de más: 0
+cel-es-sin3d cuenta: 2 1
+pc-es ancho de más: 0
+cel-en ancho de más: 0
+pie lleva a https://eidan210.github.io/portafolio-junior/clasico/
