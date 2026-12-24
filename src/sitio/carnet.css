@@ -1,0 +1,22 @@
+/* El carnet: arriba, su nombre en letras gigantes con la luz detrás del carnet; abajo, sobre el piso en penumbra, el texto y las cifras. */
+.carnet{position:relative;height:max(100svh,730px);max-height:1080px;overflow:hidden;background:var(--tinta)}
+.eclipse{position:absolute;left:0;top:0;display:block;pointer-events:none}
+.carnet h2{font:800 clamp(38px,3.7vw,62px)/1.02 var(--disp);letter-spacing:-.035em}
+.cuelga,.cuelga *{user-select:none;-webkit-user-select:none}
+.carnetPista{color:var(--arena)}
+.datos div{display:grid;align-content:start}.datos b{white-space:nowrap;font:800 clamp(36px,3vw,54px)/1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.datos span{margin-top:5px;max-width:8rem;font-size:15px;line-height:1.4;color:var(--arena);text-wrap:balance}
+.girar{min-height:44px;padding:0 18px;border-radius:22px;background:rgb(250 249 245/.12);font-size:14px;font-weight:600;transition:background-color .2s}.girar:hover{background:rgb(250 249 245/.22)}
+@media (min-width:1000px){
+ .carnet h2{position:absolute;left:max(4.4vw,24px);bottom:clamp(76px,10.5vh,112px)}
+ .carnetPista{position:absolute;left:max(4.4vw,24px);bottom:clamp(38px,6vh,68px)}
+ .datos{position:absolute;right:max(4.4vw,24px);bottom:clamp(38px,6vh,68px);left:calc(50% + 175px + 3.2vw);display:grid;grid-template-columns:1fr 1fr;gap:20px 26px}
+ .girar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%)}
+}
+@media (min-width:1500px){.datos{grid-template-columns:auto auto minmax(154px,auto) auto;justify-content:space-between;gap:20px}}
+@media (max-width:999px){
+ .carnet{height:auto;max-height:none;padding:0 max(22px,calc(50% - 300px)) 44px;display:flex;flex-direction:column}
+ .carnet :is(h2,.carnetPista,.datos,.girar){position:relative}
+ .carnet h2{order:1;font-size:36px;margin-top:var(--escena,calc(min(78vw,350px)*1.5 + 330px))}.carnet h2 br{display:none}.carnetPista{order:2;margin-top:8px}
+ .datos{order:3;display:grid;grid-template-columns:1fr 1fr;gap:24px 18px;margin-top:28px}.datos b{font-size:40px}
+ .girar{order:4;margin-top:28px;align-self:start}
+}

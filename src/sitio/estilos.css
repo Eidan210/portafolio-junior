@@ -53,13 +53,7 @@ h1,h2,h3,p,dl,dd{margin:0}
 .sin3d #escena{background:radial-gradient(60% 50% at 70% 60%,#2d3a2c,#0d1530)}
 
 /* ---- carnet ---- */
-.carnet{position:relative;height:max(100svh,820px);max-height:1080px;overflow:hidden;background:radial-gradient(52% 46% at 50% 48%,#3b2720 0,#231b18 46%,var(--tinta) 100%)}
-.gigante{position:absolute;inset:0;display:grid;place-items:center;font:800 min(31vw,54vh)/.8 var(--disp);letter-spacing:-.07em;color:#d97757;opacity:.16;user-select:none;-webkit-user-select:none;pointer-events:none}
 .cinta{position:absolute;inset:0;pointer-events:none}.cinta canvas{position:absolute;left:0;top:0}
-.carnet h2{position:absolute;left:max(6vw,24px);top:18%;font:800 clamp(34px,4.4vw,64px)/1.02 var(--disp);letter-spacing:-.03em}
-.carnetPista{position:absolute;left:max(6vw,24px);top:calc(18% + clamp(84px,10.5vw,150px));max-width:17rem;color:var(--arena)}
-.datos{position:absolute;right:max(6vw,24px);top:18%;width:min(17rem,24vw);display:grid;gap:26px}
-.datos div{display:grid}.datos b{font:800 clamp(38px,4vw,58px)/1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.datos span{margin-top:4px;font-size:15px;color:var(--arena)}
 .cuelga{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);--cw:min(350px,78vw);--ch:calc(var(--cw)*1.5);perspective:1300px;touch-action:pan-y;cursor:grab;will-change:transform;visibility:hidden}
 .cuelga[data-listo]{visibility:visible}.cuelga[data-coge]{cursor:grabbing}
 .tarjeta{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
@@ -79,7 +73,6 @@ h1,h2,h3,p,dl,dd{margin:0}
 .dorso dl{flex:1;display:grid;align-content:space-evenly;margin-top:6px}.dorso dl div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:calc(var(--cw)*.042);border-bottom:1px solid rgb(28 15 9/.22);padding-bottom:5px}.dorso dd{font-weight:700;text-align:right}
 .enlaces{display:flex;gap:8px;margin-top:12px}.enlaces a{flex:1;display:grid;place-items:center;height:44px;border-radius:12px;background:#1c0f09;color:#ffe9df;font-weight:600;font-size:14px;text-decoration:none}
 .brillo{overflow:hidden;pointer-events:none;transform:translateZ(4px)}.brillo i{position:absolute;inset:-60%;background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.05) 44%,rgb(255 214 190/.34) 50%,rgb(180 220 255/.16) 54%,transparent 60%);will-change:transform}
-.girar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:22px;background:rgb(250 249 245/.1);font-size:14px;font-weight:600}.girar:hover{background:rgb(250 249 245/.18)}
 
 /* ---- obra ---- */
 .obra{position:relative;height:520vh;background:#0b1026}
@@ -106,11 +99,6 @@ h1,h2,h3,p,dl,dd{margin:0}
  .ficha .botones{margin-top:14px;flex-wrap:nowrap}.b1,.b2{min-height:44px;padding:0 17px;font-size:14.5px;white-space:nowrap}
  .pista{left:22px;right:22px;bottom:70px;text-align:center;text-shadow:0 1px 8px #000}
  .zona{width:26vw;height:12vh}
- .carnet{height:auto;max-height:none;padding:0 22px 40px;display:flex;flex-direction:column}
- .carnet h2{position:static;order:1;font-size:36px;margin-top:calc(min(78vw,350px)*1.5 + 190px)}.carnet h2 br{display:none}.carnetPista{position:static;order:2;margin-top:8px}
- .datos{position:static;order:3;width:auto;grid-template-columns:1fr 1fr;gap:22px 18px;margin-top:28px}.datos b{font-size:40px}
- .girar{position:static;order:4;transform:none;margin-top:28px;align-self:start}
- .gigante{inset:0 0 auto;height:calc(min(78vw,350px)*1.5 + 220px);font-size:46vw;writing-mode:vertical-rl;letter-spacing:-.05em;line-height:.8}
  .c1,.c2{top:92px}.c3{top:88px;translate:none;width:auto;right:22px}.c3 h2{font-size:clamp(38px,11.4vw,54px)}.c3 p{font-size:16px;margin-top:12px}
  .obra{height:460vh}
  #bCel{display:none}

@@ -4,6 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource/silkscreen";
 import "./estilos.css";
 import "./secciones.css";
+import "./carnet.css";
 import "./charla.css";
 import "./os.css";
 import { datos, extra } from "./datos";
@@ -176,7 +177,7 @@ for (const b of $$("[data-abrir-os]")) b.onclick = () => entrar("monitor");
 
 /* ---------- lo que hay al bajar ---------- */
 montarEleccion(datos, entrarDesde);
-montarCarnet(datos);
+const carnet = montarCarnet(datos, gpu);
 montarSobre(datos);
 montarRuta(datos);
 /* La sala de Proyectos es otra escena 3D: su código y su lienzo llegan cuando la sección se acerca. */
@@ -192,7 +193,7 @@ $("#telon").onclick = () => abreSala().then(() => $("#telon").click());
 new IntersectionObserver((q, o) => { if (q.at(-1).isIntersecting) abreSala().then(() => o.disconnect(), (e) => console.warn("La sala no cargó:", e)); }, { rootMargin: "120% 0px" }).observe(sala);
 const torres = montarTorres(todo, verCharla, gpu, letras);
 // `?diag=1` deja las dos escenas a mano para medirlas, como en la portada anterior.
-if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres };
+if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres, carnet };
 montarObra(datos);
 montarContacto(datos);
 montarNav();
