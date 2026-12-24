@@ -1,0 +1,99 @@
+/* La isla: una cápsula negra y opaca que cambia de forma con un muelle. Cada cara ya tiene su tamaño final; la cápsula
+   crece o se encoge hasta él, así el texto nunca se reacomoda a mitad de camino. */
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.isla{--c:var(--arcilla);position:fixed;z-index:40;top:12px;left:0;right:0;margin-inline:auto;width:320px;height:52px;transform-origin:50% 0}
+.islaC{position:absolute;inset:0;overflow:hidden;border-radius:26px;background:#000;box-shadow:0 10px 30px -10px rgb(0 0 0/.7);contain:layout paint}
+/* Una cara se ve mientras es la suya (data-si) o mientras se recoge (data-va). */
+.rostro{position:absolute;top:0;left:50%;translate:-50%;width:max-content;max-width:calc(100vw - 24px);min-height:52px;visibility:hidden}
+.rostro:is([data-si],[data-va]){visibility:visible}.rostro[data-va]{pointer-events:none}
+.rostro:focus{outline:none}
+[data-m=titulo]{transform-origin:0 50%}.fl{display:block;width:20px;height:20px}.fl svg{display:block}
+.letreroV{position:absolute;inset:0;display:grid!important;place-items:center}
+.fantasma{position:absolute;margin:0;white-space:nowrap;pointer-events:none}
+.isla :focus-visible{outline-offset:-3px;border-radius:18px}
+.isla .marca{min-height:44px;color:var(--claro);white-space:nowrap}
+
+/* ---- arriba: el menú de siempre ---- */
+.rMenu,.rViva,.rCharla,.rAviso{display:flex;align-items:center;gap:6px;height:52px;padding:0 8px;white-space:nowrap}
+.rMenu{gap:12px}.saltos{display:flex;gap:2px;margin-left:8px}
+.saltos a{display:grid;place-items:center;height:36px;padding:0 12px;border-radius:18px;font-size:14px;font-weight:500;color:var(--arena);text-decoration:none;transition:background-color .2s,color .2s}
+.saltos a:hover,.saltos a[aria-current]{background:rgb(250 249 245/.14);color:#fff}
+.hace span,.fuerte span{display:block}
+.hace{position:relative;display:grid;place-items:center;height:36px;padding:0 15px;border-radius:18px;background:var(--arcilla);color:#1c0f09;font-size:14px;font-weight:650;text-decoration:none;transition:background-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.hace::after{content:"";position:absolute;inset:-8px 0}
+.hace:hover{background:var(--arcilla2)}.hace:active{scale:.95}
+.abreI{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-4px;border-radius:22px;color:var(--arena);transition:background-color .2s,color .2s}
+.abreI:hover{background:rgb(250 249 245/.14);color:#fff}
+
+/* ---- al bajar: dónde estás y qué sirve ahí ---- */
+.aqui{display:flex;align-items:center;gap:8px;min-width:0;height:44px;padding:0 10px 0 2px;border-radius:22px;font:700 15px var(--disp);letter-spacing:-.01em;text-align:left;transition:background-color .2s}
+.aqui:hover{background:rgb(250 249 245/.12)}.aqui>*{flex:none}.aqui>b{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.aqui img,.rAviso img{image-rendering:pixelated;margin-top:-5px}.aqui svg{color:var(--piedra)}
+.rViva{padding-left:8px}
+.rAviso{margin:0;padding:0 24px 0 14px;font:700 15px var(--disp)}
+
+/* ---- en una charla: su mando ---- */
+.rCharla{width:min(500px,100vw - 24px);justify-content:space-between}
+.rCharla .aqui{flex:1 1 0;gap:10px}
+.quienI{width:40px;height:40px;border-radius:50%;background:var(--c);overflow:hidden;transition:background-color .3s}
+.quienI:has(img){background:color-mix(in srgb,var(--c) 42%,#fff)}
+.quienI :is(img,canvas){display:block;width:100%;height:100%;margin:0;transform:scale(1.16) translateY(1px)}
+.aqui>.dosI{flex:1 1 0;min-width:0;display:grid;line-height:1.16}
+.dosI>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dosI small{font:500 12.5px/1.2 "Inter Variable",sans-serif;letter-spacing:0;color:var(--piedra)}
+.mandoI{flex:none;display:flex;align-items:center}
+.mandoI :is(.flecha,.pausa,.sonido){display:grid;place-items:center;width:44px;height:44px;border-radius:22px;color:#fff;transition:background-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.mandoI :is(.flecha,.pausa,.sonido):hover{background:rgb(250 249 245/.16)}.mandoI :is(.flecha,.pausa,.sonido):active{scale:.88}
+.mandoI .pausa i{width:14px;height:16px;background:linear-gradient(90deg,#fff 0 5px,transparent 5px 9px,#fff 9px)}
+.mandoI .pausa[data-p="1"] i{background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+.sonido .ondas,.sonido[aria-pressed=true] .muda{display:none}.sonido[aria-pressed=true] .ondas{display:inline}
+.sonido[aria-pressed=false]{color:var(--piedra)}
+.mandoI .saltar{min-height:44px;padding:0 18px;font-size:14px;background:rgb(250 249 245/.16);color:#fff}
+.rCharla[data-cambia] .mandoI>:not(.saltar){display:none}
+
+/* ---- abierta ---- */
+.rPanel{width:min(660px,100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100svh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:0 0 16px}
+.isla[data-anda] .rPanel{overflow:visible}
+.rPanel::-webkit-scrollbar{display:none}
+.pCab{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 10px 0 14px}
+.rPanel ul{list-style:none;margin:0;padding:0 14px}
+.pSec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pSec a{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 18px;border-radius:18px;background:#1a1917;font:700 17px var(--disp);letter-spacing:-.015em;text-decoration:none;transition:background-color .2s}
+.pSec a:hover{background:#2b2926}.pSec a[aria-current]{background:var(--claro);color:var(--tinta)}
+.pSec a[data-visto]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--arcilla)}
+.rPanel .pAcc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pAcc :is(a,button){display:grid;place-items:center;height:44px;padding:0 17px;border-radius:22px;background:rgb(250 249 245/.13);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background-color .2s,scale .25s cubic-bezier(.34,1.56,.64,1)}
+.pAcc :is(a,button):hover{background:rgb(250 249 245/.23)}.pAcc :is(a,button):active{scale:.95}
+.pAcc .fuerte{position:relative;z-index:1;background:var(--arcilla);color:#1c0f09}.pAcc .fuerte:hover{background:var(--arcilla2)}
+.pCh h2{padding:20px 18px 0;font:700 15px var(--disp);letter-spacing:-.01em;color:var(--arena)}
+.pFila{display:flex;gap:2px;padding:10px 12px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior-x:contain}
+.pFila:is(:hover,:focus-within){scrollbar-color:#3a3733 transparent}
+.pFila button{flex:none;width:92px;padding:6px 4px 8px;display:grid;justify-items:center;align-content:start;gap:6px;border-radius:16px;transition:background-color .2s}
+.pFila button:hover{background:rgb(250 249 245/.1)}
+.pFila span{width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--c) 42%,#fff);display:grid;place-items:center;overflow:hidden}
+.pFila img{width:42px;height:42px;image-rendering:pixelated}
+.pFila b{font:600 12.5px/1.2 "Inter Variable",sans-serif;color:var(--arena);text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pFila [data-habla] span{outline:2px solid #fff;outline-offset:2px}.pFila [data-habla] b{color:#fff}
+
+/* ---- la tirolesa ---- */
+.hilo{position:absolute;left:24px;right:24px;bottom:0;height:3px;border-radius:2px;overflow:hidden;background:rgb(250 249 245/.17);transition:opacity .2s;pointer-events:none}
+.hilo i{position:absolute;inset:0;border-radius:2px;background:var(--arcilla)}
+.isla[data-forma=charla] .hilo i{background:var(--c)}
+.isla:is([data-forma=panel],[data-forma=aviso]) .hilo{opacity:0}
+.via{position:absolute;left:24px;right:24px;top:calc(100% - 4px);height:0;pointer-events:none}
+.via img{position:absolute;left:-15px;top:0;image-rendering:pixelated;transform-origin:50% 0;opacity:0;scale:.4;transition:opacity .25s,scale .4s cubic-bezier(.34,1.56,.64,1)}
+.isla[data-viaja]:is([data-forma=viva],[data-forma=menu]) .via img{opacity:1;scale:1}
+.isla[data-llego] .via img{transition:none;animation:suelta 1.1s cubic-bezier(.4,0,.8,.6) both}
+.isla[data-llego]:not([data-forma=viva]) .via img{animation:none}
+@keyframes suelta{0%{opacity:1;scale:1;transform:none}18%{transform:translateY(-12px)}85%{opacity:1}to{opacity:0;scale:1;transform:translateY(62vh) rotate(-24deg)}}
+
+@media (max-width:599px){
+ .rCharla #antes{display:none}
+ .pSec{grid-template-columns:1fr 1fr}
+ .pSec a{padding:0 14px;font-size:16px}
+ .rPanel .pAcc :is(a,button){padding:0 15px}
+ .via img{width:24px;height:24px;left:-12px}
+}
+@media (max-width:359px){:is(.rCharla #sonido,.rViva .fl){display:none}}
+@media (max-height:520px){.pSec a{height:44px}}
+@media (prefers-reduced-motion:reduce){.isla *{transition:none!important}.isla[data-llego] .via img{animation:none}}

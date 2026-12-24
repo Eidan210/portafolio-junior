@@ -4,10 +4,7 @@
 #proyectos .b2{background:rgb(250 249 245/.14);color:var(--claro)}#proyectos .b2:hover{background:rgb(250 249 245/.24)}
 #proyectos .bot,#stack .bot{display:flex;flex-wrap:wrap;gap:9px}
 #stack select{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
-/* Con el telón abierto el menú se aparta; vuelve al salir de la sala o si alguien llega a él con el teclado. */
 :root{--claro2:#f4efe6}
-.isla{transition:translate .5s cubic-bezier(.22,1,.36,1),opacity .3s}
-[data-funcion] .isla:not(:has(:focus-visible)){translate:0 -90px;opacity:0;pointer-events:none}
 
 /* ---- la sala ---- */
 .funcion{--f:#0b0706;height:320vh;height:320svh}
@@ -24,14 +21,9 @@
 #proyectos .anuncio{position:absolute;z-index:3;left:0;right:0;top:calc(var(--py) + var(--ph) + 11vh);padding:0 22px;text-align:center;font:800 clamp(30px,5.4vw,84px)/1 var(--disp);letter-spacing:-.04em;color:#fff;text-shadow:0 0 34px var(--c),0 3px 18px #000;opacity:0;transition:opacity .3s;pointer-events:none;text-wrap:balance}
 #proyectos .fija[data-cambia] .anuncio{opacity:.82}
 #proyectos .fija[data-cambia] .anuncio[data-elegido]{opacity:1}
-#proyectos .saltar{position:absolute;z-index:4;right:max(3vw,16px);top:max(2.4vh,14px);background:rgb(11 7 6/.62)}
-#proyectos .saltar:hover{background:rgb(11 7 6/.85)}
-#proyectos .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #proyectos .panel{position:absolute;z-index:2;inset:0;transition:opacity .4s}
 #proyectos .panel[inert]{opacity:0;transition:none}
 #proyectos .toca{position:absolute;left:var(--px);top:var(--py);width:var(--pw);height:calc(var(--pies) - var(--py));cursor:pointer;touch-action:pan-y}
-#proyectos .sonido{position:absolute;right:max(3vw,16px);top:max(2.4vh,14px);background:rgb(11 7 6/.62)}
-#proyectos .sonido:hover{background:rgb(11 7 6/.85)}
 /* Subtítulos: cada palabra se enciende cuando la dice. */
 #proyectos .sub{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--pies) + 10px);width:min(900px,100% - 40px);min-height:2.6em;display:grid;place-content:center;display:block;text-align:center;font:700 clamp(19px,1.85vw,27px)/1.28 var(--disp);letter-spacing:-.015em;text-wrap:balance;text-shadow:0 2px 14px #000,0 0 3px #000}
 #proyectos .sub span{color:rgb(255 255 255/.42);transition:color .18s}
@@ -42,12 +34,6 @@
 #proyectos .infoP .cat{margin-top:4px;color:var(--c);filter:brightness(1.15);font-weight:600}
 #proyectos .infoP .bot{flex:none}
 #proyectos .mando{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:52px;padding:0 6px;border-radius:26px;background:rgb(11 7 6/.62)}
-#proyectos .flecha{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .2s}
-#proyectos .flecha:hover,#proyectos .pausa:hover{background:rgb(250 249 245/.16)}
-#proyectos .flecha:active{transform:scale(.9)}
-#proyectos .pausa{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
-#proyectos .pausa i{width:14px;height:16px;background:linear-gradient(90deg,#fff 0 5px,transparent 5px 9px,#fff 9px)}
-#proyectos .pausa[data-p="1"] i{background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
 #proyectos .tomas{display:flex;gap:4px}
 #proyectos .tomas button{width:24px;height:44px;padding:0;display:flex;align-items:center;position:relative}
 #proyectos .tomas:has(:nth-child(8)) button{width:15px}
@@ -61,7 +47,7 @@
 #proyectos .sigueP:hover :is(img,canvas){transform:translateY(-4px) scale(1.06)}
 #proyectos .sigueP span{font-size:14px;color:var(--arena)}
 #proyectos .sigueP b{font:700 16px/1.15 var(--disp);letter-spacing:-.01em}
-#proyectos .fija[data-cambia] :is(.infoP,.mando,.sub,.sonido,.sigueP){opacity:0;pointer-events:none}
+#proyectos .fija[data-cambia] :is(.infoP,.mando,.sub,.sigueP){opacity:0;pointer-events:none}
 #proyectos .infoP,#proyectos .mando,#proyectos .sub{transition:opacity .25s}
 
 /* ---- programa ---- */
@@ -159,11 +145,8 @@
  #proyectos .cartelera{top:26%}
  #proyectos .cartelera h2{font-size:clamp(34px,10.4vw,60px)}
  #proyectos .cartelera p{margin:14px auto 20px}
- #proyectos .saltar{top:auto;bottom:128px;right:auto;left:50%;transform:translateX(-50%)}
- #proyectos .saltar:active{transform:translateX(-50%) scale(.95)}
  #proyectos .anuncio{top:calc(var(--py) + var(--ph) + 15vh);font-size:clamp(30px,10vw,46px)}
  #proyectos .fija::after{height:calc(100% - var(--pies) + 14px);background:linear-gradient(transparent,rgb(11 7 6/.86) 14%,rgb(11 7 6/.95) 60%)}
- #proyectos .sonido{top:8px;right:10px;min-height:44px;padding:0 15px;font-size:14px}
  #proyectos .sub{font-size:clamp(17px,4.9vw,21px);width:calc(100% - 28px);top:calc(var(--pies) + 8px)}
  #proyectos .pieF{bottom:26px;gap:12px}
  #proyectos .mando{position:relative;order:-1;justify-self:center;left:auto;transform:none}

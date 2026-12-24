@@ -39,8 +39,21 @@
 </head>
 <body>
 <header class="isla" id="isla">
-  <a href="#inicio" class="marca"><img src="clawd/clawd.png" alt="" width="34" height="34"><b>Eidan<span> Cuadros</span></b><i>&lt;/Dev&gt;</i></a>
-  <nav aria-label="Secciones"><div class="saltos" id="saltos"><a href="#carnet">Carnet</a><a href="#sobre">Cómo trabajo</a><a href="#trayectoria">Trayectoria</a><a href="#stack">Stack</a><a href="#proyectos">Proyectos</a><a href="#contacto">Contacto</a></div><button type="button" class="osb" data-abrir-os>Eidan OS</button><button type="button" class="idioma" id="idioma" aria-label="Read it in English" lang="en">EN</button><button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="saltos" aria-label="Secciones"><i></i><i></i></button></nav>
+  <nav class="islaC" aria-label="Menú">
+    <div class="rostro rMenu" data-r="menu"><a href="#inicio" class="marca"><img src="clawd/clawd.png" alt="" width="34" height="34" data-m="buddy"><b data-m="titulo" data-v="Eidan Cuadros">Eidan Cuadros</b><i data-e>&lt;/Dev&gt;</i></a><div class="saltos"><a data-e href="#carnet">Carnet</a><a data-e href="#sobre">Cómo trabajo</a><a data-e href="#trayectoria">Trayectoria</a><a data-e href="#stack">Stack</a><a data-e href="#proyectos">Proyectos</a><a data-e href="#contacto">Contacto</a></div><button type="button" class="hace" data-abrir-os data-m="accion"><span>Eidan OS</span></button><button type="button" class="abreI" data-abre-isla aria-expanded="false" aria-controls="panelI" aria-label="Más accesos"><i class="fl" data-m="flecha" data-g="0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button></div>
+    <div class="rostro rViva" data-r="viva"><button type="button" class="aqui" data-abre-isla aria-expanded="false" aria-controls="panelI"><img id="vImg" src="clawd/clawd.png" alt="" width="36" height="36" data-m="buddy"><b id="vT" data-m="titulo" data-v="Eidan Cuadros">Eidan Cuadros</b><span class="oculto">, abrir el menú</span><i class="fl" data-m="flecha" data-g="0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button><span id="vA"></span></div>
+    <div class="rostro rCharla" data-r="charla"><button type="button" class="aqui" data-abre-isla aria-expanded="false" aria-controls="panelI"><span class="quienI" id="cImg" data-m="buddy"></span><span class="dosI"><small id="cS" data-e></small><b id="cT" data-m="titulo"></b></span><span class="oculto">, abrir el menú</span></button><div class="mandoI" role="group" aria-label="Control de la charla"><button type="button" data-e class="b2 saltar" id="saltar" hidden>Saltar</button><button type="button" data-e class="flecha" id="antes" aria-label="Lámina anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-e class="pausa" id="pausa"><i></i></button><button type="button" data-e class="flecha" id="despues" aria-label="Lámina siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" data-e class="sonido" id="sonido" aria-pressed="false" aria-label="Voz de Buddy" title="Voz de Buddy"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z"/><path class="ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/><path class="muda" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div>
+    <div class="rostro rPanel" id="panelI" data-r="panel" role="group" aria-label="Menú abierto" tabindex="-1">
+      <div class="pCab"><a href="#inicio" class="marca"><img src="clawd/clawd.png" alt="" width="34" height="34" data-m="buddy"><b data-m="titulo" data-v="Eidan Cuadros">Eidan Cuadros</b><i data-e>&lt;/Dev&gt;</i></a><button type="button" class="abreI" id="cierraI" aria-label="Cerrar el menú"><i class="fl" data-m="flecha" data-g="180"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></i></button></div>
+      <ul class="pSec"><li><a data-e href="#carnet">Carnet</a></li><li><a data-e href="#sobre">Cómo trabajo</a></li><li><a data-e href="#trayectoria">Trayectoria</a></li><li><a data-e href="#stack">Stack</a></li><li><a data-e href="#proyectos">Proyectos</a></li><li><a data-e href="#contacto">Contacto</a></li></ul>
+      <ul class="pAcc"><li><a class="fuerte" href="./cv/CV-Eidan-Carreno.pdf" target="_blank" rel="noopener" data-m="accion"><span>Ver CV</span></a></li><li><button type="button" data-e id="copiaI">Copiar correo</button></li><li><button type="button" data-e data-abrir-os>Eidan OS</button></li><li><a data-e href="https://github.com/Eidan210" target="_blank" rel="noopener">GitHub</a></li><li><a data-e id="iLinkedin" target="_blank" rel="noopener">LinkedIn</a></li></ul>
+      <div class="pCh"><h2 data-e id="pChT">Ir directo a una charla</h2><div class="pFila" data-e id="pFila" role="group" aria-labelledby="pChT"></div></div>
+    </div>
+    <p class="rostro rAviso" data-r="aviso"><img src="clawd/clawd-happy.png" alt="" width="36" height="36" data-m="buddy"><b id="aT" data-m="titulo"></b></p>
+    <i class="hilo" aria-hidden="true"><i id="hilo"></i></i>
+  </nav>
+  <div class="via" id="via" aria-hidden="true"><img id="viajero" src="clawd/clawd-hands-up.png" alt="" width="30" height="30"></div>
+  <p class="oculto" id="avisoI" role="status"></p>
 </header>
 
 <main>
@@ -154,15 +167,13 @@
       <button type="button" class="b1" id="telon">Abrir el telón</button>
     </div>
     <p class="anuncio" id="anuncio" aria-hidden="true"></p><p class="oculto" id="voz" aria-live="polite"></p>
-    <button type="button" class="b2 saltar" id="saltar" hidden>Saltar</button>
     <div class="panel" id="panel" inert>
       <div class="toca" id="toca" aria-hidden="true"></div>
-      <button type="button" class="b2 sonido" id="sonido" aria-pressed="false">Activar voz</button>
       <button type="button" class="sigueP" id="sigueP"></button>
       <p class="sub" id="sub" aria-live="polite"></p>
       <div class="pieF">
         <div class="infoP" id="infoP"></div>
-        <div class="mando"><button type="button" class="flecha" id="antes" aria-label="Lámina anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="pausa" id="pausa"><i></i></button><button type="button" class="flecha" id="despues" aria-label="Lámina siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="tomas" id="tomas" role="group" aria-label="Láminas de la charla"></div><p id="cuentaP"></p></div>
+        <div class="mando"><div class="tomas" id="tomas" role="group" aria-label="Láminas de la charla"></div><p id="cuentaP"></p></div>
         <div class="rollo" id="rollo" role="group" aria-label="Programa: todos los proyectos"></div>
       </div>
     </div>
