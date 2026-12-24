@@ -4,7 +4,7 @@ on:
   push:
     branches: ["diag/**"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   capturas:
     runs-on: ubuntu-latest
@@ -26,8 +26,11 @@ jobs:
           (cd publicado && npx vite preview --port 4181 --strictPort &)
           sleep 5
           node diag/capturas.mjs
+      # Las capturas quedan en esta misma rama diag/, que nunca se fusiona.
       - if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: capturas
-          path: capturas
+        run: |
+          git config user.name "Eidan Cuadros"
+          git config user.email "eidancuadros21@gmail.com"
+          git add -f capturas
+          git commit -m "diag: capturas"
+          git push

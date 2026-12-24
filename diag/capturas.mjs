@@ -5,11 +5,11 @@ import fs from "node:fs";
 const NUEVO = "http://localhost:4180/", VIEJO = "http://localhost:4181/";
 fs.mkdirSync("capturas", { recursive: true });
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const TAM = { pc: { viewport: { width: 1440, height: 900 } }, cel: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } };
+const TAM = { pc: { viewport: { width: 1440, height: 900 } }, cel: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1.25 } };
 const notas = [];
 const apunta = (t) => { notas.push(t); console.log(t); };
 const ve = (p, id, k = 0) => p.evaluate(([i, q]) => { const s = document.getElementById(i), r = s.getBoundingClientRect(), y = r.top + scrollY; scrollTo({ top: y + Math.max(0, r.height - innerHeight) * q, behavior: "instant" }); }, [id, k]);
-const foto = async (p, n) => { await p.screenshot({ path: `capturas/${n}.jpg`, type: "jpeg", quality: 72, timeout: 120000 }).catch((e) => apunta(`sin foto ${n}: ${e.message.split("\n")[0]}`)); };
+const foto = async (p, n) => { await p.screenshot({ path: `capturas/${n}.jpg`, type: "jpeg", quality: 58, timeout: 120000 }).catch((e) => apunta(`sin foto ${n}: ${e.message.split("\n")[0]}`)); };
 const SEC = [["elige", 0], ["carnet", 0], ["sobre", 0.3], ["trayectoria", 0.02], ["trayectoria", 0.45], ["trayectoria", 0.98], ["stack", 0], ["stack", 1], ["proyecto", 0], ["contacto", 0], ["contacto", 1]];
 
 async function recorre(t, l, tres) {
@@ -37,7 +37,7 @@ async function recorre(t, l, tres) {
 async function resumen(t, r) {
   const c = await b.newContext(TAM[t]), p = await c.newPage(); p.on("pageerror", (e) => apunta(`${t} ${r} ERROR ${e.message}`)); p.on("response", (x) => { if (x.status() >= 400) apunta(`${t} ${r} ${x.status()} ${x.url()}`); });
   p.on("console", (m) => { if (m.type() === "warning" || m.type() === "error") apunta(`${t} ${r} ${m.text().slice(0, 160)}`); });
-  await p.goto(NUEVO + r + "/"); await p.waitForTimeout(1500); await p.screenshot({ path: `capturas/${t}-${r}.jpg`, type: "jpeg", quality: 78, fullPage: true }); await c.close();
+  await p.goto(NUEVO + r + "/"); await p.waitForTimeout(1500); await p.screenshot({ path: `capturas/${t}-${r}.jpg`, type: "jpeg", quality: 62, fullPage: true }); await c.close();
 }
 /** Tiempo por cuadro mientras se baja por toda la página, sin escena de la portada, en los dos builds. */
 async function mide(nombre, url, t) {
