@@ -1,0 +1,33 @@
+# Solo en ramas diag/: capturas del sitio completo antes de publicarlo. No despliega nada.
+name: Capturas
+on:
+  push:
+    branches: ["diag/**"]
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: publicado
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: cd publicado && npm ci && npm run build
+      - run: |
+          (npx vite preview --port 4180 --strictPort &)
+          (cd publicado && npx vite preview --port 4181 --strictPort &)
+          sleep 5
+          node diag/capturas.mjs
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: capturas
