@@ -104,7 +104,7 @@ export function paintMonitor(g: CanvasRenderingContext2D, w: number, h: number, 
 }
 
 /** Monitor vertical: la mascota como icono de app, dibujada con formas redondeadas (cuerpo, brazos, patas, ojos con brillo). */
-export function paintTablet(g: CanvasRenderingContext2D, w: number, h: number, icon: readonly Cell[]): void {
+export function paintTablet(g: CanvasRenderingContext2D, w: number, h: number, icon: readonly Cell[], buddy = false): void {
   const { w: dw, h: dh } = SCREEN_DESIGN.tablet;
   g.setTransform(w / dw, 0, 0, h / dh, 0, 0);
   const bg = g.createLinearGradient(0, 0, 0, dh);
@@ -193,7 +193,7 @@ export function paintTablet(g: CanvasRenderingContext2D, w: number, h: number, i
     }
     // Rubor bajo los ojos, a los lados.
     const eyeBottom = Math.max(-1, ...shape.face.map((st) => st.box.r1));
-    if (eyeBottom >= 0) {
+    if (eyeBottom >= 0 && !buddy) {
       for (const cx of [px(c0 + 0.6), px(c1 - 0.6)]) {
         const cy = py(Math.min(eyeBottom + 0.9, r1 - 1.3));
         const blush = g.createRadialGradient(cx, cy, 0, cx, cy, cell * 0.9);
@@ -247,16 +247,25 @@ export function paintTablet(g: CanvasRenderingContext2D, w: number, h: number, i
         });
       }
     };
-    ink(shape.face, "#1a1513");
+    if (buddy) {
+      g.fillStyle = "#1a1513";
+      const mid = gx + ((c0 + c1 + 1) / 2) * cell;
+      const half = ((c1 - c0 + 1) / 2) * cell;
+      const ojoY = gy + (r0 + (r1 - r0 + 1) * 0.4) * cell;
+      for (const s of [-1, 1]) {
+        roundRect(g, mid + s * half * 0.5 - cell * 0.7, ojoY - cell * 0.9, cell * 1.4, cell * 1.8, cell * 0.14);
+        g.fill();
+      }
+    } else ink(shape.face, "#1a1513");
     ink(shape.glyphs, "#2a2724");
   }
   g.fillStyle = "#f5f3ee";
   g.font = `800 34px ${MONO}`;
   g.textAlign = "center";
-  g.fillText("Clawd", dw / 2, ty + tile + 62);
+  g.fillText(buddy ? "Buddy" : "Clawd", dw / 2, ty + tile + 62);
   g.fillStyle = "#8a867f";
   g.font = `600 17px ${MONO}`;
-  g.fillText(`${IDE.portafolio} · buddy`, dw / 2, ty + tile + 92);
+  g.fillText(buddy ? IDE.portafolio : `${IDE.portafolio} · buddy`, dw / 2, ty + tile + 92);
   // Tres filas de estado.
   g.textAlign = "left";
   [0, 1, 2].forEach((i) => {

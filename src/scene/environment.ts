@@ -26,7 +26,7 @@
 import * as THREE from "three";
 import type { Ctx, Part } from "@/scene/ctx";
 import { KEEP, cableGeometry, clamp01, displace, fbm3, fuse, helixAround, lerp, makeNoise, makeNoise3, mix, rng, roundedBox, shade, smooth, smoothNormals, taperTube } from "@/scene/kit";
-import { DECK, GIFTS, TREE } from "@/scene/layout";
+import { DECK, GIFTS, RUG, TREE } from "@/scene/layout";
 import { braidMaps, giftPaperTexture, leafMaps, meadowMaps, screwHeadTexture } from "@/scene/textures";
 
 /* ---------- suelo ---------- */
@@ -42,7 +42,7 @@ export const blocked = (x: number, z: number) =>
   (x > DECK.x0 - 0.3 && x < DECK.x1 + 0.3 && z > DECK.z0 - 0.3 && z < DECK.z1 + 0.5) || (x > TREE.x - 7 && z < TREE.z + 11);
 
 /** Verde del prado para un valor en [0, 1]: mezcla continua de la paleta (sin saltos de color entre zonas). */
-const greenAt = (t: number) => {
+export const greenAt = (t: number) => {
   const f = clamp01(t) * (GREENS.length - 1);
   const i = Math.min(GREENS.length - 2, Math.floor(f));
   return mix(GREENS[i] ?? 0x86bb5e, GREENS[i + 1] ?? 0x86bb5e, f - i);
@@ -59,7 +59,7 @@ const FRONT_NORMAL = THREE.ShaderChunk.normal_fragment_begin.replace("normal *= 
  * Material con la hierba mecida por el viento: la punta de cada cuchilla se desplaza con el tiempo y la posición. Las dos
  * caras de la cuchilla usan la misma normal (casi hacia arriba): la hierba se ilumina pareja, sin reversos negros.
  */
-function swayPatch(material: THREE.Material, time: { value: number }, amount: number) {
+export function swayPatch(material: THREE.Material, time: { value: number }, amount: number) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = time;
     shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`.replace(
@@ -97,7 +97,7 @@ function colorGlow<M extends THREE.Material>(material: M, glow: { value: number 
  * Cuchilla de hierba: tira que se afina hasta la punta y se curva hacia delante (`rows − 1` tramos). El color de los vértices
  * multiplica el verde de cada mata: de la raíz (en sombra, verde frío) a la punta (al sol, con un punto amarillo).
  */
-function bladeGeometry(rows = 4): THREE.BufferGeometry {
+export function bladeGeometry(rows = 4): THREE.BufferGeometry {
   const pos: number[] = [];
   const nor: number[] = [];
   const col: number[] = [];
@@ -132,7 +132,7 @@ function bladeGeometry(rows = 4): THREE.BufferGeometry {
  * Cabeza de flor: `petals` pétalos redondeados en una sola superficie que se curva en copa hacia la punta (`cup`: lo que sube
  * el borde). La margarita, ocho pétalos finos y una copa leve; la amapola, cinco anchos en una copa honda.
  */
-function flowerGeometry(petals: number, inner: number, outer: number, sharp: number, cup: number, RINGS = 2): THREE.BufferGeometry {
+export function flowerGeometry(petals: number, inner: number, outer: number, sharp: number, cup: number, RINGS = 2): THREE.BufferGeometry {
   const SEG = petals * 6;
   const pos: number[] = [0, 0.02, 0];
   const idx: number[] = [];
@@ -548,7 +548,7 @@ export function buildDeck(ctx: Ctx): void {
   screwMesh.instanceMatrix.needsUpdate = true;
 
   /* --- alfombra trenzada ovalada: medallón naranja, anillos crema y azul y borde naranja, en una sola superficie --- */
-  const [rcx, rcz, ra, rb] = [11.4, 3.0, 9.0, 6.0] as const;
+  const { x: rcx, z: rcz, a: ra, b: rb } = RUG;
   const bands = (r: number) => (r < 0.3 ? 0xd97757 : r < 0.42 ? 0xf3ead8 : r < 0.64 ? 0x6a9bcc : r < 0.74 ? 0xf3ead8 : r < 0.93 ? 0xd97757 : 0x9c4f33);
   const perimeter = (r: number) => 2 * Math.PI * Math.sqrt(((ra * r) ** 2 + (rb * r) ** 2) / 2);
   const braid = braidMaps(bands, perimeter, 15, 0.62);
@@ -840,6 +840,7 @@ export function buildTree(ctx: Ctx): TreePart {
     return ctx.rand();
   };
   const R = rng(4111);
+  const luz = () => ctx.portada?.luces.arbol ?? 1;
   const group = new THREE.Group();
   group.position.set(TREE.x, 0, TREE.z);
   scene.add(group);
@@ -1319,16 +1320,16 @@ export function buildTree(ctx: Ctx): TreePart {
     const halo = kit.glowPoints(hp, 1.35, 0xffd9a0);
     const starHalo = kit.glowPoints(new Float32Array([group.position.x + 2, group.position.y + 28.9, group.position.z - 3]), 6.5, 0xffc860);
     haloState.setOpacity = (k) => {
-      halo.material.opacity = 0.12 + k * 0.7;
-      starHalo.material.opacity = 0.25 + k * 0.6;
+      halo.material.opacity = (0.12 + k * 0.7) * luz();
+      starHalo.material.opacity = (0.25 + k * 0.6) * luz();
     };
     // Luz dorada de la estrella (y en alta, un foco más abajo): calientan la copa y la esquina derecha de noche.
     if (lighting.budget.festive > 0) {
-      const l = lighting.light(new THREE.PointLight(0xffd070, 1, 35, 2), { day: 3, night: 300 });
+      const l = lighting.light(new THREE.PointLight(0xffd070, 1, 35, 2), { day: 3, night: 300 }, luz);
       l.position.set(group.position.x + 2, group.position.y + 27.2, group.position.z - 2.2);
     }
     if (lighting.budget.festive > 2) {
-      const l2 = lighting.light(new THREE.PointLight(0xff7a66, 1, 31, 2), { day: 2, night: 175 });
+      const l2 = lighting.light(new THREE.PointLight(0xff7a66, 1, 31, 2), { day: 2, night: 175 }, luz);
       l2.position.set(group.position.x + 4.5, group.position.y + 17, group.position.z + 6.5);
     }
   }
@@ -1350,7 +1351,7 @@ export function buildTree(ctx: Ctx): TreePart {
         nextTwinkle = t + 1 / 18;
         for (let i = 0; i < bulbs.count; i++) {
           const k = 0.55 + 0.45 * Math.sin(t * (1.6 + (i % 5) * 0.37) + (bulbPhase[i] ?? 0));
-          bulbs.setColorAt(i, col.setHex(bulbColors[i % bulbColors.length] ?? 0xffffff).multiplyScalar(0.35 + k * 0.85));
+          bulbs.setColorAt(i, col.setHex(bulbColors[i % bulbColors.length] ?? 0xffffff).multiplyScalar((0.35 + k * 0.85) * luz()));
         }
         if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
       }
@@ -1359,7 +1360,7 @@ export function buildTree(ctx: Ctx): TreePart {
       look.uTrans.value = lerp(0.14, 0.04, k);
       sunLight();
       haloState.setOpacity?.(k);
-      if (starMat) starMat.emissiveIntensity = (kit.pbr ? 0.35 : 0.6) + k * 1.25;
+      if (starMat) starMat.emissiveIntensity = ((kit.pbr ? 0.35 : 0.6) + k * 1.25) * luz();
     },
   };
 }
@@ -1368,6 +1369,7 @@ export function buildTree(ctx: Ctx): TreePart {
 
 export function buildGarland(ctx: Ctx): Part {
   const { kit, rand, xmas, quality, lighting } = ctx;
+  const luz = () => ctx.portada?.luces.guirnalda ?? 1;
   // Dos postes en las esquinas traseras de la tarima.
   const [ax, bx, pz, top] = [DECK.x0 + 0.6, DECK.x1 - 0.6, DECK.z0 + 0.4, 21] as const;
   const POLE = 0x6f4e37;
@@ -1482,19 +1484,27 @@ export function buildGarland(ctx: Ctx): Part {
   const spots = lighting.budget.festive > 1 ? (lighting.budget.festive > 3 ? [0.22, 0.5, 0.78] : [0.5]) : [];
   for (const u of spots) {
     const x = lerp(ax, bx, u);
-    const l = lighting.light(new THREE.PointLight(0xffd29a, 1, 26, 2), { day: 1, night: 85 });
+    const l = lighting.light(new THREE.PointLight(0xffd29a, 1, ctx.portada ? 34 : 26, 2), { day: 1, night: ctx.portada ? 150 : 85 }, () => clamp01(luz() * n - u * n + 1));
     l.position.set(x, yAt(x) - 0.8, pz + 1.2);
   }
 
   const base = new THREE.Color();
   let next = 0;
+  let puestas = -1;
   return {
     update(t) {
       if (t < next) return;
       next = t + 1 / 16;
+      // En la entrada las bombillas se prenden de un poste al otro.
+      const van = luz() * n;
+      if (van !== puestas) {
+        puestas = van;
+        halo.geo.setDrawRange(0, Math.floor(van));
+        if (filaments) filaments.count = Math.floor(van);
+      }
       for (let i = 0; i < n; i++) {
         const k = 0.62 + 0.38 * Math.sin(t * (1.9 + (i % 4) * 0.5) + i * 1.3);
-        bulbs.setColorAt(i, base.setHex(palette[i % palette.length] ?? 0xfff0c2).multiplyScalar(0.55 + k * 0.7));
+        bulbs.setColorAt(i, base.setHex(palette[i % palette.length] ?? 0xfff0c2).multiplyScalar((0.55 + k * 0.7) * lerp(0.04, 1, clamp01(van - i))));
       }
       if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
     },

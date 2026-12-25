@@ -19,7 +19,7 @@ import * as THREE from "three";
 import { analyzeClawd, analyzeHat, GRID, type ClawdShape, type HatShape, type Stroke } from "@/scene/clawdShape";
 import type { Cell, Ctx, Part } from "@/scene/ctx";
 import { clamp01, displace, fbm3, fuse, lerp, makeNoise3, mix, paint, radialTexture, roundedBox, roundedRectPath, shade, smooth, smoothNormals, taperTube } from "@/scene/kit";
-import { CHAIR } from "@/scene/layout";
+import { CAT, CHAIR } from "@/scene/layout";
 import { ellipsoid, field, polygonize, roundCone, type Frame, type Shape, type Vec3 } from "@/scene/sdf";
 import { furMaps } from "@/scene/textures";
 import type { ClawdFrame } from "@/scene/world";
@@ -385,6 +385,16 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
     const g = new THREE.SphereGeometry(1, res(28), res(20)).scale(ex, ey * open, EYE_Z).translate(cx, cy, 0);
     return smoothNormals(seat(g, b, -EYE_SINK));
   };
+  /** La cara de Buddy en la portada nueva: dos ojos cuadrados y negros, y nada más. */
+  const ojos = (b: Body, open: number) =>
+    fuse(
+      [-1, 1].map((s) => {
+        const x = b.bx + s * b.hx * 0.5;
+        const y = b.by + b.hy * 0.2;
+        return roundedBox(0.86, 0.94 * open, 0.3, Math.min(0.07, 0.4 * open), 3).clone().translate(x, y, (frontZ(b, x, y) ?? b.hz) - 0.02);
+      }),
+      ["position", "normal"],
+    );
   const setEyes = (open: boolean) => {
     const g = open ? eyesOpen : eyesShut;
     if (g) eyes.geometry = g;
@@ -438,12 +448,13 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
     buildArm(shape.arms.right, armR, armMeshR, 1, b, rgb);
 
     /* cara: ojos de resina (los trazos macizos de dos filas o más) y el resto de rasgos como trazos suaves */
-    const eyeStrokes = shape.face.filter((st) => st.solid && st.box.r1 > st.box.r0);
-    const markStrokes = shape.face.filter((st) => !eyeStrokes.includes(st));
+    const cuadrados = Boolean(ctx.portada);
+    const eyeStrokes = cuadrados ? [] : shape.face.filter((st) => st.solid && st.box.r1 > st.box.r0);
+    const markStrokes = cuadrados ? [] : shape.face.filter((st) => !eyeStrokes.includes(st));
     const oldOpen = eyesOpen;
     const oldShut = eyesShut;
-    eyesOpen = eyeStrokes.length ? fuse(eyeStrokes.map((st) => eyeGeo(st, b, 1))) : null;
-    eyesShut = eyeStrokes.length ? fuse(eyeStrokes.map((st) => eyeGeo(st, b, 0.12))) : null;
+    eyesOpen = cuadrados ? ojos(b, 1) : eyeStrokes.length ? fuse(eyeStrokes.map((st) => eyeGeo(st, b, 1))) : null;
+    eyesShut = cuadrados ? ojos(b, 0.1) : eyeStrokes.length ? fuse(eyeStrokes.map((st) => eyeGeo(st, b, 0.12))) : null;
     oldOpen?.dispose();
     oldShut?.dispose();
     // Dos reflejos por ojo (uno grande arriba a la izquierda y otro pequeño abajo), sobre la cúpula.
@@ -470,7 +481,7 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
 
     /* mejillas: un rubor difuminado bajo los ojos, a los lados de la cara, que sigue su curva */
     const eyeBottom = Math.max(-1, ...shape.face.map((st) => st.box.r1));
-    if (eyeBottom >= 0) {
+    if (eyeBottom >= 0 && !cuadrados) {
       const row = Math.min(eyeBottom + 0.85, shape.body.r1 - 1.4);
       const cheeks = [X(shape.body.c0 + 0.65), X(shape.body.c1 - 0.65)].map((cx) => smoothNormals(seat(new THREE.PlaneGeometry(1.2, 0.8, 12, 8).translate(cx, Y(row), 0), b, 0.014)));
       setGeo(blush, fuse(cheeks, ["position", "normal", "uv"]));
@@ -579,9 +590,15 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
       group.scale.set(1 + breath * 0.005, 1 + breath * 0.016, 1 + breath * 0.005);
       group.rotation.z = Math.sin(t * 0.9) * 0.006;
       hat.rotation.z = Math.sin(t * 1.1) * 0.03 + breath * 0.008;
+      const tk = ctx.portada ? ctx.portada.teclea.k : 1;
+      if (ctx.portada) {
+        // Frente al teclado los brazos van hacia delante; al girarse vuelven a los lados.
+        armL.rotation.y = 1.2 * tk;
+        armR.rotation.y = -1.2 * tk;
+      }
       if (mode === "typing") {
-        armL.rotation.z = Math.sin(t * 9.5) * 0.11;
-        armR.rotation.z = Math.sin(t * 9.5 + 2.6) * 0.11;
+        armL.rotation.z = Math.sin(t * 9.5) * 0.11 * tk + Math.sin(t * 1.9) * 0.05 * (1 - tk);
+        armR.rotation.z = Math.sin(t * 9.5 + 2.6) * 0.11 * tk - Math.sin(t * 1.9) * 0.05 * (1 - tk);
       } else if (mode === "wave") {
         armL.rotation.z = Math.sin(t * 5) * 0.2;
         armR.rotation.z = -Math.sin(t * 5 + 1.1) * 0.2;
@@ -600,7 +617,7 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
       }
     },
     night(k) {
-      bodyMat.emissiveIntensity = 0.2 * k;
+      bodyMat.emissiveIntensity = (ctx.portada ? 0.15 : 0.2) * k;
       glyphMat.color.lerpColors(GLYPH_DAY, GLYPH_NIGHT, k);
       rimMat.color.lerpColors(RIM_DAY, RIM_NIGHT, k);
     },
@@ -891,8 +908,8 @@ export function buildCat(ctx: Ctx): Part {
   const { kit, scene, quality } = ctx;
   const cat = new THREE.Group();
   // La alfombra queda a ~0,473 bajo el gato: ese es el y = 0 de su grupo (el plano en que se apoya).
-  cat.position.set(6.8, 0.473, 7.0);
-  cat.rotation.y = 0.55;
+  cat.position.set(CAT.x, 0.473, CAT.z);
+  cat.rotation.y = CAT.yaw;
   scene.add(cat);
   /** Lo que respira: escala con el pivote en el suelo. */
   const body = new THREE.Group();

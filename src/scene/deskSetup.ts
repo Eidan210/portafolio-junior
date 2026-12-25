@@ -35,6 +35,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
   const { kit, scene, lighting, quality, still } = ctx;
   const updaters: ((t: number, dt: number) => void)[] = [];
   const nightHooks: ((k: number) => void)[] = [];
+  const luces = ctx.portada?.luces;
   const dummy = new THREE.Object3D();
   const tmpCol = new THREE.Color();
 
@@ -161,7 +162,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     const g = cv.getContext("2d");
     if (g) {
       if (id === "monitor") paintMonitor(g, cv.width, cv.height, Infinity, true);
-      else paintTablet(g, cv.width, cv.height, opts.clawd);
+      else paintTablet(g, cv.width, cv.height, opts.clawd, Boolean(ctx.portada));
     }
     const tex = kit.own(new THREE.CanvasTexture(cv));
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -477,8 +478,9 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     lastRgb = t;
   });
   nightHooks.push((k) => {
-    bright = lerp(0.85, 1.35, k);
-    kbGlowMat.opacity = 0.05 + k * 0.4;
+    const on = luces?.torre ?? 1;
+    bright = lerp(0.85, 1.35, k) * on;
+    kbGlowMat.opacity = (0.05 + k * 0.4) * on;
     if (still) paintKeys(1.2, 0);
   });
   const flashKey = () => {
@@ -814,7 +816,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     if (lighting.budget.lamp) {
       // Cono de 63° (algo más abierto que la boca de la pantalla) con penumbra amplia y caída 1,8: la luz ámbar baña la madera,
       // la taza y el borde del teclado y se apaga sin un borde de foco.
-      const spot = lighting.light(new THREE.SpotLight(0xffd7a0, 0, 0, 1.1, 0.9, 1.8), { day: 0, night: 110 });
+      const spot = lighting.light(new THREE.SpotLight(0xffd7a0, 0, 0, 1.1, 0.9, 1.8), { day: 0, night: 110 }, () => luces?.lampara ?? 1);
       spot.position.copy(bp);
       spot.target.position.copy(T);
       scene.add(spot.target);
@@ -837,10 +839,11 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
         if (on && !lampShadow.autoUpdate) lampShadow.needsUpdate = true;
         lampShadow.autoUpdate = on;
       }
-      halo.material.opacity = 0.12 + k * 0.88;
-      poolMat.opacity = k * poolK;
-      lampBulbMat.color.setHex(mix(0xfff1c0, 0xfff6cf, k));
-      lampInnerMat.emissiveIntensity = k * 0.85;
+      const on = luces?.lampara ?? 1;
+      halo.material.opacity = (0.12 + k * 0.88) * on;
+      poolMat.opacity = k * poolK * on;
+      lampBulbMat.color.setHex(mix(0xfff1c0, 0xfff6cf, k)).multiplyScalar(0.12 + 0.88 * on);
+      lampInnerMat.emissiveIntensity = k * 0.85 * on;
     });
   }
 
@@ -971,8 +974,11 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     { id: "tablet", rgb: 0xffa070, at: sideGlowAt, night: 12 },
   ];
   glowFor.slice(0, lighting.budget.screens).forEach((g) => {
-    const l = lighting.light(new THREE.PointLight(g.rgb, 0, 16, 2), { day: 0.15, night: g.night });
+    // En la portada nueva el monitor alumbra de verdad: el haz llega a la mesa, al teclado y a Buddy.
+    const fuerte = ctx.portada ? (g.id === "monitor" ? 5.2 : 2.6) : 1;
+    const l = lighting.light(new THREE.PointLight(ctx.portada && g.id === "monitor" ? 0xffd9bd : g.rgb, 0, ctx.portada ? 30 : 16, 2), { day: 0.15, night: g.night * fuerte }, () => luces?.[g.id === "monitor" ? "monitor" : "tableta"] ?? 1);
     l.position.copy(g.at);
+    if (ctx.portada && g.id === "monitor") l.position.z += 1.4;
   });
 
   /* --- el monitor que teclea el archivo de perfil --- */
@@ -1015,6 +1021,10 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     },
     night(k) {
       for (const h of nightHooks) h(clamp01(k));
+      if (luces) {
+        screenMats.monitor.color.setScalar(luces.monitor);
+        screenMats.tablet.color.setScalar(luces.tableta);
+      }
       tower.night?.(k);
     },
   };

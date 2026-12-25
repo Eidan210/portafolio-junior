@@ -19,6 +19,19 @@ export type Ctx = {
   xmas: boolean;
   /** Movimiento reducido: sin bucle de animación; las piezas quedan en una pose fija. */
   still: boolean;
+  portada?: Portada;
+};
+
+/** Cuánto está encendida cada luz (0 a 1): la entrada de la portada nueva las prende una por una. */
+export type Luces = { ambiente: number; faroles: number; guirnalda: number; arbol: number; lampara: number; torre: number; tableta: number; monitor: number };
+
+/** Lo propio de la portada nueva; la versión clásica no lo pasa y se queda como estaba. */
+export type Portada = {
+  luces: Luces;
+  /** Dirección de la que llega la luz de la luna. */
+  luna: THREE.Vector3;
+  /** 0: Buddy mira a la visita; 1: teclea. */
+  teclea: { k: number };
 };
 
 /** Un bloque del sprite de la mascota: columna, fila y color (cuadrícula de 16 × 16). */

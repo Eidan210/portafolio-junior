@@ -19,15 +19,22 @@
  *  - De día las luces cálidas apenas se notan; de noche toman el relevo. `setNight(k)` mezcla todo con un fundido.
  */
 import * as THREE from "three";
+import type { Portada } from "@/scene/ctx";
 import { lerp } from "@/scene/kit";
 import type { SceneQuality } from "@/scene/world";
 
 type Tint = { day: number; night: number };
 
 /** Día y noche: la escena interpola entre estos dos conjuntos de colores e intensidades. */
-const LOOK = {
+const LOOK_BASE = {
   day: { sky: new THREE.Color(0xe3ecd2), hemiSky: new THREE.Color(0xfff6df), hemiGround: new THREE.Color(0x7a9a55), sun: new THREE.Color(0xffefcc), hemi: 0.75, sunI: 3.1, env: 0.55, exposure: 0.8, fill: new THREE.Color(0xfff1dc), fillI: 0.3 },
   night: { sky: new THREE.Color(0x0d1530), hemiSky: new THREE.Color(0x7f8cff), hemiGround: new THREE.Color(0x1a3a35), sun: new THREE.Color(0xaec2ff), hemi: 0.5, sunI: 0.95, env: 0.7, exposure: 0.88, fill: new THREE.Color(0xffc890), fillI: 0.45 },
+};
+
+/** La portada nueva: noche más honda en lo que no tiene luz, luna que recorta por detrás y el cálido de las bombillas al mando. */
+const LOOK_PORTADA: typeof LOOK_BASE = {
+  day: { ...LOOK_BASE.day, sky: new THREE.Color(0xdde8e4), hemi: 0.85 },
+  night: { sky: new THREE.Color(0x141f42), hemiSky: new THREE.Color(0x6f86d8), hemiGround: new THREE.Color(0x1b2a34), sun: new THREE.Color(0xa9c2ff), hemi: 0.42, sunI: 1.5, env: 0.55, exposure: 0.92, fill: new THREE.Color(0xffc08a), fillI: 0.5 },
 };
 
 /** Cuántas luces reales (cada una cuesta en cada píxel) se permiten por calidad. */
@@ -40,7 +47,7 @@ export type Lighting = {
   sky: THREE.Color;
   budget: LightBudget;
   /** Registra una luz que va de `day` a `night` de intensidad con el fundido. */
-  light: <T extends THREE.Light>(l: T, tint: Tint) => T;
+  light: <T extends THREE.Light>(l: T, tint: Tint, nivel?: () => number) => T;
   /** 0 = día, 1 = noche. */
   setNight: (k: number) => void;
   dispose: () => void;
@@ -129,8 +136,9 @@ const nightDome = (moonDir: THREE.Vector3): Dome => ({
   panels: [{ at: new THREE.Vector3(10, 30, 26), w: 26, h: 10, color: 0x4a5a8c, k: 0.9 }],
 });
 
-export function createLighting(renderer: THREE.WebGLRenderer, scene: THREE.Scene, quality: SceneQuality, shadows: boolean): Lighting {
+export function createLighting(renderer: THREE.WebGLRenderer, scene: THREE.Scene, quality: SceneQuality, shadows: boolean, portada?: Portada): Lighting {
   const pbr = quality !== "baja";
+  const LOOK = portada ? LOOK_PORTADA : LOOK_BASE;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = LOOK.day.exposure;
   if (shadows) renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -165,7 +173,15 @@ export function createLighting(renderer: THREE.WebGLRenderer, scene: THREE.Scene
     sun.shadow.bias = -0.0003;
     sun.shadow.normalBias = quality === "alta" ? 0.06 : 0.09;
     sun.shadow.radius = quality === "alta" ? 4 : 3;
+    if (portada) {
+      // De noche la luz llega por detrás (la luna): el encuadre de la sombra cubre la tarima y el árbol desde los dos lados.
+      Object.assign(sc, { left: -34, right: 34, top: 36, bottom: -30, near: 5, far: 140 });
+      sc.updateProjectionMatrix();
+      sun.shadow.normalBias = quality === "alta" ? 0.09 : 0.13;
+    }
   }
+  const solDia = sun.position.clone();
+  const solNoche = portada ? portada.luna.clone().multiplyScalar(66).add(sun.target.position) : solDia;
   scene.add(sun, sun.target);
 
   // Relleno: direccional, sin sombra, baja y desde delante a la derecha (de donde mira la cámara). Aclara las caras que el sol
@@ -191,34 +207,36 @@ export function createLighting(renderer: THREE.WebGLRenderer, scene: THREE.Scene
         ? { screens: 1, festive: 2, lamp: true, lampShadow: false }
         : { screens: 0, festive: 0, lamp: false, lampShadow: false };
 
-  const tracked: { light: THREE.Light; tint: Tint }[] = [];
-  const light = <T extends THREE.Light>(l: T, tint: Tint): T => {
+  const tracked: { light: THREE.Light; tint: Tint; nivel?: () => number }[] = [];
+  const light = <T extends THREE.Light>(l: T, tint: Tint, nivel?: () => number): T => {
     l.intensity = tint.day;
     scene.add(l);
-    tracked.push({ light: l, tint });
+    tracked.push({ light: l, tint, nivel });
     return l;
   };
 
   const setNight = (k: number) => {
+    const amb = portada ? portada.luces.ambiente : 1;
     sky.lerpColors(LOOK.day.sky, LOOK.night.sky, k);
     if (scene.fog) scene.fog.color.copy(sky);
     hemi.color.lerpColors(LOOK.day.hemiSky, LOOK.night.hemiSky, k);
     hemi.groundColor.lerpColors(LOOK.day.hemiGround, LOOK.night.hemiGround, k);
-    hemi.intensity = lerp(LOOK.day.hemi, LOOK.night.hemi, k);
+    hemi.intensity = lerp(LOOK.day.hemi, LOOK.night.hemi, k) * amb;
     sun.color.lerpColors(LOOK.day.sun, LOOK.night.sun, k);
-    sun.intensity = lerp(LOOK.day.sunI, LOOK.night.sunI, k);
+    sun.intensity = lerp(LOOK.day.sunI, LOOK.night.sunI, k) * (0.35 + 0.65 * amb);
+    if (portada) sun.position.lerpVectors(solDia, solNoche, k);
     fill.color.lerpColors(LOOK.day.fill, LOOK.night.fill, k);
-    fill.intensity = lerp(LOOK.day.fillI, LOOK.night.fillI, k);
+    fill.intensity = lerp(LOOK.day.fillI, LOOK.night.fillI, k) * amb;
     if (envs) {
       // Solo puede haber un entorno: el de día se apaga en la primera mitad del fundido y el de noche se enciende en la
       // segunda, así el cambio ocurre cuando los dos están a cero y no se nota.
       const night = k >= 0.5;
       const tex = night ? envs.night.texture : envs.day.texture;
       if (scene.environment !== tex) scene.environment = tex;
-      scene.environmentIntensity = night ? LOOK.night.env * (2 * k - 1) : LOOK.day.env * (1 - 2 * k);
+      scene.environmentIntensity = (night ? LOOK.night.env * (2 * k - 1) : LOOK.day.env * (1 - 2 * k)) * amb;
     }
     renderer.toneMappingExposure = lerp(LOOK.day.exposure, LOOK.night.exposure, k);
-    for (const t of tracked) t.light.intensity = lerp(t.tint.day, t.tint.night, k);
+    for (const t of tracked) t.light.intensity = lerp(t.tint.day, t.tint.night, k) * (t.nivel ? t.nivel() : 1);
   };
 
   return {

@@ -437,8 +437,9 @@ export function buildTower(ctx: Ctx): Part {
       paint(t);
     },
     night(k) {
-      bright = lerp(0.9, 1.35, k);
-      halo.material.opacity = 0.04 + k * 0.5;
+      const on = ctx.portada?.luces.torre ?? 1;
+      bright = lerp(0.9, 1.35, k) * on;
+      halo.material.opacity = (0.04 + k * 0.5) * on;
       if (still) paint(1.2);
     },
   };
