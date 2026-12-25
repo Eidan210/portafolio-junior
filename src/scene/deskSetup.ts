@@ -12,6 +12,7 @@
 import * as THREE from "three";
 import type { Cell, Ctx, Part } from "@/scene/ctx";
 import { KEEP, cableGeometry, clamp01, displace, fbm3, fuse, helixAround, hueTexture, lerp, makeNoise3, mix, paint, radialTexture, roundedBox, roundedRectPath, sculpt, shade, smooth, smoothNormals, type Kind } from "@/scene/kit";
+import { ellipsoid, field, polygonize, roundCone, type Frame, type Shape } from "@/scene/sdf";
 import { DESK, MONITOR, SIDE_SCREEN, TOWER } from "@/scene/layout";
 import { buildTower } from "@/scene/pcTower";
 import { MONITOR_TOTAL, SCREEN_DESIGN, paintMonitor, paintTablet } from "@/scene/screens";
@@ -35,6 +36,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
   const { kit, scene, lighting, quality, still } = ctx;
   const updaters: ((t: number, dt: number) => void)[] = [];
   const nightHooks: ((k: number) => void)[] = [];
+  const luces = ctx.portada?.luces;
   const dummy = new THREE.Object3D();
   const tmpCol = new THREE.Color();
 
@@ -161,7 +163,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     const g = cv.getContext("2d");
     if (g) {
       if (id === "monitor") paintMonitor(g, cv.width, cv.height, Infinity, true);
-      else paintTablet(g, cv.width, cv.height, opts.clawd);
+      else paintTablet(g, cv.width, cv.height, opts.clawd, Boolean(ctx.portada));
     }
     const tex = kit.own(new THREE.CanvasTexture(cv));
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -267,8 +269,109 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     kit.box(s * 0.46, 0.05, 0.006, "matte", 0x4a4640, nx - s * 0.12, ny - 0.14, z + 0.008, undefined, { bevel: 0.002, rz: tilt });
   });
 
+  /* --- la portada nueva: un pato de goma de verdad, de una sola piel (pecho, cola respingona, cachetes y alas en relieve) --- */
+  if (ctx.portada) {
+    const duck = new THREE.Group();
+    duck.position.set(MON.x + 1.5, monTop, MON.z - 0.05);
+    duck.rotation.y = 0.3;
+    duck.scale.setScalar(1.08);
+    scene.add(duck);
+    const H = quality === "alta" ? 0.045 : 0.065;
+    const noise = makeNoise3(71);
+    /** Base girada `a` en X (cabeceo) y `b` en Z (ladeo). */
+    const giro = (a: number, b = 0): Frame => {
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(a, 0, b));
+      const e = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(q).toArray() as [number, number, number];
+      return { r: e(1, 0, 0), u: e(0, 1, 0), f: e(0, 0, 1) };
+    };
+    const piel = (formas: Shape[], h: number, suelo?: number) => {
+      const f = field(formas, suelo === undefined ? { pad: 3 * h } : { floor: suelo, floorK: 0.1, pad: 3 * h });
+      const caja = new THREE.Box3();
+      for (const s of formas) {
+        const m = s.k + h * 2;
+        caja.expandByPoint(new THREE.Vector3(s.box[0] - m, s.box[1] - m, s.box[2] - m));
+        caja.expandByPoint(new THREE.Vector3(s.box[3] + m, s.box[4] + m, s.box[5] + m));
+      }
+      const p = polygonize(f, [caja.min.x, caja.min.y, caja.min.z, caja.max.x, caja.max.y, caja.max.z], h);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(p.position, 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(p.normal, 3));
+      g.setIndex(new THREE.BufferAttribute(p.index, 1));
+      return g;
+    };
+    const cuerpo: Shape[] = [
+      ellipsoid([0, 0.56, -0.08], [0.78, 0.56, 0.88], 0, "cuerpo"),
+      ellipsoid([0, 0.62, 0.36], [0.62, 0.52, 0.5], 0.3, "pecho"),
+      roundCone([0, 0.68, -0.66], [0, 1.16, -1.1], 0.27, 0.06, 0.32, "cola"),
+      roundCone([0, 0.95, 0.3], [0, 1.3, 0.34], 0.37, 0.36, 0.2, "cuello"),
+      ellipsoid([0, 1.58, 0.38], [0.54, 0.5, 0.52], 0.1, "cabeza"),
+      ellipsoid([0.27, 1.45, 0.66], [0.2, 0.17, 0.16], 0.16, "cachete"),
+      ellipsoid([-0.27, 1.45, 0.66], [0.2, 0.17, 0.16], 0.16, "cachete"),
+      roundCone([0, 2.04, 0.38], [0.02, 2.22, 0.24], 0.075, 0.025, 0.09, "copete"),
+      roundCone([0.05, 2.03, 0.33], [0.1, 2.15, 0.16], 0.06, 0.02, 0.07, "copete"),
+    ];
+    for (const s of [-1, 1]) {
+      cuerpo.push(ellipsoid([s * 0.74, 0.7, -0.08], [0.15, 0.3, 0.5], 0.05, "ala", giro(0.32, s * 0.16)));
+      // Tres plumas que se abren hacia atrás.
+      for (let i = 0; i < 3; i++) cuerpo.push(roundCone([s * 0.77, 0.82 - i * 0.16, -0.3], [s * (0.78 - i * 0.02), 0.88 - i * 0.18, -0.76 + i * 0.09], 0.12, 0.05, 0.06, "ala"));
+    }
+    const AMARILLO = 0xffc91f;
+    const partes: THREE.BufferGeometry[] = [];
+    // El tinte del vinilo: más claro donde mira al cielo, más dorado abajo y en los pliegues.
+    partes.push(paint(piel(cuerpo, H, -0.002), (p, n) => {
+      const pliegue = Math.exp(-(((p.y - 1.13) / 0.1) ** 2)) * 0.5 + (1 - smooth(0, 0.3, p.y)) * 0.55;
+      const claro = mix(AMARILLO, 0xffe27d, clamp01(0.15 + 0.75 * Math.max(0, n.y)) * 0.65);
+      return shade(mix(claro, 0xf09a12, clamp01(pliegue + Math.max(0, -n.y) * 0.4)), 0.97 + noise(p.x * 3, p.y * 3, p.z * 3) * 0.06);
+    }));
+    // Pico: ancho, con la punta levantada y la sonrisa entre las dos mitades.
+    const NARANJA = 0xff7a1f;
+    partes.push(paint(piel([ellipsoid([0, 1.5, 0.94], [0.31, 0.1, 0.27], 0, "pico", giro(-0.12)), ellipsoid([0, 1.545, 1.13], [0.25, 0.065, 0.16], 0.1, "pico", giro(-0.4)), ellipsoid([0, 1.6, 0.88], [0.12, 0.09, 0.16], 0.1, "pico")], H * 0.7), (_, n) => mix(shade(NARANJA, 0.86), 0xff9a45, clamp01(0.35 + n.y * 0.6))));
+    partes.push(paint(piel([ellipsoid([0, 1.385, 0.92], [0.24, 0.075, 0.24], 0, "pico", giro(-0.16)), ellipsoid([0, 1.4, 1.06], [0.18, 0.05, 0.12], 0.08, "pico", giro(-0.3))], H * 0.7), () => shade(NARANJA, 0.82)));
+    for (const s of [-1, 1]) {
+      partes.push(paint(new THREE.SphereGeometry(1, 10, 8).scale(0.018, 0.012, 0.034).translate(s * 0.075, 1.683, 0.95), () => 0x8a3a0c));
+      // Ojos: óvalos negros de laca, con su reflejo grande y el pequeño.
+      const mira = new THREE.Euler(-0.08, s * 0.46, 0);
+      const pon = (g: THREE.BufferGeometry) => g.rotateX(mira.x).rotateY(mira.y).translate(s * 0.252, 1.73, 0.8);
+      partes.push(paint(pon(new THREE.SphereGeometry(1, 24, 18).scale(0.102, 0.135, 0.06)), () => 0x120f0d));
+      partes.push(paint(pon(new THREE.SphereGeometry(1, 12, 10).scale(0.034, 0.042, 0.016).translate(-0.03, 0.05, 0.05)), () => 0xffffff));
+      partes.push(paint(pon(new THREE.SphereGeometry(1, 10, 8).scale(0.015, 0.018, 0.01).translate(0.035, -0.045, 0.052)), () => 0xffffff));
+    }
+    const vinilo = kit.own(
+      kit.pbr
+        ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.34, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.16, sheen: 0.25, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xfff0b8) })
+        : new THREE.MeshLambertMaterial({ vertexColors: true }),
+    );
+    kit.mesh(fuse(partes, ["position", "normal", "color"]), vinilo, 0, 0, 0, duck).name = "pato";
+    partes.forEach((g) => g.dispose());
+    if (ctx.xmas) {
+      // Bufanda tejida: una vuelta al cuello y dos puntas que cuelgan por delante, con su fleco.
+      const ROJO = 0xc3262b;
+      const CREMA = 0xf3e6cf;
+      const lana: THREE.BufferGeometry[] = [];
+      const punto = (g: THREE.BufferGeometry) => displace(g, (x, y, z) => 0.014 * Math.sin(Math.atan2(x, z - 0.32) * 22 + y * 16) + 0.01 * noise(x * 9, y * 9, z * 9));
+      const vuelta = new THREE.TorusGeometry(0.45, 0.125, 18, 160).scale(1, 1, 0.92).rotateX(Math.PI / 2 - 0.12).translate(0, 1.13, 0.33);
+      lana.push(paint(punto(vuelta), (p) => (Math.sin(Math.atan2(p.x, p.z - 0.33) * 7) > 0.55 ? CREMA : ROJO)));
+      for (const [x, largo, gz, gx] of [[0.17, 0.52, 0.16, -0.2], [0.35, 0.38, 0.42, -0.12]] as const) {
+        const tira = roundedBox(0.24, largo, 0.085, 0.04, 3).clone().translate(0, -largo / 2, 0);
+        const t = paint(punto(tira), (p) => (Math.abs(p.y + largo * 0.72) < 0.045 || Math.abs(p.y + largo * 0.5) < 0.03 ? CREMA : ROJO));
+        lana.push(t.rotateX(gx).rotateZ(gz).translate(x, 1.12, 0.79 - x * 0.18));
+        for (let i = 0; i < 5; i++) lana.push(paint(new THREE.CylinderGeometry(0.014, 0.01, 0.09, 6).translate(-0.09 + i * 0.045, -largo - 0.03, 0).rotateX(gx).rotateZ(gz).translate(x, 1.12, 0.79 - x * 0.18), () => CREMA));
+      }
+      kit.mesh(fuse(lana, ["position", "normal", "color"]), kit.own(kit.pbr ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) : new THREE.MeshLambertMaterial({ vertexColors: true })), 0, 0, 0, duck);
+      lana.forEach((g) => g.dispose());
+    }
+    kit.blob(duck.position.x, monTop - 0.02, duck.position.z, 1.2, 0.9, 0.6);
+    // Se mece como en el agua; cada tanto se sacude.
+    updaters.push((t) => {
+      const c = t % 11;
+      const s = c < 0.9 ? Math.sin(c * 28) * Math.sin((c / 0.9) * Math.PI) : 0;
+      duck.rotation.z = Math.sin(t * 1.25) * 0.03 + s * 0.05;
+      duck.rotation.y = 0.3 + Math.sin(t * 0.55) * 0.06 + s * 0.09;
+    });
+  }
+
   /* --- patito de goma sobre el monitor: cuerpo de huevo con la cola respingona, cabeza, pico, ojos con brillo y alas --- */
-  {
+  if (!ctx.portada) {
     const duck = new THREE.Group();
     duck.position.set(MON.x + 1.5, monTop, MON.z - 0.1);
     duck.rotation.y = 0.2;
@@ -477,8 +580,9 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     lastRgb = t;
   });
   nightHooks.push((k) => {
-    bright = lerp(0.85, 1.35, k);
-    kbGlowMat.opacity = 0.05 + k * 0.4;
+    const on = luces?.torre ?? 1;
+    bright = lerp(0.85, 1.35, k) * on;
+    kbGlowMat.opacity = (0.05 + k * 0.4) * on;
     if (still) paintKeys(1.2, 0);
   });
   const flashKey = () => {
@@ -814,7 +918,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     if (lighting.budget.lamp) {
       // Cono de 63° (algo más abierto que la boca de la pantalla) con penumbra amplia y caída 1,8: la luz ámbar baña la madera,
       // la taza y el borde del teclado y se apaga sin un borde de foco.
-      const spot = lighting.light(new THREE.SpotLight(0xffd7a0, 0, 0, 1.1, 0.9, 1.8), { day: 0, night: 110 });
+      const spot = lighting.light(new THREE.SpotLight(0xffd7a0, 0, 0, 1.1, 0.9, 1.8), { day: 0, night: 110 }, () => luces?.lampara ?? 1);
       spot.position.copy(bp);
       spot.target.position.copy(T);
       scene.add(spot.target);
@@ -837,10 +941,11 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
         if (on && !lampShadow.autoUpdate) lampShadow.needsUpdate = true;
         lampShadow.autoUpdate = on;
       }
-      halo.material.opacity = 0.12 + k * 0.88;
-      poolMat.opacity = k * poolK;
-      lampBulbMat.color.setHex(mix(0xfff1c0, 0xfff6cf, k));
-      lampInnerMat.emissiveIntensity = k * 0.85;
+      const on = luces?.lampara ?? 1;
+      halo.material.opacity = (0.12 + k * 0.88) * on;
+      poolMat.opacity = k * poolK * on;
+      lampBulbMat.color.setHex(mix(0xfff1c0, 0xfff6cf, k)).multiplyScalar(0.12 + 0.88 * on);
+      lampInnerMat.emissiveIntensity = k * 0.85 * on;
     });
   }
 
@@ -971,8 +1076,11 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     { id: "tablet", rgb: 0xffa070, at: sideGlowAt, night: 12 },
   ];
   glowFor.slice(0, lighting.budget.screens).forEach((g) => {
-    const l = lighting.light(new THREE.PointLight(g.rgb, 0, 16, 2), { day: 0.15, night: g.night });
+    // En la portada nueva el monitor alumbra de verdad: el haz llega a la mesa, al teclado y a Buddy.
+    const fuerte = ctx.portada ? (g.id === "monitor" ? 5.2 : 2.6) : 1;
+    const l = lighting.light(new THREE.PointLight(ctx.portada && g.id === "monitor" ? 0xffd9bd : g.rgb, 0, ctx.portada ? 30 : 16, 2), { day: 0.15, night: g.night * fuerte }, () => luces?.[g.id === "monitor" ? "monitor" : "tableta"] ?? 1);
     l.position.copy(g.at);
+    if (ctx.portada && g.id === "monitor") l.position.z += 1.4;
   });
 
   /* --- el monitor que teclea el archivo de perfil --- */
@@ -1015,6 +1123,10 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     },
     night(k) {
       for (const h of nightHooks) h(clamp01(k));
+      if (luces) {
+        screenMats.monitor.color.setScalar(luces.monitor);
+        screenMats.tablet.color.setScalar(luces.tableta);
+      }
       tower.night?.(k);
     },
   };

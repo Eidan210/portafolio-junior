@@ -16,15 +16,20 @@
  */
 import * as THREE from "three";
 import { createBloom } from "@/scene/bloom";
-import type { Cell, Ctx, Part } from "@/scene/ctx";
+import type { Cell, Ctx, Luces, Part, Portada } from "@/scene/ctx";
 import { buildDesk } from "@/scene/deskSetup";
-import { buildDeck, buildFx, buildGarland, buildGifts, buildTerrain, buildTree } from "@/scene/environment";
-import { createKit, rng, smooth } from "@/scene/kit";
+import { buildDeck, buildFx, buildGarland, buildGifts, buildTree } from "@/scene/environment";
+import { clamp01, createKit, rng, smooth } from "@/scene/kit";
+import { CHAIR, replantear } from "@/scene/layout";
+import { estilo } from "@/scene/textures";
+import { guardarSombras } from "./sombras";
 import { createLighting } from "@/scene/lighting";
 import { createGovernor } from "@/scene/governor";
 import { paceDue, paceStep } from "@/scene/pace";
 import { springStep } from "@/lib/dockSpring";
 import { buildCat, buildChair, buildMascot } from "@/scene/mascot";
+import { crearCielo, LUZ_LUNA, ponerBruma } from "./cielo3d";
+import { crearPaisaje } from "./paisaje3d";
 
 export type SceneQuality = "alta" | "media" | "baja";
 /** Las dos pantallas del escritorio que se pueden pulsar (y en las que entra la cámara). */
@@ -125,7 +130,15 @@ export type World = {
 /* ---------- carga de sprites ---------- */
 
 /** Ajustes del encuadre vertical (se suman a los de siempre según lo alta que sea la pantalla). */
-export const CEL = { az: 0.3, el: 0.12, x: 3.6, y: 1.95, z: 0, w: 5.5, up: 8.6 };
+export const CEL = { az: 0.16, el: 0.02, x: 1.2, y: 1.2, z: 4, w: 6.5, up: 9.3 };
+/** Encuadre de escritorio: la cámara mira más de frente que antes, para que se vean el valle, las montañas y el cielo. */
+export const CASA = { az: 0.42, el: 0.2, dist: 57, ancho: 40, x: 3.4, y: 7, z: 2.5, up: 5.1, fov: 32 };
+
+/** Buddy tiene dos puestos: girado hacia la visita, a un lado del teclado, y pegado a la mesa, tecleando. */
+const VISITA = { x: 3.5, z: 11, yaw: 0.4 };
+const TECLADO = { x: -2.4, z: 8.7, yaw: -2.98 };
+/** Cada cuánto se da la vuelta (s): lo que mira y lo que teclea. */
+const TURNO = { mira: 15, teclea: 8, gira: 1.7 };
 
 const GRID = 16;
 const BLOCK = 32;
@@ -208,15 +221,44 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
-  const lighting = createLighting(renderer, scene, quality, shadows);
+  ponerBruma();
+  estilo.cortezaHonda = true;
+  // Buddy frente al teclado: la tarima crece hacia delante para que quepan él, la alfombra y el gato.
+  replantear({ deck: { z1: 17 }, rug: { x: 8.6, z: 10.3 }, cat: { x: 13.7, z: 12.1, yaw: 0.35 }, tree: { x: 19.5, z: -22 } });
+  const camera = new THREE.PerspectiveCamera(CASA.fov, 1, 1, 1700);
+  // Con movimiento reducido (o de día) no hay entrada: todo nace encendido.
+  const entrada = !still && Boolean(opts.night);
+  const nada = entrada ? 0 : 1;
+  const luces: Luces = { ambiente: entrada ? 0.1 : 1, faroles: nada, guirnalda: nada, arbol: nada, lampara: nada, torre: nada, tableta: nada, monitor: nada };
+  const portada: Portada = { luces, luna: LUZ_LUNA, teclea: { k: entrada ? 1 : 0 }, gafas: { k: 0 }, risa: { on: false } };
+  const lighting = createLighting(renderer, scene, quality, shadows, portada);
   const kit = createKit({ scene, quality, shadows });
   const rand = rng(7);
-  const ctx: Ctx = { kit, scene, lighting, rand, quality, xmas: opts.xmas, still };
+  const ctx: Ctx = { kit, scene, lighting, rand, quality, xmas: opts.xmas, still, portada };
   const parts: Part[] = [];
+  /** El eje de la silla: todo lo del carro se mide desde ahí. */
+  const EJE = new THREE.Vector3(CHAIR.x, 0, CHAIR.z);
 
   /* --- mundo: suelo, tarima y alfombra, árbol, guirnalda y regalos --- */
-  parts.push(buildTerrain(ctx));
+  /** Lo que tapa el texto en un computador: ahí no crecen flores ni piedras. */
+  const ojo = new THREE.PerspectiveCamera(CASA.fov, 1.9, 1, 400);
+  const punto = new THREE.Vector3();
+  {
+    const ancho = 2 * Math.tan((CASA.fov * Math.PI) / 360) * CASA.dist * 1.9;
+    const sx0 = 0.123 * ancho - 1.2;
+    const tx = CASA.x - sx0 * Math.cos(CASA.az);
+    const tz = CASA.z + sx0 * Math.sin(CASA.az);
+    ojo.position.set(tx + Math.sin(CASA.az) * Math.cos(CASA.el) * CASA.dist, CASA.y + Math.sin(CASA.el) * CASA.dist, tz + Math.cos(CASA.az) * Math.cos(CASA.el) * CASA.dist);
+    ojo.lookAt(tx, CASA.y + CASA.up, tz);
+    ojo.updateMatrixWorld(true);
+  }
+  const despejado = (x: number, z: number) => {
+    punto.set(x, 0.5, z).project(ojo);
+    return punto.z < 1 && punto.x < -0.38 && punto.y > -0.68;
+  };
+  const cielo = crearCielo(scene, quality === "alta" && !movil);
+  parts.push(cielo);
+  parts.push(crearPaisaje(ctx, despejado));
   buildDeck(ctx);
   parts.push(buildTree(ctx));
   parts.push(buildGarland(ctx));
@@ -233,10 +275,17 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   }
 
   /* --- escritorio, silla, Clawd, gato y partículas --- */
-  buildChair(ctx);
+  // La silla con Buddy es una sola pieza que rueda y gira: se arma con su propio acumulador dentro de `carro`.
+  const carro = new THREE.Group();
+  const sillaKit = createKit({ scene: carro as unknown as THREE.Scene, quality, shadows });
+  const enCarro: Ctx = { ...ctx, kit: sillaKit, scene: carro as unknown as THREE.Scene };
+  buildChair(enCarro);
   const desk = buildDesk(ctx, { clawd: coding });
   parts.push(desk);
-  const mascot = buildMascot(ctx, { frame: "clawd-coding", cells: coding, hat });
+  const mascot = buildMascot(enCarro, { frame: "clawd-coding", cells: coding, hat });
+  sillaKit.flush();
+  for (const o of carro.children) o.position.sub(EJE);
+  scene.add(carro);
   parts.push(mascot);
   parts.push(buildCat(ctx));
   parts.push(buildFx(ctx));
@@ -244,6 +293,13 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   kit.flush();
   // Halo de los emisores (solo en alta): una pasada aparte sobre el render principal, que no cambia. Siempre encendido.
   const bloom = quality === "alta" && !movil ? createBloom(renderer, scene, camera) : null;
+  // De delante a atrás: lo cercano primero, luego el prado, los pinos, el valle, las montañas y el cielo. Lo que queda tapado
+  // no llega a colorearse. (Solo cambia el orden de lo opaco: la imagen es la misma.)
+  scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || o.material.transparent || o.renderOrder !== 0) return;
+    if (typeof o.userData.capa === "number") o.renderOrder = o.userData.capa;
+  });
+  const sombras = shadows ? guardarSombras(renderer, scene) : null;
   // Las estadísticas suman el cuadro entero (render principal y pasadas del halo): se ponen a cero al empezar cada uno.
   renderer.info.autoReset = false;
 
@@ -256,10 +312,64 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     for (const p of parts) p.night?.(k);
   };
   applyLook(nightK);
+  /* --- Buddy va y viene: 0 = mira a la visita, 1 = teclea --- */
+  let puesto = portada.teclea.k;
+  let quiere = puesto;
+  let turno = 0;
+  const colocar = (k: number) => {
+    // Primero se separa de la mesa y luego gira (y al revés al volver): el respaldo nunca la atraviesa.
+    const g = smooth(0.12, 0.86, 1 - k);
+    const z = k > 0.5 ? THREE.MathUtils.lerp(VISITA.z + 0.6, TECLADO.z, smooth(0.62, 1, k)) : THREE.MathUtils.lerp(VISITA.z, VISITA.z + 0.6, smooth(0, 0.5, k));
+    carro.position.set(THREE.MathUtils.lerp(TECLADO.x, VISITA.x, g), 0, z);
+    carro.rotation.y = THREE.MathUtils.lerp(TECLADO.yaw, VISITA.yaw, g);
+    portada.teclea.k = smooth(0.7, 1, k);
+  };
+  colocar(puesto);
+  const mirar = () => {
+    quiere = 0;
+    turno = 0;
+  };
+  /* --- sus caras: al darse la vuelta aprieta los ojos de contento (><); una visita sí y otra no se pone las gafas --- */
+  let visita = 0;
+  let llego = !entrada;
+  let risaT = 0;
+  let gafasSi = false;
+  const caras = (dt: number) => {
+    if (puesto > 0.4) llego = false;
+    else if (puesto === 0 && !llego) {
+      llego = true;
+      visita++;
+      risaT = 1.6;
+    }
+    if (llego && quiere === 0 && turno > 4.2 && turno < 5) gafasSi = visita % 2 === 1;
+    risaT = Math.max(0, risaT - dt);
+    portada.risa.on = risaT > 0;
+    const g = portada.gafas;
+    g.k = gafasSi ? Math.min(1, g.k + dt / 0.55) : Math.max(0, g.k - dt / 0.35);
+  };
+  /** La entrada: todo a oscuras, se prenden los faroles, la guirnalda bombilla a bombilla, el árbol, la lámpara, el computador y,
+   *  al final, el monitor; con esa luz Buddy se da la vuelta. −1 cuando ya acabó (o no hay). */
+  let entradaT = entrada ? 0 : -1;
+  const parpadeo = (e: number, t0: number) => (e < t0 ? 0 : e < t0 + 0.07 ? 0.7 : e < t0 + 0.15 ? 0.1 : e < t0 + 0.2 ? 0.85 : e < t0 + 0.28 ? 0.35 : 1);
+  const encender = (e: number) => {
+    luces.faroles = smooth(0.15, 0.7, e);
+    luces.guirnalda = clamp01((e - 0.55) / 1.75);
+    luces.arbol = smooth(1.9, 2.8, e);
+    luces.lampara = parpadeo(e, 2.55);
+    luces.torre = smooth(2.95, 3.35, e);
+    luces.tableta = smooth(3.3, 3.5, e);
+    luces.monitor = parpadeo(e, 3.75) * (0.75 + 0.25 * smooth(4, 4.5, e));
+    luces.ambiente = 0.1 + 0.25 * smooth(0.6, 2.6, e) + 0.65 * smooth(2.6, 4.9, e);
+    if (e >= 5) {
+      entradaT = -1;
+      for (const k of Object.keys(luces) as (keyof Luces)[]) luces[k] = 1;
+      mirar();
+    }
+  };
   // Cámara: al empezar a verse, la escena «se acerca» desde un poco más lejos (se salta con movimiento reducido).
-  let introMul = still ? 1 : 1.42;
+  let introMul = still ? 1 : 1.3;
   /** Giro extra de la entrada: la cámara llega barriendo la escena. */
-  let introSwing = still ? 0 : -0.5;
+  let introSwing = still ? 0 : -0.42;
   /** Segundo (reloj de pared) en que empezó el acercamiento; −1 mientras no haya empezado. */
   let introAt = -1;
   let started = false;
@@ -480,10 +590,10 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     // Mismo umbral que el CSS (`max-aspect-ratio: 105/100`): por debajo, la ventana va arriba y la escena al centro.
     const wide = aspect >= 1.05;
     if (wide) {
-      view.az = 0.42;
-      view.el = 0.42;
+      view.az = CASA.az;
+      view.el = CASA.el;
       view.par = 1;
-      target.set(3, 7, 0);
+      target.set(CASA.x, CASA.y, CASA.z);
       // La ventana de la izquierda ocupa una columna: la escena se encuadra en el espacio libre que queda a su derecha
       // (escritorio, silla y un trozo de copa) y se corre hasta el centro de ese hueco.
       const m = Math.min(36, Math.max(16, width * 0.026));
@@ -491,30 +601,31 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       const cardRight = m + (height <= 520 ? Math.min(448, width * 0.62) : Math.min(416, width - 2 * m));
       const freeAspect = Math.max(0.4, (width - cardRight) / height);
       // 41 unidades de ancho: la mesa larga entera (de la planta a la torre) y Clawd en su silla, con aire a los lados.
-      view.dist = Math.max(60, 41 / (2 * tanHalf * freeAspect));
+      view.dist = Math.max(CASA.dist, CASA.ancho / (2 * tanHalf * freeAspect));
       const worldW = 2 * tanHalf * view.dist * aspect;
       // Clawd, más cerca de la cámara, ocupa más a la derecha de lo que dice la planta: la escena se corre un poco a la izquierda.
       view.shiftX = Math.min(11, (cardRight / 2 / width) * worldW) - 1.2;
-      view.shiftY = aspect < 1.5 ? 1 : 0;
+      view.shiftY = CASA.up + (aspect < 1.5 ? 1 : 0);
     } else {
       // Vertical: encuadre propio. La cámara baja y mira la mesa en diagonal: Clawd queda grande en primer plano,
       // las pantallas detrás y el árbol arriba; el cielo deja sitio al texto. En el sitio actual cabía la mesa entera, pequeña.
       const tall = Math.min(1, Math.max(0, (0.9 - aspect) / 0.4));
       view.az = 0.42 + tall * CEL.az;
-      view.el = 0.42 - tall * CEL.el;
-      target.set(3 + tall * CEL.x, 7 + tall * CEL.y, tall * CEL.z);
+      view.el = 0.28 - tall * CEL.el;
+      target.set(3 + tall * CEL.x, 7 + tall * CEL.y, 2 + tall * CEL.z);
       view.dist = Math.max(38, (34 - tall * CEL.w) / (2 * tanHalf * Math.max(aspect, 0.2)));
-      view.shiftX = 0;
-      view.shiftY = 2 + tall * CEL.up;
+      // En una tableta el texto va a la izquierda, no arriba: la escena se corre a la derecha y baja.
+      const tableta = width >= 760 ? 1 - tall : 0;
+      view.shiftX = tableta * 9;
+      view.shiftY = 2 + tall * CEL.up + tableta * 4;
       view.par = 1.2;
     }
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-    // La bruma de fondo sigue a la cámara y es muy sutil: empieza a 1,4 veces la distancia de la cámara, así que el diorama queda
-    // nítido y solo el fondo lejano se funde con el color del cielo (azul marino de noche).
+    // La bruma empieza detrás de la tarima (la escena queda nítida) y `far` es su escala: a esa distancia ya se lleva dos tercios.
     if (scene.fog instanceof THREE.Fog) {
-      scene.fog.near = view.dist * 1.4;
-      scene.fog.far = view.dist * 3.3;
+      scene.fog.near = view.dist * 1.25;
+      scene.fog.far = 900;
     }
     // Tamaño en píxeles de las partículas suaves (vapor): px por unidad de mundo a distancia 1.
     kit.pointScale.value = (height * renderer.getPixelRatio()) / (2 * tanHalf);
@@ -580,9 +691,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   };
 
   /*
-   * Sombras del sol (y de la lámpara de noche): se recalculan en un cuadro dibujado de cada dos. Lo único que las mueve es lo
-   * que se anima despacio (Clawd respirando y tecleando, el vaivén del árbol): a 30–36 veces por segundo no se distingue,
-   * y es una pasada entera de la escena menos en la mitad de los cuadros. La cámara no las cambia, ni el fundido día/noche.
+   * Sombras del sol (y de la lámpara de noche): lo quieto se pinta una vez y se guarda (`sombras.ts`); lo que se mueve se repinta
+   * en cada cuadro en computador y en uno de cada dos en celular.
    * `shadowsNow` fuerza el siguiente (al arrancar, al cambiar de tamaño o con movimiento reducido).
    */
   let shadowTurn = false;
@@ -605,7 +715,11 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   };
 
   /** `now` en ms (reloj de pared, el de `requestAnimationFrame` y `performance.now()`). */
+  let antesReal = -1;
   const update = (now: number, dt: number) => {
+    // La entrada va con el reloj de pared, como la cámara: dura lo mismo vaya la escena a 60 o a 5 cuadros.
+    const dtReal = antesReal < 0 ? 0 : Math.max(0, now - antesReal) / 1000;
+    antesReal = now;
     const t = now / 1000;
     // Cámara con paralaje: un muelle crítico hacia el puntero. Con el ratón quieto la cámara se queda quieta: las pantallas
     // pulsables y lo que se abre desde ellas no deben moverse solas (una deriva en reposo las dejaba en marcha siempre).
@@ -619,10 +733,10 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     // el paso de cada cuadro limitado, un equipo lento lo alargaba y las pantallas pulsables tardaban en quedarse quietas).
     if (!still && started && introMul > 1) {
       if (introAt < 0) introAt = t;
-      const u = Math.min(1, (t - introAt) / 2.6);
-      const e = 1 - Math.pow(1 - u, 4);
-      introMul = u >= 1 ? 1 : 1 + (1 - e) * 0.42;
-      introSwing = u >= 1 ? 0 : -(1 - e) * 0.5;
+      const u = Math.min(1, (t - introAt) / (entrada ? 5.2 : 2.6));
+      const e = entrada ? u * u * u * (u * (u * 6 - 15) + 10) : 1 - Math.pow(1 - u, 4);
+      introMul = u >= 1 ? 1 : 1 + (1 - e) * 0.3;
+      introSwing = u >= 1 ? 0 : -(1 - e) * 0.42;
     }
     if (!still) {
       // Órbita con inercia y regreso suave; desplazamiento con muelle (sin escalones de la rueda).
@@ -641,7 +755,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
         }
       }
       orb.az = Math.max(-1.05, Math.min(0.95, orb.az));
-      orb.el = Math.max(-0.26, Math.min(0.42, orb.el));
+      orb.el = Math.max(-0.13, Math.min(0.5, orb.el));
       scrollS += (scrollK - scrollS) * (1 - Math.exp(-9 * dt));
       if (hopV || hopY) {
         hopV -= 62 * dt;
@@ -660,6 +774,23 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
         if (Math.abs(nightTarget - nightK) < 0.003) nightK = nightTarget;
         applyLook(nightK);
       }
+      if (entradaT >= 0 && started) {
+        entradaT += Math.min(0.2, dtReal);
+        encender(entradaT);
+        applyLook(nightK);
+      } else if (entradaT < 0) {
+        turno += dt;
+        if (turno > (quiere ? TURNO.teclea : TURNO.mira)) {
+          turno = 0;
+          quiere = quiere ? 0 : 1;
+        }
+      }
+      if (puesto !== quiere) {
+        const paso = dt / TURNO.gira;
+        puesto = quiere > puesto ? Math.min(quiere, puesto + paso) : Math.max(quiere, puesto - paso);
+        colocar(puesto * puesto * (3 - 2 * puesto));
+      }
+      caras(dt);
       const pt = partsClock(now);
       for (const p of parts) p.update?.(pt, dt);
     }
@@ -667,7 +798,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
 
   const render = () => {
     renderer.info.reset();
-    shadowTurn = ++shadowN % (movil ? 4 : 2) === 0;
+    // Con lo quieto guardado (`sombras.ts`), repintar lo que se mueve cuesta poco: en computador, en cada cuadro.
+    shadowTurn = movil ? ++shadowN % 2 === 0 : true;
     if (shadows) renderer.shadowMap.needsUpdate = shadowsNow || still || shadowTurn;
     shadowsNow = false;
     renderer.render(scene, camera);
@@ -799,6 +931,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       if (still && active) render();
     },
     setFrame(frame) {
+      if (frame !== "clawd-coding") mirar();
       if (frame === currentFrame) return;
       currentFrame = frame;
       const cached = frames.get(frame);
@@ -864,7 +997,14 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
       scrollK = Math.max(0, Math.min(1, k));
     },
     poke() {
-      if (!still && hopY === 0) hopV = 17;
+      mirar();
+      risaT = 1.3;
+      if (still) {
+        // Sin animaciones, cada toque le quita o le pone las gafas.
+        portada.gafas.k = 1 - portada.gafas.k;
+        mascot.update?.(0, 0);
+        if (active) render();
+      } else if (hopY === 0) hopV = 17;
     },
     ratio: () => renderer.getPixelRatio(),
     fly(to, ms, onRect) {
@@ -932,6 +1072,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points) o.geometry.dispose();
       });
       bloom?.dispose();
+      sombras?.dispose();
+      sillaKit.dispose();
       kit.dispose();
       lighting.dispose();
       renderer.dispose();
