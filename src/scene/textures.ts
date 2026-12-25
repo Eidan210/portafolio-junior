@@ -461,7 +461,65 @@ export function weaveMaps(): SurfaceMaps {
 /* ---------- corteza ---------- */
 
 /** Placas de corteza separadas por grietas verticales que serpentean (periódicas en los dos ejes) y alguna grieta cruzada. */
+/** Lo que cambia en la portada nueva: corteza de grietas largas en vez de placas en fila. */
+export const estilo = { cortezaHonda: false };
+
+/** Corteza vieja: crestas verticales que se juntan y se separan, con grietas hondas entre ellas. Repite sin costura. */
+function cortezaHonda(): SurfaceMaps {
+  const w = 512;
+  const h = 512;
+  const [cc, gc] = canvas(w, h);
+  const [cd, gd] = canvas(w, h);
+  const tabla = (nx: number, ny: number, semilla: number) => {
+    const r = rng(semilla);
+    const v = Array.from({ length: nx * ny }, () => r());
+    return (x: number, y: number) => {
+      const fx = (((x % 1) + 1) % 1) * nx;
+      const fy = (((y % 1) + 1) % 1) * ny;
+      const x0 = Math.floor(fx) % nx;
+      const y0 = Math.floor(fy) % ny;
+      const sx = fx - Math.floor(fx);
+      const sy = fy - Math.floor(fy);
+      const u = sx * sx * (3 - 2 * sx);
+      const k = sy * sy * (3 - 2 * sy);
+      const at = (i: number, j: number) => v[(j % ny) * nx + (i % nx)] ?? 0;
+      return (at(x0, y0) * (1 - u) + at(x0 + 1, y0) * u) * (1 - k) + (at(x0, y0 + 1) * (1 - u) + at(x0 + 1, y0 + 1) * u) * k;
+    };
+  };
+  if (gc && gd) {
+    const col = gc.createImageData(w, h);
+    const dat = gd.createImageData(w, h);
+    const [a, b, c, d, e] = [tabla(9, 3, 5), tabla(21, 8, 11), tabla(5, 5, 23), tabla(64, 30, 31), tabla(128, 128, 47)] as const;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = y / h;
+        const u = x / w + (c(x / w, v) - 0.5) * 0.16;
+        const g1 = Math.abs(a(u, v) * 2 - 1);
+        const g2 = Math.abs(b(u, v) * 2 - 1);
+        // Grietas donde el ruido cruza el medio: anchas las de la primera capa, finas las de la segunda.
+        const cresta = Math.min(1, Math.pow(g1 * 2.6, 0.7)) * (0.5 + 0.5 * Math.min(1, Math.pow(g2 * 2.4, 0.6)));
+        const fibra = d(u, v) * 0.16 + e(x / w, v) * 0.1;
+        const hgt = Math.max(0, Math.min(1, cresta * 0.82 + fibra - 0.04));
+        const i = (y * w + x) * 4;
+        const k = 0.34 + hgt * 0.74;
+        col.data[i] = clamp255(k * 255);
+        col.data[i + 1] = clamp255(k * 248);
+        col.data[i + 2] = clamp255(k * 236);
+        col.data[i + 3] = 255;
+        dat.data[i] = clamp255(hgt * 255);
+        dat.data[i + 1] = 255;
+        dat.data[i + 2] = 0;
+        dat.data[i + 3] = 255;
+      }
+    }
+    gc.putImageData(col, 0, 0);
+    gd.putImageData(dat, 0, 0);
+  }
+  return { map: texture(cc, true, [4.4, 6]), bump: texture(cd, false, [4.4, 6]), bumpScale: 3.2 };
+}
+
 export function barkMaps(): SurfaceMaps {
+  if (estilo.cortezaHonda) return cortezaHonda();
   const w = 256;
   const h = 512;
   const [cc, gc] = canvas(w, h);

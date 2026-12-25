@@ -112,7 +112,7 @@ function cima(x: number, z: number): number {
   const hueco = 1 - 0.5 * smooth(0.93, 0.995, m);
   const macizo = 0.55 + 0.75 * roca(x * 0.0024 + 60, z * 0.0024 + 12);
   // El borde de la malla queda enterrado en el pie de monte: no asoma.
-  return lerp(-34, 6, smooth(440, 520, r)) + (s / norm) * 150 * macizo * hueco * smooth(430, 760, r) * (1 - 0.35 * smooth(1000, 1250, r));
+  return lerp(-34, 6, smooth(440, 520, r)) + (s / norm) * 128 * macizo * hueco * smooth(430, 760, r) * (1 - 0.35 * smooth(1000, 1250, r));
 }
 
 export type Paisaje = Part & { altura: typeof altura };
@@ -235,6 +235,7 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
     geo.setIndex(idx);
     geo.computeVertexNormals();
     const nor = geo.getAttribute("normal");
+    const nev = new Float32Array(pos.length / 3);
     for (let k = 0; k < pos.length / 3; k++) {
       const x = pos[k * 3] ?? 0;
       const y = pos[k * 3 + 1] ?? 0;
@@ -242,18 +243,46 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
       const g = roca(x * 0.05, z * 0.05 + y * 0.04);
       // Nieve en lo alto y donde la ladera la aguanta; roca en las paredes; bosque oscuro al pie.
       const nieve = smooth(18, 46, y + (g - 0.5) * 34) * smooth(0.5, 0.8, nor.getY(k) + (g - 0.5) * 0.3);
-      let rgb = mix(0x33473f, mix(0x3c475f, 0x5a6782, g), smooth(12, 44, y + (g - 0.5) * 22));
-      rgb = mix(rgb, 0xd3e3ff, nieve);
+      const rgb = mix(0x2b3f39, mix(0x36405a, 0x5a6684, g), smooth(8, 40, y + (g - 0.5) * 22));
+      nev[k] = nieve;
       c.setHex(rgb);
       col.set([c.r, c.g, c.b], k * 3);
     }
     geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    suelo(kit.mesh(geo, kit.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 })), 0, 0, 0, undefined, false, false));
+    geo.setAttribute("aNieve", new THREE.BufferAttribute(nev, 1));
+    const mat = kit.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
+    const uN = { value: 1 };
+    // El detalle se calcula por píxel: la nieve se mete en las grietas, la roca tiene estratos y las auroras la tiñen de verde.
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uNoc = uN;
+      sh.vertexShader = `attribute float aNieve;\nvarying float vNi;\nvarying vec3 vPm;\n${sh.vertexShader}`.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vNi = aNieve;\n  vPm = position;");
+      sh.fragmentShader = `uniform float uNoc;\nvarying float vNi;\nvarying vec3 vPm;
+float mH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float mN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mH(i), mH(i + vec2(1,0)), f.x), mix(mH(i + vec2(0,1)), mH(i + vec2(1,1)), f.x), f.y); }
+float mF(vec2 p) { return mN(p * 0.07) * 0.5 + mN(p * 0.19 + 9.0) * 0.3 + mN(p * 0.47 + 4.0) * 0.2; }
+${sh.fragmentShader}`
+        .replace("#include <color_fragment>", `#include <color_fragment>
+  float mR = mF(vPm.xz + vec2(vPm.y * 0.6, 0.0));
+  float mNi = smoothstep(0.36, 0.6, vNi + (mR - 0.5) * 1.15);
+  diffuseColor.rgb *= 0.62 + 0.75 * mN(vec2(vPm.y * 0.42 + mR * 5.0, (vPm.x + vPm.z) * 0.02));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.84, 1.0), mNi);`)
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+  {
+    vec2 q = vPm.xz + vec2(vPm.y * 0.6, 0.0);
+    vec3 gr = vec3(mF(q + vec2(2.0, 0.0)) - mR, 0.0, mF(q + vec2(0.0, 2.0)) - mR) * (3.4 - 1.6 * mNi);
+    normal = normalize(normal - (viewMatrix * vec4(gr, 0.0)).xyz);
+  }`)
+        .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+  totalEmissiveRadiance += vec3(0.006, 0.05, 0.036) * (0.25 + mNi) * smoothstep(10.0, 80.0, vPm.y) * uNoc;`);
+    };
+    noches.push((k) => (uN.value = k));
+    suelo(kit.mesh(geo, mat, 0, 0, 0, undefined, false, false));
   }
 
   /* ---------- lago ---------- */
   {
     const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uNoche: { value: 1 } }]) as Record<string, THREE.IUniform>;
+    u.uLuces = { value: [[-168, -226], [-160, -212], [-150, -200], [-142, -190], [-132, -184], [-120, -176], [-178, -236]].map(([x = 0, z = 0]) => new THREE.Vector3(x, z, 0)) };
     const geo = new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2).scale(LAGO.rx * 1.4, 1, LAGO.rz * 1.4);
     const mat = kit.own(
       new THREE.ShaderMaterial({
@@ -273,6 +302,8 @@ void main() {
 varying vec3 vP;
 #include <fog_pars_fragment>
 float hs(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+uniform vec3 uLuces[7];
+${GLSL_AGUA}
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1,0)), f.x), mix(hs(i + vec2(0,1)), hs(i + vec2(1,1)), f.x), f.y); }
 float ola(vec2 p) { return ns(p * 0.16 + uT * vec2(0.1, 0.06)) * 0.6 + ns(p * 0.47 - uT * vec2(0.13, 0.2)) * 0.3 + ns(p * 1.3 + uT * vec2(0.3, -0.2)) * 0.12; }
 void main() {
@@ -294,6 +325,14 @@ void main() {
   float estela = pow(lado, 700.0) * 0.55 + pow(lado, 160.0) * 0.3;
   col += vec3(0.86, 0.88, 0.95) * estela * (0.25 + 1.5 * chispa) * uNoche;
   col += vec3(1.0) * chispa * 0.12 * (1.0 - uNoche);
+  if (uNoche > 0.01) {
+    col += aurora(normalize(vec3(r.x, r.y * 0.72, r.z)), uT) * 0.7 * smoothstep(0.02, 0.09, r.y) * uNoche;
+    for (int i = 0; i < 7; i++) {
+      vec2 al = uLuces[i].xy - vP.xz;
+      float dl = length(al);
+      col += vec3(1.0, 0.66, 0.32) * pow(max(dot(rh, al / dl), 0.0), 5200.0) * (0.25 + 1.3 * chispa) * exp(-dl / 62.0) * 1.9 * uNoche;
+    }
+  }
   gl_FragColor = vec4(col, 1.0);
   #include <fog_fragment>
 }`,
@@ -303,7 +342,6 @@ void main() {
     partes.push((t) => (u.uT!.value = t));
     noches.push((k) => (u.uNoche!.value = k));
   }
-  void GLSL_AGUA;
 
   /* ---------- pinos ---------- */
   {
@@ -379,7 +417,7 @@ void main() {
     };
     // Los que enmarcan la escena, a mano: detrás de la tarima, nunca entre ella y la cámara.
     const marco: [number, number, number][] = [
-      [-70, -14, 15], [-76, -4, 18], [-66, 2, 12],
+      [-88, -24, 16], [-90, -8, 18], [-80, 4, 12],
       [16, -58, 15], [23, -64, 18], [30, -56, 12.5], [44, -42, 17], [51, -34, 13.5], [57, -47, 20], [39, -52, 14], [64, -30, 15], [60, -12, 12.5], [68, 2, 15],
     ];
     for (const [x, z, h] of marco) pon(x, z, h, cerca);
@@ -411,6 +449,7 @@ void main() {
   }
 
   /* ---------- pueblo ---------- */
+  const chimeneas: THREE.Vector3[] = [];
   {
     const casa: { pared: THREE.Matrix4[]; techo: THREE.Matrix4[]; luz: THREE.Matrix4[] } = { pared: [], techo: [], luz: [] };
     const luces: number[] = [];
@@ -427,6 +466,7 @@ void main() {
       for (const s of [-1, 1]) for (const f of [-0.24, 0.24]) if (rand() < 0.8) casa.luz.push(g.matrix.clone().multiply(m.makeTranslation((s * w) / 2 + s * 0.02, h * 0.52, f * d)).multiply(new THREE.Matrix4().makeScale(0.06, h * 0.42, d * 0.22)));
       for (const s of [-1, 1]) if (rand() < 0.85) casa.luz.push(g.matrix.clone().multiply(m.makeTranslation((rand() - 0.5) * w * 0.3, h * 0.52, (s * d) / 2 + s * 0.02)).multiply(new THREE.Matrix4().makeScale(w * 0.3, h * 0.42, 0.06)));
       luces.push(x, altura(x, z) + h * 0.6, z);
+      if (h < 4.6 && luces.length % 9 === 0) chimeneas.push(new THREE.Vector3(x, altura(x, z) + h + w * 0.55, z));
     };
     for (let i = 0, k = 0; i < casas && k < 900; k++) {
       const a = rand() * TAU;
@@ -469,6 +509,230 @@ void main() {
     noches.push((k) => {
       halo.material.opacity = 0.85 * k;
       ventana.color.setHex(mix(0x6d7f8c, 0xffd28a, k));
+    });
+  }
+
+  /* ---------- molino: en la loma de detrás del pueblo, con las aspas al viento ---------- */
+  {
+    // En pantallas de celular va al otro lado del pueblo: a la izquierda quedaría detrás del título.
+    const [x, z] = alta ? [-191, -262] : [-130, -252];
+    const y = altura(x, z) - 0.5;
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.y = 0.75;
+    g.scale.setScalar(1.9);
+    scene.add(g);
+    const muro = kit.own(new THREE.MeshStandardMaterial({ color: 0xc9bda6, roughness: 0.95 }));
+    const oscuro = kit.own(new THREE.MeshStandardMaterial({ color: 0x4b3527, roughness: 0.9 }));
+    kit.mesh(new THREE.CylinderGeometry(2.2, 3.3, 12, 12).translate(0, 6, 0), muro, 0, 0, 0, g, false, false);
+    kit.mesh(new THREE.ConeGeometry(2.8, 3.2, 12).translate(0, 13.6, 0), kit.own(new THREE.MeshStandardMaterial({ color: xmas ? 0xc9d6ea : 0x7a4a3a, roughness: 0.9 })), 0, 0, 0, g, false, false);
+    const luz = kit.emit(0xffd28a);
+    kit.mesh(fuse([new THREE.BoxGeometry(0.9, 1.3, 0.1).translate(0, 7.6, 2.72), new THREE.BoxGeometry(0.9, 1.3, 0.1).translate(0, 3.4, 3.12)], ["position", "normal"]), luz, 0, 0, 0, g, false, false);
+    const aspas = new THREE.Group();
+    aspas.position.set(0, 12, 3.1);
+    g.add(aspas);
+    const palos: THREE.BufferGeometry[] = [new THREE.CylinderGeometry(0.4, 0.4, 1.4, 8).rotateX(Math.PI / 2)];
+    const lonas: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU;
+      palos.push(new THREE.BoxGeometry(0.26, 8.6, 0.2).translate(0, 4.3, 0).rotateZ(a));
+      for (let k = 0; k < 6; k++) palos.push(new THREE.BoxGeometry(1.7, 0.12, 0.12).translate(0.75, 2.2 + k * 1.2, 0.02).rotateZ(a));
+      lonas.push(new THREE.PlaneGeometry(1.5, 6.4).translate(0.85, 5.2, 0.1).rotateZ(a));
+    }
+    kit.mesh(fuse(palos, ["position", "normal"]), oscuro, 0, 0, 0, aspas, false, false);
+    kit.mesh(fuse(lonas, ["position", "normal"]), kit.own(new THREE.MeshStandardMaterial({ color: 0xe9e0cc, roughness: 0.9, side: THREE.DoubleSide })), 0, 0, 0, aspas, false, false);
+    partes.push((t) => (aspas.rotation.z = -t * 0.42));
+    noches.push((k) => luz.color.setHex(mix(0x6d7f8c, 0xffd28a, k)));
+  }
+
+  /* ---------- el tren: un viaducto de piedra cruza el valle por detrás del pueblo y pasa un tren con las ventanas encendidas ---------- */
+  {
+    const Y = VALLE + 10;
+    const via = new THREE.CatmullRomCurve3(
+      [
+        [-498, -40], [-400, -110], [-306, -196], [-232, -246], [-160, -274], [-84, -290], [0, -304], [90, -318], [190, -372], [300, -470],
+      ].map(([x = 0, z = 0]) => new THREE.Vector3(x, Y, z)),
+      false,
+      "centripetal",
+    );
+    const largo = via.getLength();
+    const tramos = Math.floor(largo / 12);
+    const piedra = kit.own(new THREE.MeshStandardMaterial({ color: 0x7e7f86, roughness: 0.95 }));
+    const deckG = kit.own(fuse([new THREE.BoxGeometry(12.2, 1.1, 3.4).translate(0, -0.55, 0), new THREE.BoxGeometry(12.2, 0.5, 0.25).translate(0, 0.25, 1.6), new THREE.BoxGeometry(12.2, 0.5, 0.25).translate(0, 0.25, -1.6), new THREE.TorusGeometry(5.1, 0.8, 4, 9, Math.PI).scale(1, 0.72, 3.4).translate(0, -5.2, 0)], ["position", "normal"]));
+    const pilaG = kit.own(new THREE.BoxGeometry(2, 1, 3).translate(0, -0.5, 0));
+    const deck = kit.instanced(deckG, piedra, tramos, false, false);
+    const pilas = kit.instanced(pilaG, piedra, tramos, false, false);
+    for (let i = 0; i < tramos; i++) {
+      const u = (i + 0.5) / tramos;
+      const p = via.getPointAt(u);
+      const t = via.getTangentAt(u);
+      o.position.copy(p);
+      o.rotation.set(0, Math.atan2(-t.z, t.x), 0);
+      o.scale.set(largo / tramos / 12, 1, 1);
+      o.updateMatrix();
+      deck.setMatrixAt(i, o.matrix);
+      const q = via.getPointAt(i / tramos);
+      o.position.copy(q);
+      o.scale.set(1, Math.max(1, Y - altura(q.x, q.z) + 3), 1);
+      o.updateMatrix();
+      pilas.setMatrixAt(i, o.matrix);
+    }
+    deck.frustumCulled = pilas.frustumCulled = false;
+    const VAG = 8;
+    const cuerpo = kit.instanced(kit.own(fuse([roundedBox(8.4, 2.7, 2.6, 0.3, 2).clone().translate(0, 1.75, 0), new THREE.BoxGeometry(7.4, 0.5, 2).translate(0, 0.3, 0)], ["position", "normal"])), kit.own(new THREE.MeshStandardMaterial({ color: 0x9c2f2a, roughness: 0.45, metalness: 0.2 })), VAG, false, false);
+    const vent: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 5; k++) vent.push(new THREE.BoxGeometry(1.05, 0.95, 2.66).translate(-3 + k * 1.5, 2.1, 0));
+    const luzTren = kit.emit(0xffd68f);
+    const ventanas = kit.instanced(kit.own(fuse(vent, ["position", "normal"])), luzTren, VAG, false, false);
+    cuerpo.frustumCulled = ventanas.frustumCulled = false;
+    const foco = kit.glowPoints(new Float32Array([0, 0, 0]), 11, 0xffe2b0);
+    const V = 26;
+    const vuelta = largo + 330;
+    const p = new THREE.Vector3();
+    const t3 = new THREE.Vector3();
+    const pasa = (t: number) => {
+      // Va y viene: una vuelta hacia cada lado.
+      const s0 = t * V + 250;
+      const ida = Math.floor(s0 / vuelta) % 2 === 0;
+      const s = s0 % vuelta;
+      for (let i = 0; i < VAG; i++) {
+        const d = s - i * 9;
+        const dentro = d > 0 && d < largo;
+        const u = clamp01((ida ? d : largo - d) / largo);
+        via.getPointAt(u, p);
+        via.getTangentAt(u, t3);
+        o.position.copy(p);
+        o.rotation.set(0, Math.atan2(-t3.z, t3.x), 0);
+        o.scale.setScalar(dentro ? 1.1 : 0.0001);
+        o.updateMatrix();
+        cuerpo.setMatrixAt(i, o.matrix);
+        ventanas.setMatrixAt(i, o.matrix);
+        if (i === 0) {
+          foco.pts.position.copy(p).addScaledVector(t3, ida ? 5 : -5).setY(p.y + 1.6);
+          foco.pts.visible = dentro;
+        }
+      }
+      cuerpo.instanceMatrix.needsUpdate = true;
+      ventanas.instanceMatrix.needsUpdate = true;
+    };
+    pasa(0);
+    partes.push(pasa);
+    noches.push((k) => {
+      luzTren.color.setHex(mix(0x8fa3ad, 0xffd68f, k));
+      foco.material.opacity = 0.9 * k;
+    });
+  }
+
+  /* ---------- vapores: bancos de niebla en el valle y al pie de las montañas, humo de las chimeneas y luz en el aire ---------- */
+  {
+    const P: number[] = [];
+    const S: number[] = [];
+    const A: number[] = [];
+    /** tipo: 0 niebla, 1 humo que sube, 2 luz cálida suspendida. */
+    const pon = (x: number, y: number, z: number, w: number, h: number, tipo: number, vel: number, alfa: number) => {
+      P.push(x, y, z);
+      S.push(w, h);
+      A.push(rand(), vel, tipo, alfa);
+    };
+    const arco = (r: number, da: number): [number, number] => {
+      const a = -Math.PI / 2 - 0.42 + da;
+      return [Math.cos(a) * r, Math.sin(a) * r];
+    };
+    const n = alta ? 1 : 0.6;
+    for (let i = 0; i < 13 * n; i++) {
+      const [x, z] = arco(560 + rand() * 200, (i / (13 * n) - 0.5) * 3.1);
+      pon(x, 6 + rand() * 26, z, 260 + rand() * 120, 44 + rand() * 26, 0, 0.02 + rand() * 0.02, 0.5);
+    }
+    for (let i = 0; i < 12 * n; i++) pon(LAGO.x + (rand() - 0.5) * 190, AGUA + 3 + rand() * 3, LAGO.z + (rand() - 0.5) * 140, 90 + rand() * 60, 9 + rand() * 6, 0, 0.03 + rand() * 0.03, 0.42);
+    for (let i = 0; i < 14 * n; i++) {
+      const [x, z] = arco(120 + rand() * 210, (i / (14 * n) - 0.5) * 2.7);
+      pon(x, altura(x, z) + 4 + rand() * 4, z, 80 + rand() * 70, 10 + rand() * 9, 0, 0.03 + rand() * 0.04, 0.4);
+    }
+    for (let i = 0; i < 9 * n; i++) {
+      const [x, z] = arco(48 + rand() * 34, (i / (9 * n) - 0.5) * 2.2);
+      pon(x, altura(x, z) + 1.9, z, 34 + rand() * 18, 4 + rand() * 2.4, 0, 0.05 + rand() * 0.04, 0.17);
+    }
+    for (const q of chimeneas) for (let i = 0; i < 7; i++) pon(q.x, q.y, q.z, 1.1, 6.2, 1, 0.055, 0.5);
+    pon(PUEBLO.x, AGUA + 13, PUEBLO.z, 170, 60, 2, 0.1, 0.3);
+    pon(3, 11, -12, 62, 30, 2, 0.07, 0.13);
+    const geo = new THREE.InstancedBufferGeometry();
+    const plano_ = new THREE.PlaneGeometry(1, 1);
+    geo.setIndex(plano_.getIndex());
+    geo.setAttribute("position", plano_.getAttribute("position"));
+    geo.setAttribute("aP", new THREE.InstancedBufferAttribute(new Float32Array(P), 3));
+    geo.setAttribute("aS", new THREE.InstancedBufferAttribute(new Float32Array(S), 2));
+    geo.setAttribute("aV", new THREE.InstancedBufferAttribute(new Float32Array(A), 4));
+    geo.instanceCount = P.length / 3;
+    const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uNoche: { value: 1 }, uLuz: { value: 1 } }]) as Record<string, THREE.IUniform>;
+    const mat = kit.own(
+      new THREE.ShaderMaterial({
+        uniforms: u,
+        fog: true,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        vertexShader: `attribute vec3 aP;
+attribute vec2 aS;
+attribute vec4 aV;
+uniform float uT;
+varying vec2 vQ;
+varying vec4 vV;
+varying float vA;
+#include <fog_pars_vertex>
+void main() {
+  vec3 c = aP;
+  vec2 s = aS;
+  vA = aV.w;
+  if (aV.z > 0.5 && aV.z < 1.5) {
+    float p = fract(uT * aV.y + aV.x);
+    c += vec3(p * p * 9.0 + sin(p * 7.0 + aV.x * 20.0) * 0.5 * p, p * 15.0, p * 2.0);
+    s = vec2(mix(aS.x, aS.y, p));
+    vA *= smoothstep(0.0, 0.1, p) * pow(1.0 - p, 1.4);
+  } else if (aV.z < 0.5) {
+    c.x += sin(uT * aV.y + aV.x * 6.28) * aS.x * 0.22;
+    vA *= 0.78 + 0.22 * sin(uT * aV.y * 1.7 + aV.x * 40.0);
+  }
+  vQ = position.xy * 2.0;
+  vV = aV;
+  vec4 mvPosition = viewMatrix * vec4(c, 1.0);
+  mvPosition.xy += position.xy * s;
+  gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
+}`,
+        fragmentShader: `uniform float uT, uNoche, uLuz;
+varying vec2 vQ;
+varying vec4 vV;
+varying float vA;
+#include <fog_pars_fragment>
+float vH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(vH(i), vH(i + vec2(1,0)), f.x), mix(vH(i + vec2(0,1)), vH(i + vec2(1,1)), f.x), f.y); }
+void main() {
+  float r = length(vQ);
+  float a = pow(max(0.0, 1.0 - r), 1.35);
+  if (a < 0.004) discard;
+  vec3 col;
+  if (vV.z > 1.5) {
+    col = vec3(1.0, 0.66, 0.34);
+    a *= a * uNoche * uLuz;
+  } else {
+    vec2 q = vQ * (vV.z > 0.5 ? vec2(1.3) : vec2(3.2, 1.1)) + vV.x * 37.0 + vec2(uT * 0.05, 0.0);
+    float h = vN(q) * 0.6 + vN(q * 2.3 + 5.0) * 0.4;
+    a *= smoothstep(0.12, 0.72, h) * 1.5;
+    col = mix(vec3(0.93, 0.96, 1.0), fogColor * 1.45 + vec3(0.075, 0.105, 0.15), uNoche);
+    if (vV.z < 0.5 && uNoche > 0.01) col += resplandor(normalize(vBruma), fogColor) * 0.9;
+  }
+  gl_FragColor = vec4(col, clamp(a * vA, 0.0, 0.85));
+}`,
+      }),
+    );
+    const m = new THREE.Mesh(kit.own(geo), mat);
+    m.frustumCulled = false;
+    m.renderOrder = 2;
+    scene.add(suelo(m));
+    partes.push((t) => (u.uT!.value = t));
+    noches.push((k) => {
+      u.uNoche!.value = k;
+      u.uLuz!.value = ctx.portada?.luces.guirnalda ?? 1;
     });
   }
 

@@ -32,6 +32,9 @@ export type Portada = {
   luna: THREE.Vector3;
   /** 0: Buddy mira a la visita; 1: teclea. */
   teclea: { k: number };
+  /** Cuánto lleva puestas las gafas (0 a 1) y si aprieta los ojos: ><. */
+  gafas: { k: number };
+  risa: { on: boolean };
 };
 
 /** Un bloque del sprite de la mascota: columna, fila y color (cuadrícula de 16 × 16). */

@@ -876,6 +876,16 @@ export function buildTree(ctx: Ctx): TreePart {
     for (let i = 0; i < pos.count; i++) {
       const y = pos.getY(i);
       c.setHex(shade(BARK, (0.8 + 0.22 * smooth(0, 6, y) + (n3(pos.getX(i), y * 0.5, pos.getZ(i)) - 0.5) * 0.14) * (1 - 0.3 * smooth(12, 17, y))));
+      if (ctx.portada) {
+        // Musgo por el lado de la sombra y al pie; vetas más oscuras en los huecos.
+        const px = pos.getX(i);
+        const pz = pos.getZ(i);
+        const a = Math.atan2(pz, px);
+        const g = fbm3(n3, px * 1.6, y * 0.7, pz * 1.6, 3);
+        const musgo = smooth(0.15, 0.62, 0.55 * Math.cos(a - 0.6) + g * 0.9 + 0.75 * (1 - smooth(0, 5, y)) - 0.12) * (1 - smooth(8, 13, y));
+        c.lerp(new THREE.Color(0x4f6b2c), musgo * 0.75);
+        c.multiplyScalar(0.86 + 0.3 * n3(px * 2.4, y * 0.9, pz * 2.4));
+      }
       tc.set([c.r, c.g, c.b], i * 3);
     }
     trunk.setAttribute("color", new THREE.BufferAttribute(tc, 3));
@@ -1079,8 +1089,8 @@ export function buildTree(ctx: Ctx): TreePart {
   }
 
   /* --- ramillas (de la rama más cercana a cada racimo) y las hojas de cada una, en espiral hacia la punta --- */
-  const LEAVES = quality === "alta" ? 15000 : quality === "media" ? 8600 : 5600;
-  const SIZE = quality === "alta" ? 1 : quality === "media" ? 1.14 : 1.28;
+  const LEAVES = quality === "alta" ? (ctx.portada ? 19500 : 15000) : quality === "media" ? 8600 : 5600;
+  const SIZE = quality === "alta" ? (ctx.portada ? 0.9 : 1) : quality === "media" ? 1.14 : 1.28;
   const cap = Math.ceil(LEAVES * 1.2);
   const leafGeo = kit.own(leafGeometry(quality === "alta" ? 4 : 3));
   const outs = new Float32Array(cap * 3);
@@ -1103,9 +1113,11 @@ export function buildTree(ctx: Ctx): TreePart {
   leafPatch(leafMat, look);
   const leaves = kit.instanced(leafGeo, leafMat, cap, true, true, group);
   leaves.name = "leaves";
-  const FOREST = [0x2f6a2a, 0x3a7631, 0x468238, 0x528e3e];
-  const OLIVE = [0x6f7f35, 0x7d8b3e, 0x8a9447];
-  const SPRING = [0x96c552, 0xa8d062, 0xb9da70];
+  // En la portada nueva la copa es más honda: verdes de bosque con volumen, pocos brotes claros y, en temporada, nieve cuajada.
+  const FOREST = ctx.portada ? [0x1f5530, 0x276338, 0x31713f, 0x3d8048] : [0x2f6a2a, 0x3a7631, 0x468238, 0x528e3e];
+  const OLIVE = ctx.portada ? [0x4d6d35, 0x5b7a3c, 0x688544] : [0x6f7f35, 0x7d8b3e, 0x8a9447];
+  const SPRING = ctx.portada ? [0x6fa04a, 0x7fae55, 0x8fba62] : [0x96c552, 0xa8d062, 0xb9da70];
+  const nevada = Boolean(ctx.portada) && xmas;
   const twigs: Branch[] = [];
   const m = new THREE.Matrix4();
   const cc = new THREE.Color();
@@ -1165,7 +1177,9 @@ export function buildTree(ctx: Ctx): TreePart {
       const expo = clamp01(1 - depth / 3);
       const sunF = clamp01(0.5 + 0.5 * nl.dot(sunDir));
       let rgb: number;
-      if (R() < 0.04 + 0.32 * smooth(0.1, 0.9, nl.y) * expo * expo) rgb = SPRING[Math.floor(R() * SPRING.length)] ?? 0xa8d062;
+      const cuaja = nevada && fbm3(n3, b.x * 0.34, b.y * 0.34, b.z * 0.34, 2) > 0.1 - nl.y * 0.2 && nl.y > 0.2 && expo > 0.6 && R() < 0.9;
+      if (cuaja) rgb = 0xe4edf7;
+      else if (R() < 0.04 + (ctx.portada ? 0.2 : 0.32) * smooth(0.1, 0.9, nl.y) * expo * expo) rgb = SPRING[Math.floor(R() * SPRING.length)] ?? 0xa8d062;
       else if (R() < 0.22) rgb = OLIVE[Math.floor(R() * OLIVE.length)] ?? 0x7d8b3e;
       else rgb = FOREST[Math.min(FOREST.length - 1, Math.floor(expo * 3.2 + R() * 1.2))] ?? 0x468238;
       // Con sombras reales el hueco ya se oscurece solo; sin el entorno (calidad baja, Lambert), más claras para compensar.
@@ -1190,6 +1204,75 @@ export function buildTree(ctx: Ctx): TreePart {
   const tire = kit.mesh(new THREE.TorusGeometry(1.25, 0.55, 14, 30), kit.mat("plastic", 0x2b2926, { rough: 0.82 }), 0, -7.25, 0, pivot);
   tire.rotation.x = Math.PI / 2 - 0.35;
   pivot.rotation.set(0.12, 0, -0.08);
+
+  /* --- la portada nueva: dos faroles colgados y un búho despierto en la rama --- */
+  let buho: { g: THREE.Group; cabeza: THREE.Group; ojos: THREE.Mesh } | null = null;
+  let llamas: THREE.MeshBasicMaterial | null = null;
+  let resplandor: THREE.PointsMaterial | null = null;
+  const colgantes: THREE.Group[] = [];
+  if (ctx.portada) {
+    llamas = kit.emit(0xffd08a);
+    const donde: [number, number, number, number][] = [[-5.6, 10.55, 0.1, 2.3], [-3.1, 10.35, 0.1, 3.5]];
+    const puntos: number[] = [];
+    for (const [x, y, z, largo] of donde) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      group.add(g);
+      colgantes.push(g);
+      const negro = kit.mat("powder", 0x1d1c1b);
+      kit.mesh(new THREE.CylinderGeometry(0.03, 0.03, largo, 6).translate(0, -largo / 2, 0), kit.mat("fabric", 0x6b5236), 0, 0, 0, g);
+      const caja: THREE.BufferGeometry[] = [new THREE.ConeGeometry(0.56, 0.36, 6).translate(0, -largo - 0.12, 0), new THREE.CylinderGeometry(0.42, 0.42, 0.09, 6).translate(0, -largo - 1.12, 0), new THREE.TorusGeometry(0.1, 0.025, 6, 12).translate(0, -largo + 0.1, 0)];
+      for (let k = 0; k < 6; k++) caja.push(new THREE.BoxGeometry(0.045, 0.82, 0.045).translate(Math.cos((k / 6) * Math.PI * 2) * 0.37, -largo - 0.7, Math.sin((k / 6) * Math.PI * 2) * 0.37));
+      kit.mesh(fuse(caja, ["position", "normal", "uv"]), negro, 0, 0, 0, g);
+      caja.forEach((p) => p.dispose());
+      kit.glow(kit.mesh(new THREE.SphereGeometry(0.21, 14, 10).scale(1, 1.5, 1).translate(0, -largo - 0.72, 0), llamas, 0, 0, 0, g, false, false));
+      puntos.push(group.position.x + x, y - largo - 0.7, group.position.z + z);
+    }
+    resplandor = kit.glowPoints(new Float32Array(puntos), 5.4, 0xffb867).material;
+    // El búho: cuerpo, disco de la cara, pico, alas y dos ojos que siguen la noche.
+    const g = new THREE.Group();
+    g.position.set(-6.9, 11.35, 0.15);
+    g.rotation.y = 0.35;
+    group.add(g);
+    const pluma = kit.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+    const tinta = (geo: THREE.BufferGeometry, rgb: number, veta = 0.16) => {
+      const p = geo.getAttribute("position");
+      const a = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        cc.setHex(shade(rgb, 1 + (n3(p.getX(i) * 7, p.getY(i) * 11, p.getZ(i) * 7) - 0.5) * 2 * veta));
+        a.set([cc.r, cc.g, cc.b], i * 3);
+      }
+      geo.setAttribute("color", new THREE.BufferAttribute(a, 3));
+      return geo;
+    };
+    const cuerpo = [
+      tinta(new THREE.SphereGeometry(0.62, 22, 16).scale(1, 1.25, 0.92).translate(0, 0.62, 0), 0x7a5a3e, 0.3),
+      tinta(new THREE.SphereGeometry(0.5, 18, 14).scale(0.9, 1.15, 0.6).translate(0, 0.56, 0.32), 0xd9c3a0, 0.34),
+      tinta(new THREE.SphereGeometry(0.42, 14, 10).scale(0.42, 1.35, 0.95).rotateZ(0.14).translate(0.56, 0.6, -0.04), 0x5d4330, 0.3),
+      tinta(new THREE.SphereGeometry(0.42, 14, 10).scale(0.42, 1.35, 0.95).rotateZ(-0.14).translate(-0.56, 0.6, -0.04), 0x5d4330, 0.3),
+      tinta(new THREE.ConeGeometry(0.22, 0.6, 8).rotateX(2.6).translate(0, 0.02, -0.4), 0x5d4330, 0.2),
+    ];
+    kit.mesh(fuse(cuerpo, ["position", "normal", "color"]), pluma, 0, 0, 0, g);
+    const cabeza = new THREE.Group();
+    cabeza.position.set(0, 1.42, 0.04);
+    g.add(cabeza);
+    const testa = [
+      tinta(new THREE.SphereGeometry(0.54, 22, 16).scale(1.08, 0.9, 0.95), 0x7a5a3e, 0.3),
+      tinta(new THREE.SphereGeometry(0.27, 16, 12).scale(1, 1, 0.45).translate(0.23, 0.02, 0.4), 0xe6d5b6, 0.14),
+      tinta(new THREE.SphereGeometry(0.27, 16, 12).scale(1, 1, 0.45).translate(-0.23, 0.02, 0.4), 0xe6d5b6, 0.14),
+      tinta(new THREE.ConeGeometry(0.13, 0.36, 8).rotateZ(-0.4).translate(0.36, 0.48, 0.02), 0x5d4330, 0.2),
+      tinta(new THREE.ConeGeometry(0.13, 0.36, 8).rotateZ(0.4).translate(-0.36, 0.48, 0.02), 0x5d4330, 0.2),
+      tinta(new THREE.ConeGeometry(0.075, 0.22, 8).rotateX(2.7).translate(0, -0.12, 0.56), 0xd99a3a, 0.05),
+    ];
+    kit.mesh(fuse(testa, ["position", "normal", "color"]), pluma, 0, 0, 0, cabeza);
+    [...cuerpo, ...testa].forEach((p) => p.dispose());
+    const iris = [new THREE.SphereGeometry(0.14, 14, 10).scale(1, 1, 0.5).translate(0.23, 0.03, 0.51), new THREE.SphereGeometry(0.14, 14, 10).scale(1, 1, 0.5).translate(-0.23, 0.03, 0.51)];
+    const ojos = kit.mesh(fuse(iris, ["position", "normal"]), kit.emit(0xffb52e), 0, 0, 0, cabeza, false, false);
+    const pupila = [new THREE.SphereGeometry(0.075, 12, 8).scale(1, 1, 0.6).translate(0.23, 0.03, 0.56), new THREE.SphereGeometry(0.075, 12, 8).scale(1, 1, 0.6).translate(-0.23, 0.03, 0.56)];
+    kit.mesh(fuse(pupila, ["position", "normal"]), kit.emit(0x0c0906), 0, 0, 0, ojos, false, false);
+    [...iris, ...pupila].forEach((p) => p.dispose());
+    buho = { g, cabeza, ojos };
+  }
 
   /* --- temporada: bolas de vidrio lacado entre las hojas, estrella de oro facetada y microluces cálidas --- */
   let star: THREE.Mesh | null = null;
@@ -1325,11 +1408,11 @@ export function buildTree(ctx: Ctx): TreePart {
     };
     // Luz dorada de la estrella (y en alta, un foco más abajo): calientan la copa y la esquina derecha de noche.
     if (lighting.budget.festive > 0) {
-      const l = lighting.light(new THREE.PointLight(0xffd070, 1, 35, 2), { day: 3, night: 300 }, luz);
-      l.position.set(group.position.x + 2, group.position.y + 27.2, group.position.z - 2.2);
+      const l = lighting.light(new THREE.PointLight(0xffd070, 1, 35, 2), { day: 3, night: ctx.portada ? 34 : 300 }, luz);
+      l.position.set(group.position.x + 2, group.position.y + (ctx.portada ? 28.6 : 27.2), group.position.z - (ctx.portada ? 0.6 : 2.2));
     }
     if (lighting.budget.festive > 2) {
-      const l2 = lighting.light(new THREE.PointLight(0xff7a66, 1, 31, 2), { day: 2, night: 175 }, luz);
+      const l2 = lighting.light(new THREE.PointLight(ctx.portada ? 0xffb36a : 0xff7a66, 1, 31, 2), { day: 2, night: ctx.portada ? 190 : 175 }, luz);
       l2.position.set(group.position.x + 4.5, group.position.y + 17, group.position.z + 6.5);
     }
   }
@@ -1347,6 +1430,20 @@ export function buildTree(ctx: Ctx): TreePart {
       pivot.rotation.x = Math.sin(t * 1.35) * 0.2;
       pivot.rotation.z = Math.cos(t * 1.35) * 0.13;
       if (star) star.rotation.y = Math.sin(t * 0.8) * 0.5;
+      colgantes.forEach((g, i) => {
+        g.rotation.z = Math.sin(t * 1.1 + i * 1.8) * 0.05;
+        g.rotation.x = Math.cos(t * 0.9 + i) * 0.035;
+      });
+      if (buho) {
+        // Gira la cabeza a golpes, como los búhos, y parpadea despacio.
+        const paso = Math.floor(t / 2.7);
+        const de = Math.sin(paso * 12.9898) * 1.15;
+        const a = Math.sin((paso + 1) * 12.9898) * 1.15;
+        buho.cabeza.rotation.y = lerp(de, a, smooth(0.86, 1, (t / 2.7) % 1));
+        const p = t % 5.3;
+        buho.ojos.scale.y = p < 0.22 ? Math.max(0.06, Math.abs(p - 0.11) / 0.11) : 1;
+        buho.g.scale.y = 1 + Math.sin(t * 1.6) * 0.012;
+      }
       if (bulbs && t > nextTwinkle) {
         nextTwinkle = t + 1 / 18;
         for (let i = 0; i < bulbs.count; i++) {
@@ -1360,7 +1457,9 @@ export function buildTree(ctx: Ctx): TreePart {
       look.uTrans.value = lerp(0.14, 0.04, k);
       sunLight();
       haloState.setOpacity?.(k);
-      if (starMat) starMat.emissiveIntensity = ((kit.pbr ? 0.35 : 0.6) + k * 1.25) * luz();
+      if (llamas) llamas.color.setHex(mix(0xc9b390, 0xffd08a, k)).multiplyScalar(0.12 + 0.88 * luz());
+      if (resplandor) resplandor.opacity = 0.85 * k * luz();
+      if (starMat) starMat.emissiveIntensity = ((kit.pbr ? 0.35 : 0.6) + k * (ctx.portada ? 0.12 : 1.25)) * luz();
     },
   };
 }

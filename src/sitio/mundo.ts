@@ -21,6 +21,7 @@ import { buildDesk } from "@/scene/deskSetup";
 import { buildDeck, buildFx, buildGarland, buildGifts, buildTree } from "@/scene/environment";
 import { clamp01, createKit, rng, smooth } from "@/scene/kit";
 import { CHAIR, replantear } from "@/scene/layout";
+import { estilo } from "@/scene/textures";
 import { createLighting } from "@/scene/lighting";
 import { createGovernor } from "@/scene/governor";
 import { paceDue, paceStep } from "@/scene/pace";
@@ -130,7 +131,7 @@ export type World = {
 /** Ajustes del encuadre vertical (se suman a los de siempre según lo alta que sea la pantalla). */
 export const CEL = { az: 0.16, el: 0.02, x: 1.2, y: 1.2, z: 4, w: 6.5, up: 9.3 };
 /** Encuadre de escritorio: la cámara mira más de frente que antes, para que se vean el valle, las montañas y el cielo. */
-export const CASA = { az: 0.42, el: 0.2, dist: 57, ancho: 40, x: 3.4, y: 7, z: 2.5, up: 4.2, fov: 32 };
+export const CASA = { az: 0.42, el: 0.2, dist: 57, ancho: 40, x: 3.4, y: 7, z: 2.5, up: 5.1, fov: 32 };
 
 /** Buddy tiene dos puestos: girado hacia la visita, a un lado del teclado, y pegado a la mesa, tecleando. */
 const VISITA = { x: 3.5, z: 11, yaw: 0.4 };
@@ -220,14 +221,15 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
 
   const scene = new THREE.Scene();
   ponerBruma();
+  estilo.cortezaHonda = true;
   // Buddy frente al teclado: la tarima crece hacia delante para que quepan él, la alfombra y el gato.
-  replantear({ deck: { z1: 17 }, rug: { x: 8.6, z: 10.3 }, cat: { x: 13.7, z: 12.1, yaw: 0.35 } });
+  replantear({ deck: { z1: 17 }, rug: { x: 8.6, z: 10.3 }, cat: { x: 13.7, z: 12.1, yaw: 0.35 }, tree: { x: 19.5, z: -22 } });
   const camera = new THREE.PerspectiveCamera(CASA.fov, 1, 1, 1700);
   // Con movimiento reducido (o de día) no hay entrada: todo nace encendido.
   const entrada = !still && Boolean(opts.night);
   const nada = entrada ? 0 : 1;
   const luces: Luces = { ambiente: entrada ? 0.1 : 1, faroles: nada, guirnalda: nada, arbol: nada, lampara: nada, torre: nada, tableta: nada, monitor: nada };
-  const portada: Portada = { luces, luna: LUZ_LUNA, teclea: { k: entrada ? 1 : 0 } };
+  const portada: Portada = { luces, luna: LUZ_LUNA, teclea: { k: entrada ? 1 : 0 }, gafas: { k: 0 }, risa: { on: false } };
   const lighting = createLighting(renderer, scene, quality, shadows, portada);
   const kit = createKit({ scene, quality, shadows });
   const rand = rng(7);
@@ -318,6 +320,24 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   const mirar = () => {
     quiere = 0;
     turno = 0;
+  };
+  /* --- sus caras: al darse la vuelta aprieta los ojos de contento (><); una visita sí y otra no se pone las gafas --- */
+  let visita = 0;
+  let llego = !entrada;
+  let risaT = 0;
+  let gafasSi = false;
+  const caras = (dt: number) => {
+    if (puesto > 0.4) llego = false;
+    else if (puesto === 0 && !llego) {
+      llego = true;
+      visita++;
+      risaT = 1.6;
+    }
+    if (llego && quiere === 0 && turno > 4.2 && turno < 5) gafasSi = visita % 2 === 1;
+    risaT = Math.max(0, risaT - dt);
+    portada.risa.on = risaT > 0;
+    const g = portada.gafas;
+    g.k = gafasSi ? Math.min(1, g.k + dt / 0.55) : Math.max(0, g.k - dt / 0.35);
   };
   /** La entrada: todo a oscuras, se prenden los faroles, la guirnalda bombilla a bombilla, el árbol, la lámpara, el computador y,
    *  al final, el monitor; con esa luz Buddy se da la vuelta. −1 cuando ya acabó (o no hay). */
@@ -763,6 +783,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
         puesto = quiere > puesto ? Math.min(quiere, puesto + paso) : Math.max(quiere, puesto - paso);
         colocar(puesto * puesto * (3 - 2 * puesto));
       }
+      caras(dt);
       const pt = partsClock(now);
       for (const p of parts) p.update?.(pt, dt);
     }
@@ -969,7 +990,13 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
     },
     poke() {
       mirar();
-      if (!still && hopY === 0) hopV = 17;
+      risaT = 1.3;
+      if (still) {
+        // Sin animaciones, cada toque le quita o le pone las gafas.
+        portada.gafas.k = 1 - portada.gafas.k;
+        mascot.update?.(0, 0);
+        if (active) render();
+      } else if (hopY === 0) hopV = 17;
     },
     ratio: () => renderer.getPixelRatio(),
     fly(to, ms, onRect) {

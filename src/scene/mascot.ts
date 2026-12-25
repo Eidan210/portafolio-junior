@@ -395,11 +395,86 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
       }),
       ["position", "normal"],
     );
+  /** La cara de contento: los dos ojos apretados, ><. */
+  const apretados = (b: Body) => {
+    const partes: THREE.BufferGeometry[] = [];
+    for (const s of [-1, 1]) {
+      const cx = b.bx + s * b.hx * 0.5;
+      const cy = b.by + b.hy * 0.2;
+      for (const v of [-1, 1]) {
+        // Cada ojo, dos barras que se juntan en el lado de dentro: «>» a la izquierda y «<» a la derecha.
+        const ax = cx - s * 0.4;
+        const bx = cx + s * 0.42;
+        const by = cy + v * 0.46;
+        const dx = bx - ax;
+        const dy = by - cy;
+        partes.push(roundedBox(Math.hypot(dx, dy) + 0.26, 0.27, 0.3, 0.06, 3).clone().rotateZ(Math.atan2(dy, dx)).translate((ax + bx) / 2, (cy + by) / 2, (frontZ(b, cx, cy) ?? b.hz) - 0.02));
+      }
+    }
+    const g = fuse(partes, ["position", "normal"]);
+    partes.forEach((p) => p.dispose());
+    return g;
+  };
+  const risa = ctx.portada ? slot(eyeMat, group, false) : null;
+  /* Gafas de pasta, cuadradas: montura, puente, patillas y dos cristales que de noche reflejan la pantalla y de día son de sol. */
+  const gafas = new THREE.Group();
+  let cristal: THREE.MeshPhysicalMaterial | null = null;
+  let brilloMat: THREE.MeshBasicMaterial | null = null;
+  const armarGafas = (b: Body) => {
+    const y = b.by + b.hy * 0.2;
+    const x = b.hx * 0.5;
+    const z = (frontZ(b, x, y) ?? b.hz) + 0.24;
+    const L = 1.12;
+    const cuadro = (r: number, k: number) => {
+      const s = k ? new THREE.Path() : new THREE.Shape();
+      s.moveTo(-r + 0.3, -r * 0.9);
+      s.lineTo(r - 0.3, -r * 0.9);
+      s.quadraticCurveTo(r, -r * 0.9, r, -r * 0.9 + 0.3);
+      s.lineTo(r, r * 0.9 - 0.3);
+      s.quadraticCurveTo(r, r * 0.9, r - 0.3, r * 0.9);
+      s.lineTo(-r + 0.3, r * 0.9);
+      s.quadraticCurveTo(-r, r * 0.9, -r, r * 0.9 - 0.3);
+      s.lineTo(-r, -r * 0.9 + 0.3);
+      s.quadraticCurveTo(-r, -r * 0.9, -r + 0.3, -r * 0.9);
+      return s;
+    };
+    const piezas: THREE.BufferGeometry[] = [];
+    const vidrios: THREE.BufferGeometry[] = [];
+    const brillos: THREE.BufferGeometry[] = [];
+    for (const s of [-1, 1]) {
+      const aro = cuadro(L, 0) as THREE.Shape;
+      aro.holes.push(cuadro(L - 0.2, 1));
+      piezas.push(new THREE.ExtrudeGeometry(aro, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 8 }).translate(s * x, y, z - 0.08));
+      vidrios.push(new THREE.ShapeGeometry(cuadro(L - 0.16, 0) as THREE.Shape, 8).translate(s * x, y, z));
+      // Un reflejo en diagonal en cada cristal.
+      const r = new THREE.Shape();
+      r.moveTo(-0.62, 0.1);
+      r.lineTo(0.02, 0.78);
+      r.lineTo(0.3, 0.78);
+      r.lineTo(-0.62, -0.22);
+      brillos.push(new THREE.ShapeGeometry(r).translate(s * x, y, z + 0.02));
+      const fuera = x + L;
+      piezas.push(roundedBox(b.hx + 0.1 - fuera + 0.16, 0.24, 0.2, 0.07, 3).clone().translate(s * ((b.hx + 0.14 + fuera) / 2), y + 0.5, z - 0.06));
+      piezas.push(roundedBox(0.16, 0.24, b.hz + 0.9, 0.06, 3).clone().translate(s * (b.hx + 0.2), y + 0.5, z - (b.hz + 0.9) / 2));
+    }
+    piezas.push(roundedBox((x - L) * 2 + 0.2, 0.2, 0.18, 0.07, 3).clone().translate(0, y + 0.3, z));
+    const pasta = kit.own(new THREE.MeshPhysicalMaterial({ color: 0x15130f, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 }));
+    cristal = kit.own(new THREE.MeshPhysicalMaterial({ color: 0x9fd0ff, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.02 }));
+    brilloMat = kit.own(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+    const m = kit.mesh(fuse(piezas.map((p) => p.index ? p.toNonIndexed() : p), ["position", "normal"]), pasta, 0, 0, 0, gafas, true, true);
+    m.name = "gafas";
+    kit.mesh(fuse(vidrios, ["position", "normal"]), cristal, 0, 0, 0, gafas, false, false).renderOrder = 3;
+    kit.mesh(fuse(brillos, ["position", "normal"]), brilloMat, 0, 0, 0, gafas, false, false).renderOrder = 4;
+    group.add(gafas);
+    gafas.visible = false;
+  };
   const setEyes = (open: boolean) => {
     const g = open ? eyesOpen : eyesShut;
     if (g) eyes.geometry = g;
-    eyes.visible = !!g;
-    glints.visible = open && !!eyesOpen;
+    const rie = Boolean(ctx.portada?.risa.on);
+    eyes.visible = !!g && !rie;
+    if (risa) risa.visible = rie;
+    glints.visible = open && !!eyesOpen && !ctx.portada;
   };
 
   const local = new THREE.Box3();
@@ -457,6 +532,7 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
     eyesShut = cuadrados ? ojos(b, 0.1) : eyeStrokes.length ? fuse(eyeStrokes.map((st) => eyeGeo(st, b, 0.12))) : null;
     oldOpen?.dispose();
     oldShut?.dispose();
+    if (risa) setGeo(risa, apretados(b));
     // Dos reflejos por ojo (uno grande arriba a la izquierda y otro pequeño abajo), sobre la cúpula.
     const gl: THREE.BufferGeometry[] = [];
     for (const st of eyeStrokes) {
@@ -562,6 +638,8 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
   ensureBody(analyzeClawd(init.cells));
   buildHat(analyzeHat(init.hat));
   rebuild(init.frame, init.cells);
+  if (ctx.portada) armarGafas(body);
+  let reia = false;
 
   /* --- animación: giro hacia el puntero, respiración, brazos, gorro y parpadeo --- */
   let pxn = 0;
@@ -606,6 +684,25 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
         armL.rotation.z = 0;
         armR.rotation.z = 0;
       }
+      if (ctx.portada) {
+        const { gafas: g, risa: r } = ctx.portada;
+        // Las gafas caen desde arriba y se asientan con un rebote.
+        const u = clamp01(g.k);
+        const cae = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
+        gafas.visible = u > 0.01;
+        gafas.position.set(0, (1 - cae) * 2.6, (1 - u) * 1.5);
+        gafas.rotation.x = (1 - cae) * 0.7;
+        gafas.scale.setScalar(0.35 + 0.65 * Math.min(1, u * 1.6));
+        if (r.on !== reia) {
+          reia = r.on;
+          setEyes(!blinkUntil);
+        }
+        if (r.on) {
+          group.rotation.z += Math.sin(t * 17) * 0.028;
+          armL.rotation.z = -0.55 + Math.sin(t * 17) * 0.22;
+          armR.rotation.z = 0.55 - Math.sin(t * 17 + 0.6) * 0.22;
+        }
+      }
       // Parpadeo: la cúpula del ojo se cierra un instante y su reflejo se apaga.
       if (t > blinkAt && !blinkUntil) {
         blinkUntil = t + 0.13;
@@ -618,6 +715,11 @@ export function buildMascot(ctx: Ctx, init: { frame: ClawdFrame; cells: readonly
     },
     night(k) {
       bodyMat.emissiveIntensity = (ctx.portada ? 0.15 : 0.2) * k;
+      if (cristal && brilloMat) {
+        cristal.color.setHex(mix(0x14181f, 0x9fd0ff, k));
+        cristal.opacity = lerp(0.88, 0.16, k);
+        brilloMat.opacity = lerp(0.2, 0.3, k);
+      }
       glyphMat.color.lerpColors(GLYPH_DAY, GLYPH_NIGHT, k);
       rimMat.color.lerpColors(RIM_DAY, RIM_NIGHT, k);
     },

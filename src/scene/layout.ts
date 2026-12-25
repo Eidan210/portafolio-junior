@@ -19,17 +19,18 @@ export const RUG = { x: 11.4, z: 3, a: 9, b: 6 };
 export const CAT = { x: 6.8, z: 7, yaw: 0.55 };
 
 /** Replantea la tarima, la alfombra y el gato (la portada nueva pone a Buddy frente al teclado). Antes de construir nada. */
-export function replantear(p: { deck?: Partial<typeof DECK>; rug?: Partial<typeof RUG>; cat?: Partial<typeof CAT> }): void {
+export function replantear(p: { deck?: Partial<typeof DECK>; rug?: Partial<typeof RUG>; cat?: Partial<typeof CAT>; tree?: Partial<typeof TREE> }): void {
   Object.assign(DECK, p.deck);
   Object.assign(RUG, p.rug);
   Object.assign(CAT, p.cat);
+  Object.assign(TREE, p.tree);
 }
 
 /** La silla de Clawd (su centro en el suelo); Clawd va sentado en ella. */
 export const CHAIR = { x: 15.6, z: 1.2 } as const;
 
 /** El pie del árbol. */
-export const TREE = { x: 21, z: -15 } as const;
+export const TREE = { x: 21, z: -15 };
 
 /** Monitor principal (centro de la pantalla) y pantalla vertical (centro y giro hacia el puesto). */
 export const MONITOR = { x: -3.0, y: 12.8, z: -3.5 } as const;

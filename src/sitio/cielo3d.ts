@@ -25,7 +25,37 @@ const RESPLANDOR = `
 vec3 resplandor(vec3 d, vec3 horizonte) {
   float m = max(dot(d, ${v(LUNA)}), 0.0);
   float n = smoothstep(0.55, 0.2, horizonte.r);
-  return vec3(0.42, 0.52, 0.78) * (0.3 * pow(m, 160.0) + 0.15 * pow(m, 22.0) + 0.035 * pow(m, 4.0)) * n;
+  float velo = exp(-pow((d.y - 0.07) * 8.0, 2.0)) * (0.5 + 0.5 * sin(atan(-d.x, -d.z) * 2.6 + 0.9));
+  return (vec3(0.42, 0.52, 0.78) * (0.3 * pow(m, 160.0) + 0.15 * pow(m, 22.0) + 0.035 * pow(m, 4.0)) + vec3(0.015, 0.085, 0.07) * velo) * n;
+}`;
+
+/**
+ * Auroras: tres cortinas que ondulan sobre la cordillera. Cada una tiene su borde de abajo (nítido, con un filo rosado), sus
+ * rayos verticales y se deshace hacia arriba de verde a violeta. Es una función de la dirección, así que el lago la refleja
+ * con la misma cuenta.
+ */
+const AURORA = `
+float auH(float n) { return fract(sin(n * 91.345) * 47453.5453); }
+float auN(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(auH(i), auH(i + 1.0), f); }
+vec3 aurora(vec3 d, float t) {
+  float az = atan(-d.x, -d.z), el = d.y;
+  vec3 s = vec3(0.0);
+  for (int i = 0; i < 3; i++) {
+    float k = float(i);
+    float x = az * (1.5 + 0.45 * k) + k * 4.1;
+    float w = auN(x * 2.1 + t * 0.045 + k * 7.0) + 0.32 * auN(x * 6.7 - t * 0.08 + k);
+    float y = el - (-0.006 + 0.026 * k + 0.078 * w);
+    float xr = az * (64.0 - 13.0 * k) + w * 26.0;
+    float rayo = (0.3 + 0.7 * auN(xr + t * 0.32)) * (0.55 + 0.45 * auN(xr * 3.3 - t * 0.5));
+    float alto = 0.05 + 0.1 * auN(x * 3.1 + t * 0.06);
+    float cuerpo = smoothstep(-0.005, 0.012, y) * exp(-max(y, 0.0) / alto);
+    float donde = (0.18 + 0.82 * smoothstep(0.2, 0.62, auN(x * 1.35 - t * 0.025 + 3.0 + k)));
+    vec3 c = mix(vec3(0.14, 0.92, 0.55), vec3(0.18, 0.62, 0.86), smoothstep(0.015, 0.075, y));
+    c = mix(c, vec3(0.52, 0.3, 0.95), smoothstep(0.05, 0.17, y));
+    c = mix(vec3(0.85, 0.32, 0.6), c, smoothstep(-0.004, 0.011, y));
+    s += c * cuerpo * (rayo + 0.16) * donde * (0.98 - 0.16 * k);
+  }
+  return s;
 }`;
 
 /** Se llama antes de compilar ningún material. */
@@ -64,7 +94,7 @@ export function crearCielo(scene: THREE.Scene, fino: boolean): Cielo {
     c.getRGB(t, THREE.SRGBColorSpace);
     return new THREE.Vector3(t.r, t.g, t.b);
   };
-  const u = { uNoche: { value: 1 }, uT: { value: 0 }, uHor: { value: new THREE.Vector3() }, uAlto: { value: salida(0x03060f) }, uMedio: { value: salida(0x081028) }, uDAlto: { value: salida(0x5f9bd8) }, uDMedio: { value: salida(0xa9cfec) } };
+  const u = { uNoche: { value: 1 }, uT: { value: 0 }, uHor: { value: new THREE.Vector3() }, uAlto: { value: salida(0x03060f) }, uMedio: { value: salida(0x081028) }, uDAlto: { value: salida(0x5f9bd8) }, uDMedio: { value: salida(0xa9cfec) }, uFa: { value: new THREE.Vector3(0, 0, -1) }, uFb: { value: new THREE.Vector3(0, 0, -1) }, uFk: { value: 0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: u,
     side: THREE.BackSide,
@@ -77,10 +107,12 @@ void main() {
   vD = w.xyz - cameraPosition;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
-    fragmentShader: `uniform float uNoche, uT;
+    fragmentShader: `uniform float uNoche, uT, uFk;
+uniform vec3 uFa, uFb;
 uniform vec3 uHor, uAlto, uMedio, uDAlto, uDMedio;
 varying vec3 vD;
 ${RESPLANDOR}
+${AURORA}
 float h3(vec3 p) { p = fract(p * vec3(0.1031, 0.103, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p) {
   vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -108,8 +140,18 @@ void main() {
   // Vía Láctea: una banda ancha y tenue con grumos y una grieta oscura.
   float eje = dot(d, normalize(vec3(0.52, 0.55, -0.65)));
   float via = exp(-eje * eje * 26.0) * (0.35 + 1.1 * fbm(d * 6.0)) * (1.0 - 0.7 * exp(-pow(eje - 0.03 + 0.1 * (fbm(d * 5.0 + 9.0) - 0.5), 2.0) * 900.0));
+  vec3 au = uNoche > 0.01 && d.y < 0.75 ? aurora(d, uT) * (1.0 - 0.9 * pow(cerca, 70.0)) : vec3(0.0);
   c += vec3(0.13, 0.15, 0.24) * via * limpio * 0.8;
   c += (vec3(0.95, 0.97, 1.0) * 1.15 * estrellas(d, 150.0, 0.92, 0.24) + vec3(0.8, 0.88, 1.0) * estrellas(d, 260.0, 0.88 - via * 0.14, 0.27) * 0.75 + vec3(1.0, 0.9, 0.78) * estrellas(d, 60.0, 0.968, 0.1) * 1.35) * limpio;
+  c = 1.0 - (1.0 - c) * (1.0 - min(au, vec3(0.92)));
+  // Estrella fugaz: una cabeza que corre y una cola que se apaga.
+  if (uFk > 0.0) {
+    vec3 ab = uFb - uFa;
+    float q = clamp(dot(d - uFa, ab) / dot(ab, ab), 0.0, uFk);
+    float lejosDe = length(d - uFa - ab * q);
+    float cola = clamp((q - uFk + 0.5) / 0.5, 0.0, 1.0);
+    c += vec3(0.86, 0.95, 1.0) * cola * cola * exp(-pow(lejosDe / 0.0011, 2.0)) * sin(3.1416 * uFk) * 1.5;
+  }
   // Nubes finas y largas, encendidas por la luna.
   vec3 q = vec3(d.xz / (h + 0.16), uT * 0.006);
   float nube = smoothstep(0.5, 0.86, fbm(vec3(q.x * 0.9 + uT * 0.004, q.y * 2.2, q.z))) * smoothstep(0.0, 0.07, h) * smoothstep(0.75, 0.15, h);
@@ -148,10 +190,23 @@ void main() {
   malla.renderOrder = 5;
   scene.add(malla);
   const t = { r: 0, g: 0, b: 0 };
+  let fugaz = -1;
   return {
     malla,
     update(s) {
       u.uT.value = s;
+      // Una estrella fugaz cada tanto, en un sitio distinto y siempre sobre las montañas.
+      const n = Math.floor(s / 8.5);
+      const p = (s - n * 8.5 - 3.2) / 0.95;
+      u.uFk.value = p > 0 && p < 1 && u.uNoche.value > 0.5 ? p : 0;
+      if (n !== fugaz) {
+        fugaz = n;
+        const az = 0.02 + 0.62 * Math.abs(Math.sin(n * 12.9898 + 1.3));
+        const el = 0.13 + 0.05 * Math.abs(Math.sin(n * 4.1));
+        const va = n % 2 ? -1 : 1;
+        u.uFa.value.set(-Math.sin(az), el, -Math.cos(az)).normalize();
+        u.uFb.value.set(-Math.sin(az + va * 0.17), el - 0.055, -Math.cos(az + va * 0.17)).normalize();
+      }
     },
     night(k) {
       u.uNoche.value = k;
@@ -164,4 +219,4 @@ void main() {
 }
 
 /** Reflejo del cielo en el lago (en el espacio de color de salida): lo mismo que la cúpula, sin sus detalles. */
-export const GLSL_AGUA = RESPLANDOR;
+export const GLSL_AGUA = AURORA;
