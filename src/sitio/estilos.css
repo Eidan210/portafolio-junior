@@ -91,8 +91,13 @@ h1,h2,h3,p,dl,dd{margin:0}
 
 .final{display:grid;justify-items:center;gap:20px;padding:72px 24px 120px;text-align:center;background:var(--tinta)}.final p{max-width:34rem;color:var(--arena)}
 
+/* De noche el pueblo queda detrás del texto en pantallas angostas: un velo suave a la izquierda y sombra en las letras. */
+.portada:not([data-dia])::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;transition:opacity .4s;background:radial-gradient(33% 40% at 11% 50%,rgb(9 13 28/.55),rgb(9 13 28/.36) 55%,transparent)}
+.portada[data-vuela]::before{opacity:0}
+.portada:not([data-dia]) :is(.disp,.nombre,.lema,.ficha h1){text-shadow:0 1px 2px rgb(9 13 28/.55),0 0 16px rgb(9 13 28/.7)}
 @media (min-width:760px) and (max-width:1180px){.portada:not([data-dia])::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(64% 58% at 14% 49%,rgb(9 13 28/.9),rgb(9 13 28/.66) 52%,transparent 80%)}.portada[data-vuela]::before{opacity:0}}
 @media (max-width:759px){
+ .portada:not([data-dia])::before{background:linear-gradient(100deg,rgb(9 13 28/.74) 20%,rgb(9 13 28/.5) 58%,transparent 88%);-webkit-mask:linear-gradient(#000 38%,transparent 54%);mask:linear-gradient(#000 38%,transparent 54%)}
  .portada[data-dia]::after{background:linear-gradient(rgb(226 236 208/.85),rgb(226 236 208/.6) 34%,transparent 52%)}
  .noche{top:76px;right:14px}
  .ficha{left:22px;right:66px;top:80px;transform:none;width:auto}

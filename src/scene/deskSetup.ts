@@ -325,7 +325,7 @@ export function buildDesk(ctx: Ctx, opts: { clawd: readonly Cell[] }): DeskPart 
     }));
     // Pico: ancho, con la punta levantada y la sonrisa entre las dos mitades.
     const NARANJA = 0xff7a1f;
-    partes.push(paint(piel([ellipsoid([0, 1.5, 0.94], [0.31, 0.1, 0.27], 0, "pico", giro(-0.12)), ellipsoid([0, 1.545, 1.13], [0.25, 0.065, 0.16], 0.1, "pico", giro(-0.4)), ellipsoid([0, 1.6, 0.88], [0.12, 0.09, 0.16], 0.1, "pico")], H * 0.7), (p, n) => mix(shade(NARANJA, 0.86), 0xff9a45, clamp01(0.35 + n.y * 0.6))));
+    partes.push(paint(piel([ellipsoid([0, 1.5, 0.94], [0.31, 0.1, 0.27], 0, "pico", giro(-0.12)), ellipsoid([0, 1.545, 1.13], [0.25, 0.065, 0.16], 0.1, "pico", giro(-0.4)), ellipsoid([0, 1.6, 0.88], [0.12, 0.09, 0.16], 0.1, "pico")], H * 0.7), (_, n) => mix(shade(NARANJA, 0.86), 0xff9a45, clamp01(0.35 + n.y * 0.6))));
     partes.push(paint(piel([ellipsoid([0, 1.385, 0.92], [0.24, 0.075, 0.24], 0, "pico", giro(-0.16)), ellipsoid([0, 1.4, 1.06], [0.18, 0.05, 0.12], 0.08, "pico", giro(-0.3))], H * 0.7), () => shade(NARANJA, 0.82)));
     for (const s of [-1, 1]) {
       partes.push(paint(new THREE.SphereGeometry(1, 10, 8).scale(0.018, 0.012, 0.034).translate(s * 0.075, 1.683, 0.95), () => 0x8a3a0c));

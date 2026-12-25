@@ -13,6 +13,7 @@ import { clamp01, deCercaALejos, displace, fbm3, fuse, lerp, makeNoise, makeNois
 import { DECK, GIFTS, TREE } from "@/scene/layout";
 import { meadowMaps } from "@/scene/textures";
 import { GLSL_AGUA, LUNA, VALLE } from "./cielo3d";
+import { crearPueblo } from "./pueblo3d";
 
 const n1 = makeNoise(5);
 const n2 = makeNoise(9);
@@ -26,7 +27,19 @@ const TAU = Math.PI * 2;
 /** Nivel del agua. El fondo del valle queda alrededor de `VALLE`. */
 const AGUA = VALLE - 0.9;
 const LAGO = { x: -196, z: -152, rx: 96, rz: 74 };
-const PUEBLO = { x: -150, z: -214 };
+const PUEBLO = { x: -182, z: -240 };
+/** El molino: en lo alto de la loma; en pantallas de celular, al otro lado del pueblo (a la izquierda queda el título). */
+const MOLINO = { alta: [-233, -282], media: [-150, -286] } as const;
+
+/** Las casas, en hileras que suben por la loma desde la orilla. */
+const CASAS: readonly (readonly [number, number])[] = [
+  [-214, -225], [-201, -229], [-174, -229], [-160, -228], [-146, -225], [-131, -219],
+  [-222, -241], [-208, -245], [-171, -243], [-156, -243], [-141, -240], [-125, -232],
+  [-206, -279], [-201, -260], [-168, -259], [-153, -258], [-137, -255], [-234, -250],
+  [-190, -277], [-174, -275], [-158, -273], [-112, -216], [-104, -200], [-118, -246],
+];
+/** Donde arranca el muelle, en la orilla frente a la plaza. */
+const MUELLE = [-187, -220] as const;
 
 /** Distancia (0 en el centro, 1 en la orilla) al lago, con la orilla ondulada. */
 const enLago = (x: number, z: number) => {
@@ -45,14 +58,18 @@ const CAMINO = new THREE.CatmullRomCurve3(
     [-49, -44],
     [-57, -68],
     [-80, -96],
-    [-96, -134],
-    [-122, -176],
-    [PUEBLO.x + 14, PUEBLO.z + 14],
+    [-94, -134],
+    [-98, -172],
+    [-118, -212],
+    [-150, -233],
+    [PUEBLO.x - 6, PUEBLO.z + 6],
   ].map(([x = 0, z = 0]) => new THREE.Vector3(x, 0, z)),
   false,
   "centripetal",
 );
 const PASOS = CAMINO.getSpacedPoints(180);
+/** Las losas y los faroles van a distancias fijas de la tarima, mida lo que mida el camino. */
+const TRAMO = 233.25 / CAMINO.getLength();
 const alCamino = (x: number, z: number) => {
   if (z > 6 || x > -10) return 99;
   let m = 1e9;
@@ -82,6 +99,8 @@ export function altura(x: number, z: number): number {
   h += (lejos(x * 0.021 - 5, z * 0.021 + 2) - 0.5) * 9 * smooth(60, 150, r) * (1 - smooth(300, 420, r) * 0.4);
   // Pie de monte.
   h += 34 * smooth(300, 560, r) * (0.35 + lejos(x * 0.009 + 1, z * 0.009 - 7));
+  // La loma del pueblo: sube desde la orilla, así las casas de atrás asoman sobre las de delante.
+  if (z < -215) h += 13 * Math.exp(-(((x - PUEBLO.x + 16) / 76) ** 2)) * smooth(-224, -284, z) * (1 - smooth(-292, -350, z));
   // El lago.
   const l = enLago(x, z);
   h = lerp(Math.min(h, AGUA - 2.2), Math.max(h, AGUA + 0.4), smooth(0.9, 1.06, l));
@@ -123,7 +142,8 @@ const OJO = new THREE.Vector3(26, 18, 55);
 export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => boolean): Paisaje {
   const { kit, scene, quality, xmas } = ctx;
   const alta = quality === "alta";
-  const rand = rng(77);
+  const molino = alta ? MOLINO.alta : MOLINO.media;
+  let rand = rng(77);
   const c = new THREE.Color();
   const o = new THREE.Object3D();
   const partes: ((t: number) => void)[] = [];
@@ -137,6 +157,7 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
   };
 
   /* ---------- el suelo, de la tarima al pie de las montañas ---------- */
+  const nevado = (x: number, z: number) => (z > -205 ? 0 : smooth(1.25, 0.8, Math.hypot((x - PUEBLO.x + 8) / 74, (z - PUEBLO.z + 8) / 52)) * smooth(1.06, 1.16, enLago(x, z)) * (0.6 + 0.4 * smooth(0.3, 0.6, dens(x * 0.09, z * 0.09))));
   const verdeEn = (x: number, z: number, y: number) => {
     const r = Math.hypot(x, z);
     let rgb = greenAt(tono(x * 0.045 + 3, z * 0.045 - 7) * 1.25 - 0.12);
@@ -147,6 +168,8 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
     rgb = mix(rgb, 0x2c4738, smooth(0.5, 0.62, bosque(x * 0.021, z * 0.021)) * smooth(70, 150, r) * 0.85);
     rgb = mix(rgb, 0x3c4c56, smooth(330, 500, r) * 0.8);
     rgb = mix(rgb, 0x4f5642, (1 - smooth(1.02, 1.14, enLago(x, z))) * 0.9);
+    // La loma del pueblo, nevada, con el pasto asomando a manchas.
+    if (xmas) rgb = mix(rgb, 0xe2dcff, nevado(x, z));
     // Tierra pisada: el camino y el borde de la tarima.
     const camino = alCamino(x, z);
     const borde = Math.max(DECK.x0 - x, x - DECK.x1, DECK.z0 - z, z - DECK.z1);
@@ -174,7 +197,8 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
         const k = i * cols + j;
         pos.set([x, y, z], k * 3);
         uv.set([x, z], k * 2);
-        c.setHex(verdeEn(x, z, y));
+        // La textura del prado oscurece: la nieve se compensa por encima de 1.
+        c.setHex(verdeEn(x, z, y)).multiplyScalar(xmas ? 1 + 1.1 * nevado(x, z) : 1);
         col.set([c.r, c.g, c.b], k * 3);
         if (i && j < seg) idx.push(k - cols, k - cols + 1, k + 1, k - cols, k + 1, k);
       }
@@ -287,7 +311,7 @@ ${sh.fragmentShader}`
   /* ---------- lago ---------- */
   {
     const u = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uNoche: { value: 1 } }]) as Record<string, THREE.IUniform>;
-    u.uLuces = { value: [[-168, -226], [-160, -212], [-150, -200], [-142, -190], [-132, -184], [-120, -176], [-178, -236]].map(([x = 0, z = 0]) => new THREE.Vector3(x, z, 0)) };
+    u.uLuces = { value: [[-214, -219], [-200, -222], [MUELLE[0] + 6, MUELLE[1] + 16], [-174, -224], [-160, -222], [-146, -219], [-131, -213]].map(([x = 0, z = 0]) => new THREE.Vector3(x, z, 0)) };
     const geo = new THREE.CircleGeometry(1, 72).rotateX(-Math.PI / 2).scale(LAGO.rx * 1.4, 1, LAGO.rz * 1.4);
     const mat = kit.own(
       new THREE.ShaderMaterial({
@@ -437,7 +461,7 @@ void main() {
       // La ventana hacia el lago y el pueblo queda abierta.
       const ang = Math.atan2(-(x - 26), -(z - 55));
       if (ang > 0.36 && ang < 1.02 && r < 150) continue;
-      if (enLago(x, z) < 1.12 || alCamino(x, z) < 6 || Math.hypot(x - PUEBLO.x, z - PUEBLO.z) < 34) continue;
+      if (enLago(x, z) < 1.12 || alCamino(x, z) < 6 || Math.hypot((x - PUEBLO.x) / 68, (z - PUEBLO.z) / 44) < 1 || Math.hypot(x - molino[0], z - molino[1]) < 26) continue;
       const m = bosque(x * 0.021, z * 0.021);
       if (m + rand() * 0.16 < 0.52) continue;
       pon(x, z, (r < 120 ? 9 : 10) + rand() * 8, r < 105 ? cerca : lejanos);
@@ -455,109 +479,38 @@ void main() {
     }
   }
 
-  /* ---------- pueblo ---------- */
-  const chimeneas: THREE.Vector3[] = [];
+  /* ---------- pueblo y molino (`pueblo3d.ts`) ---------- */
+  const pueblo = crearPueblo(ctx, {
+    altura,
+    enLago,
+    agua: AGUA,
+    ojo: OJO,
+    molino,
+    iglesia: [-181, -263],
+    plaza: [-190, -240],
+    muelle: MUELLE,
+    casas: alta ? CASAS : CASAS.filter((_, i) => i % 4 !== 3),
+    faroles: [[-196, -229], [-181, -228], [-166, -230], [-151, -227], [-203, -247], [-176, -249], [-138, -222], [-124, -207], [-219, -238], [-160, -248]],
+  });
   {
-    const casa: { pared: THREE.Matrix4[]; techo: THREE.Matrix4[]; luz: THREE.Matrix4[] } = { pared: [], techo: [], luz: [] };
-    const luces: number[] = [];
-    const m = new THREE.Matrix4();
-    const g = new THREE.Object3D();
-    const casas = alta ? 34 : 22;
-    const mete = (x: number, z: number, w: number, h: number, d: number, giro: number) => {
-      g.position.set(x, altura(x, z) - 0.4, z);
-      g.rotation.set(0, giro, 0);
-      g.scale.set(1, 1, 1);
-      g.updateMatrix();
-      casa.pared.push(g.matrix.clone().multiply(m.makeScale(w, h, d)));
-      casa.techo.push(g.matrix.clone().multiply(m.makeTranslation(0, h, 0)).multiply(new THREE.Matrix4().makeScale(w * 1.14, w * 0.62, d * 1.1)));
-      for (const s of [-1, 1]) for (const f of [-0.24, 0.24]) if (rand() < 0.8) casa.luz.push(g.matrix.clone().multiply(m.makeTranslation((s * w) / 2 + s * 0.02, h * 0.52, f * d)).multiply(new THREE.Matrix4().makeScale(0.06, h * 0.42, d * 0.22)));
-      for (const s of [-1, 1]) if (rand() < 0.85) casa.luz.push(g.matrix.clone().multiply(m.makeTranslation((rand() - 0.5) * w * 0.3, h * 0.52, (s * d) / 2 + s * 0.02)).multiply(new THREE.Matrix4().makeScale(w * 0.3, h * 0.42, 0.06)));
-      luces.push(x, altura(x, z) + h * 0.6, z);
-      if (h < 4.6 && luces.length % 9 === 0) chimeneas.push(new THREE.Vector3(x, altura(x, z) + h + w * 0.55, z));
-    };
-    for (let i = 0, k = 0; i < casas && k < 900; k++) {
-      const a = rand() * TAU;
-      const r = 4 + Math.sqrt(rand()) * 30;
-      const x = PUEBLO.x + Math.cos(a) * r * 1.35;
-      const z = PUEBLO.z + Math.sin(a) * r;
-      if (enLago(x, z) < 1.1 || luces.some((_, j) => j % 3 === 0 && Math.hypot((luces[j] ?? 0) - x, (luces[j + 2] ?? 0) - z) < 8)) continue;
-      mete(x, z, 3.6 + rand() * 1.6, 2.6 + rand() * 1.6, 4.6 + rand() * 2.6, Math.round(rand() * 3) * 0.8 + rand() * 0.3);
-      i++;
-    }
-    // La iglesia, con su torre.
-    mete(PUEBLO.x + 2, PUEBLO.z + 1, 5.4, 5, 10, 0.5);
-    mete(PUEBLO.x + 5.2, PUEBLO.z + 6.6, 3.2, 11, 3.2, 0.5);
-    const prisma = kit.own(new THREE.CylinderGeometry(0.577, 0.577, 1, 3).rotateX(Math.PI / 2).rotateZ(Math.PI).scale(1, 1, 1).translate(0, 0.289, 0));
-    const cubo = kit.own(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
-    const hoja = kit.own(new THREE.BoxGeometry(1, 1, 1));
-    const ventana = kit.emit(0xffc271);
-    const junta = (geo: THREE.BufferGeometry, mat: THREE.Material, lista: THREE.Matrix4[], tinte?: () => number) => {
-      const im = kit.instanced(geo, mat, lista.length, false, false);
-      lista.forEach((x, i) => {
-        im.setMatrixAt(i, x);
-        if (tinte) im.setColorAt(i, c.setHex(tinte()));
-      });
-      im.frustumCulled = false;
-      return im;
-    };
-    const paredes = [0xb9a88c, 0xa08a70, 0xc7bda8, 0x8d7a69];
-    junta(cubo, kit.own(new THREE.MeshStandardMaterial({ roughness: 0.95 })), casa.pared, () => paredes[Math.floor(rand() * 4)] ?? 0xb9a88c);
-    junta(prisma, kit.own(new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true })), casa.techo, () => (xmas ? mix(0xdfe8f4, 0x7a4a3a, rand() * 0.35) : 0x7a4a3a));
-    junta(hoja, ventana, casa.luz, () => (rand() < 0.8 ? 0xffffff : 0xffd9b0));
-    // Farolas y ventanas a lo lejos: puntos de luz con su halo.
-    for (let i = 0; i < 26; i++) {
-      const a = rand() * TAU;
-      const r = 10 + rand() * 44;
-      const x = PUEBLO.x + Math.cos(a) * r * 1.3;
-      const z = PUEBLO.z + Math.sin(a) * r;
-      if (enLago(x, z) > 1.06) luces.push(x, altura(x, z) + 1.8, z);
-    }
-    const halo = kit.glowPoints(new Float32Array(luces), 9, 0xffb868);
+    const halo = kit.glowPoints(new Float32Array(pueblo.halos), 8, 0xffb060);
+    const brillo = kit.glowPoints(new Float32Array(pueblo.brillos), 6, 0xff9a40);
+    partes.push(pueblo.paso);
     noches.push((k) => {
-      halo.material.opacity = 0.85 * k;
-      ventana.color.setHex(mix(0x6d7f8c, 0xffd28a, k));
+      halo.material.opacity = 0.7 * k;
+      brillo.material.opacity = 0.34 * k;
+      pueblo.noche(k);
     });
   }
+  // Lo que sigue se reparte con su propia semilla: tocar el pueblo no mueve ni una flor del prado.
+  rand = rng(alta ? 77 + 11259 * 0x6d2b79f5 : 77 + 4674 * 0x6d2b79f5);
 
-  /* ---------- molino: en la loma de detrás del pueblo, con las aspas al viento ---------- */
+  /* ---------- el tren: un viaducto de piedra cruza el valle por detrás de la loma del pueblo y pasa un tren con las ventanas encendidas ---------- */
   {
-    // En pantallas de celular va al otro lado del pueblo: a la izquierda quedaría detrás del título.
-    const [x, z] = alta ? [-191, -262] : [-130, -252];
-    const y = altura(x, z) - 0.5;
-    const g = new THREE.Group();
-    g.position.set(x, y, z);
-    g.rotation.y = 0.75;
-    g.scale.setScalar(1.9);
-    scene.add(g);
-    const muro = kit.own(new THREE.MeshStandardMaterial({ color: 0xc9bda6, roughness: 0.95 }));
-    const oscuro = kit.own(new THREE.MeshStandardMaterial({ color: 0x4b3527, roughness: 0.9 }));
-    kit.mesh(new THREE.CylinderGeometry(2.2, 3.3, 12, 12).translate(0, 6, 0), muro, 0, 0, 0, g, false, false);
-    kit.mesh(new THREE.ConeGeometry(2.8, 3.2, 12).translate(0, 13.6, 0), kit.own(new THREE.MeshStandardMaterial({ color: xmas ? 0xc9d6ea : 0x7a4a3a, roughness: 0.9 })), 0, 0, 0, g, false, false);
-    const luz = kit.emit(0xffd28a);
-    kit.mesh(fuse([new THREE.BoxGeometry(0.9, 1.3, 0.1).translate(0, 7.6, 2.72), new THREE.BoxGeometry(0.9, 1.3, 0.1).translate(0, 3.4, 3.12)], ["position", "normal"]), luz, 0, 0, 0, g, false, false);
-    const aspas = new THREE.Group();
-    aspas.position.set(0, 12, 3.1);
-    g.add(aspas);
-    const palos: THREE.BufferGeometry[] = [new THREE.CylinderGeometry(0.4, 0.4, 1.4, 8).rotateX(Math.PI / 2)];
-    const lonas: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * TAU;
-      palos.push(new THREE.BoxGeometry(0.26, 8.6, 0.2).translate(0, 4.3, 0).rotateZ(a));
-      for (let k = 0; k < 6; k++) palos.push(new THREE.BoxGeometry(1.7, 0.12, 0.12).translate(0.75, 2.2 + k * 1.2, 0.02).rotateZ(a));
-      lonas.push(new THREE.PlaneGeometry(1.5, 6.4).translate(0.85, 5.2, 0.1).rotateZ(a));
-    }
-    kit.mesh(fuse(palos, ["position", "normal"]), oscuro, 0, 0, 0, aspas, false, false);
-    kit.mesh(fuse(lonas, ["position", "normal"]), kit.own(new THREE.MeshStandardMaterial({ color: 0xe9e0cc, roughness: 0.9, side: THREE.DoubleSide })), 0, 0, 0, aspas, false, false);
-    partes.push((t) => (aspas.rotation.z = -t * 0.42));
-    noches.push((k) => luz.color.setHex(mix(0x6d7f8c, 0xffd28a, k)));
-  }
-
-  /* ---------- el tren: un viaducto de piedra cruza el valle por detrás del pueblo y pasa un tren con las ventanas encendidas ---------- */
-  {
-    const Y = VALLE + 10;
+    const Y = VALLE + 14;
     const via = new THREE.CatmullRomCurve3(
       [
-        [-498, -40], [-400, -110], [-306, -196], [-232, -246], [-160, -274], [-84, -290], [0, -304], [90, -318], [190, -372], [300, -470],
+        [-498, -60], [-400, -170], [-306, -270], [-232, -322], [-160, -346], [-84, -354], [0, -360], [90, -368], [190, -410], [300, -500],
       ].map(([x = 0, z = 0]) => new THREE.Vector3(x, Y, z)),
       false,
       "centripetal",
@@ -659,7 +612,7 @@ void main() {
       const [x, z] = arco(48 + rand() * 34, (i / (9 * n) - 0.5) * 2.2);
       pon(x, altura(x, z) + 1.9, z, 34 + rand() * 18, 4 + rand() * 2.4, 0, 0.05 + rand() * 0.04, 0.17);
     }
-    for (const q of chimeneas) for (let i = 0; i < 7; i++) pon(q.x, q.y, q.z, 1.1, 6.2, 1, 0.055, 0.5);
+    for (const q of pueblo.chimeneas) for (let i = 0; i < 7; i++) pon(q.x, q.y, q.z, 1.1, 6.2, 1, 0.055, 0.5);
     pon(PUEBLO.x, AGUA + 13, PUEBLO.z, 170, 60, 2, 0.1, 0.3);
     pon(3, 11, -12, 62, 30, 2, 0.07, 0.13);
     const geo = new THREE.InstancedBufferGeometry();
@@ -748,7 +701,7 @@ void main() {
   {
     const losas: THREE.Matrix4[] = [];
     for (let i = 0; i < 26; i++) {
-      const u = 0.004 + (i / 26) * 0.2;
+      const u = (0.004 + (i / 26) * 0.2) * TRAMO;
       const p = CAMINO.getPointAt(u);
       const t = CAMINO.getTangentAt(u);
       const s = (rand() - 0.5) * 0.9;
@@ -770,7 +723,8 @@ void main() {
     });
     // Faroles: poste de madera, brazo y una caja con su vela.
     const POSTE = 0x4a3526;
-    [0.035, 0.1, 0.17, 0.25, 0.34, 0.44].forEach((u, i) => {
+    [0.035, 0.1, 0.17, 0.25, 0.34, 0.44].forEach((k, i) => {
+      const u = k * TRAMO;
       const p = CAMINO.getPointAt(u);
       const t = CAMINO.getTangentAt(u);
       const s = i % 2 ? -2.3 : 2.3;
@@ -1028,8 +982,6 @@ void main() {
     if (kit.shadows) im.customDepthMaterial = kit.own(new THREE.MeshDepthMaterial());
   }
 
-  void fuse;
-  void roundedBox;
   return {
     altura,
     update(t) {
