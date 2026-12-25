@@ -327,6 +327,27 @@ export function helixAround(guide: THREE.Curve<THREE.Vector3>, r: number, turns:
  * Funde piezas en una geometría no indexada con solo los atributos `keep` (las que no traen color lo ponen blanco). Para
  * modelos de varias piezas que se mueven juntos (Clawd, el gato): una malla, una llamada de dibujo.
  */
+/** Ordena las instancias de la más cercana a `ojo` a la más lejana (con sus atributos): las de delante tapan antes a las de atrás. */
+export function deCercaALejos(im: THREE.InstancedMesh, ojo: THREE.Vector3): void {
+  const n = im.count;
+  const a = im.instanceMatrix.array;
+  const d = new Float32Array(n);
+  for (let i = 0; i < n; i++) d[i] = (a[i * 16 + 12]! - ojo.x) ** 2 + (a[i * 16 + 13]! - ojo.y) ** 2 + (a[i * 16 + 14]! - ojo.z) ** 2;
+  const orden = Array.from({ length: n }, (_, i) => i).sort((x, y) => d[x]! - d[y]!);
+  const mueve = (at: THREE.BufferAttribute | null | undefined) => {
+    if (!at) return;
+    const s = at.itemSize;
+    const de = at.array.slice(0, n * s);
+    orden.forEach((k, i) => {
+      for (let c = 0; c < s; c++) at.array[i * s + c] = de[k * s + c]!;
+    });
+    at.needsUpdate = true;
+  };
+  mueve(im.instanceMatrix);
+  mueve(im.instanceColor);
+  for (const at of Object.values(im.geometry.attributes)) if (at instanceof THREE.InstancedBufferAttribute) mueve(at);
+}
+
 export function fuse(parts: readonly THREE.BufferGeometry[], keep: readonly ("position" | "normal" | "uv" | "color")[] = ["position", "normal"]): THREE.BufferGeometry {
   const ready = parts.map((p) => {
     const g = p.index ? p.toNonIndexed() : p.clone();

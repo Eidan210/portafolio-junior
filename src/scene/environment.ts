@@ -25,7 +25,7 @@
  */
 import * as THREE from "three";
 import type { Ctx, Part } from "@/scene/ctx";
-import { KEEP, cableGeometry, clamp01, displace, fbm3, fuse, helixAround, lerp, makeNoise, makeNoise3, mix, rng, roundedBox, shade, smooth, smoothNormals, taperTube } from "@/scene/kit";
+import { KEEP, cableGeometry, clamp01, displace, fbm3, fuse, helixAround, lerp, makeNoise, makeNoise3, mix, rng, roundedBox, shade, smooth, smoothNormals, taperTube, deCercaALejos } from "@/scene/kit";
 import { DECK, GIFTS, RUG, TREE } from "@/scene/layout";
 import { braidMaps, giftPaperTexture, leafMaps, meadowMaps, screwHeadTexture } from "@/scene/textures";
 
@@ -1193,6 +1193,11 @@ export function buildTree(ctx: Ctx): TreePart {
   leaves.count = li;
   leaves.instanceMatrix.needsUpdate = true;
   if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
+  if (ctx.portada) {
+    // Vista desde casa (en el sitio del árbol): las hojas de delante primero.
+    deCercaALejos(leaves, new V(26 - TREE.x, 18, 55 - TREE.z));
+    leaves.userData.capa = 1;
+  }
   kit.mesh(branchGeometry([...branches, ...twigs]), kit.vmat("bark"), 0, 0, 0, group);
 
   /* --- columpio de neumático colgado de su rama --- */

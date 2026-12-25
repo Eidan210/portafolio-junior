@@ -61,6 +61,29 @@ vec3 aurora(vec3 d, float t) {
 /** Se llama antes de compilar ningún material. */
 export function ponerBruma(): void {
   const c = THREE.ShaderChunk as Record<string, string>;
+  // Una luz que no llega a un punto (está fuera de su alcance, o la cara mira a otro lado) suma cero: no se calcula. El
+  // resultado es el mismo número; lo que se ahorra es el brillo de diez luces en cada píxel del valle y las montañas.
+  if (!c.lights_fragment_begin!.includes("LUZ_CERO")) {
+    c.lights_fragment_begin = `#ifdef USE_CLEARCOAT
+  #define LUZ_CERO (directLight.color == vec3(0.0))
+#else
+  #define LUZ_CERO (directLight.color == vec3(0.0) || dot(geometryNormal, directLight.direction) <= 0.0)
+#endif
+${c.lights_fragment_begin!.replaceAll("RE_Direct( directLight,", "if (!LUZ_CERO) RE_Direct( directLight,")}`;
+    // Las luces puntuales no proyectan sombra aquí: un solo bucle en vez de una copia del cálculo por luz. La misma cuenta, y
+    // la tarjeta prepara los programas mucho antes.
+    const desde = c.lights_fragment_begin.indexOf("#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )");
+    const hasta = c.lights_fragment_begin.indexOf("#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )");
+    if (desde > 0 && hasta > desde) {
+      c.lights_fragment_begin = `${c.lights_fragment_begin.slice(0, desde)}#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )
+  for (int i = 0; i < NUM_POINT_LIGHTS; i++) {
+    getPointLightInfo(pointLights[i], geometryPosition, directLight);
+    if (!LUZ_CERO) RE_Direct(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
+  }
+#endif
+${c.lights_fragment_begin.slice(hasta)}`;
+    }
+  }
   c.fog_pars_vertex = "#ifdef USE_FOG\n  varying vec3 vBruma;\n#endif";
   c.fog_vertex = "#ifdef USE_FOG\n  vBruma = (vec4(mvPosition.xyz, 0.0) * viewMatrix).xyz;\n#endif";
   c.fog_pars_fragment = `#ifdef USE_FOG
@@ -139,7 +162,11 @@ void main() {
   float limpio = smoothstep(-0.01, 0.06, d.y) * (1.0 - 0.85 * pow(cerca, 40.0));
   // Vía Láctea: una banda ancha y tenue con grumos y una grieta oscura.
   float eje = dot(d, normalize(vec3(0.52, 0.55, -0.65)));
-  float via = exp(-eje * eje * 26.0) * (0.35 + 1.1 * fbm(d * 6.0)) * (1.0 - 0.7 * exp(-pow(eje - 0.03 + 0.1 * (fbm(d * 5.0 + 9.0) - 0.5), 2.0) * 900.0));
+  float via = exp(-eje * eje * 26.0);
+  if (via > 0.0015 && limpio > 0.0) {
+    float grieta = abs(eje - 0.03) > 0.13 ? 0.0 : exp(-pow(eje - 0.03 + 0.1 * (fbm(d * 5.0 + 9.0) - 0.5), 2.0) * 900.0);
+    via *= (0.35 + 1.1 * fbm(d * 6.0)) * (1.0 - 0.7 * grieta);
+  }
   vec3 au = uNoche > 0.01 && d.y < 0.75 ? aurora(d, uT) * (1.0 - 0.9 * pow(cerca, 70.0)) : vec3(0.0);
   c += vec3(0.13, 0.15, 0.24) * via * limpio * 0.8;
   c += (vec3(0.95, 0.97, 1.0) * 1.15 * estrellas(d, 150.0, 0.92, 0.24) + vec3(0.8, 0.88, 1.0) * estrellas(d, 260.0, 0.88 - via * 0.14, 0.27) * 0.75 + vec3(1.0, 0.9, 0.78) * estrellas(d, 60.0, 0.968, 0.1) * 1.35) * limpio;
@@ -154,15 +181,16 @@ void main() {
   }
   // Nubes finas y largas, encendidas por la luna.
   vec3 q = vec3(d.xz / (h + 0.16), uT * 0.006);
-  float nube = smoothstep(0.5, 0.86, fbm(vec3(q.x * 0.9 + uT * 0.004, q.y * 2.2, q.z))) * smoothstep(0.0, 0.07, h) * smoothstep(0.75, 0.15, h);
+  float nube = smoothstep(0.0, 0.07, h) * smoothstep(0.75, 0.15, h);
+  if (nube > 0.0) nube *= smoothstep(0.5, 0.86, fbm(vec3(q.x * 0.9 + uT * 0.004, q.y * 2.2, q.z)));
   c = mix(c, vec3(0.13, 0.17, 0.3) + vec3(0.5, 0.56, 0.7) * pow(cerca, 26.0), nube * 0.55);
   c += resplandor(d, uHor);
   // La luna: disco con mares, borde algo más tenue y un aro de luz pegado.
   vec3 l = ${v(LUNA)}, lx = normalize(cross(vec3(0,1,0), l)), ly = cross(l, lx);
   vec2 m = vec2(dot(d, lx), dot(d, ly)) / 0.0215;
   float r = length(m);
-  if (cerca > 0.9) {
-    c += vec3(0.5, 0.56, 0.68) * 0.62 * exp(-max(r - 0.95, 0.0) * 1.4) * smoothstep(0.85, 1.0, r);
+  if (cerca > 0.9) c += vec3(0.5, 0.56, 0.68) * 0.62 * exp(-max(r - 0.95, 0.0) * 1.4) * smoothstep(0.85, 1.0, r);
+  if (cerca > 0.9 && r < 1.0) {
     float mares = fbm(vec3(m * 1.7 + 4.0, 2.0)), crat = fbm(vec3(m * 6.0, 8.0));
     vec3 disco = vec3(1.05, 1.03, 0.97) * (1.0 - 0.24 * smoothstep(0.4, 0.68, mares)) * (0.97 + 0.12 * (crat - 0.5)) * (1.0 - 0.05 * r * r * r);
     c = mix(c, disco, smoothstep(1.0, 0.93, r) * (1.0 - nube * 0.3));

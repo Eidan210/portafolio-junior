@@ -22,6 +22,7 @@ import { buildDeck, buildFx, buildGarland, buildGifts, buildTree } from "@/scene
 import { clamp01, createKit, rng, smooth } from "@/scene/kit";
 import { CHAIR, replantear } from "@/scene/layout";
 import { estilo } from "@/scene/textures";
+import { guardarSombras } from "./sombras";
 import { createLighting } from "@/scene/lighting";
 import { createGovernor } from "@/scene/governor";
 import { paceDue, paceStep } from "@/scene/pace";
@@ -292,6 +293,13 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   kit.flush();
   // Halo de los emisores (solo en alta): una pasada aparte sobre el render principal, que no cambia. Siempre encendido.
   const bloom = quality === "alta" && !movil ? createBloom(renderer, scene, camera) : null;
+  // De delante a atrás: lo cercano primero, luego el prado, los pinos, el valle, las montañas y el cielo. Lo que queda tapado
+  // no llega a colorearse. (Solo cambia el orden de lo opaco: la imagen es la misma.)
+  scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || o.material.transparent || o.renderOrder !== 0) return;
+    if (typeof o.userData.capa === "number") o.renderOrder = o.userData.capa;
+  });
+  const sombras = shadows ? guardarSombras(renderer, scene) : null;
   // Las estadísticas suman el cuadro entero (render principal y pasadas del halo): se ponen a cero al empezar cada uno.
   renderer.info.autoReset = false;
 
@@ -683,9 +691,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
   };
 
   /*
-   * Sombras del sol (y de la lámpara de noche): se recalculan en un cuadro dibujado de cada dos. Lo único que las mueve es lo
-   * que se anima despacio (Clawd respirando y tecleando, el vaivén del árbol): a 30–36 veces por segundo no se distingue,
-   * y es una pasada entera de la escena menos en la mitad de los cuadros. La cámara no las cambia, ni el fundido día/noche.
+   * Sombras del sol (y de la lámpara de noche): lo quieto se pinta una vez y se guarda (`sombras.ts`); lo que se mueve se repinta
+   * en cada cuadro en computador y en uno de cada dos en celular.
    * `shadowsNow` fuerza el siguiente (al arrancar, al cambiar de tamaño o con movimiento reducido).
    */
   let shadowTurn = false;
@@ -791,7 +798,8 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
 
   const render = () => {
     renderer.info.reset();
-    shadowTurn = ++shadowN % (movil ? 4 : 2) === 0;
+    // Con lo quieto guardado (`sombras.ts`), repintar lo que se mueve cuesta poco: en computador, en cada cuadro.
+    shadowTurn = movil ? ++shadowN % 2 === 0 : true;
     if (shadows) renderer.shadowMap.needsUpdate = shadowsNow || still || shadowTurn;
     shadowsNow = false;
     renderer.render(scene, camera);
@@ -1064,6 +1072,7 @@ export async function createWorld(opts: WorldOptions): Promise<World> {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points) o.geometry.dispose();
       });
       bloom?.dispose();
+      sombras?.dispose();
       sillaKit.dispose();
       kit.dispose();
       lighting.dispose();

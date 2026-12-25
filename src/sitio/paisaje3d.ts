@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import type { Ctx, Part } from "@/scene/ctx";
 import { bladeGeometry, blocked, flowerGeometry, greenAt, swayPatch } from "@/scene/environment";
-import { clamp01, displace, fbm3, fuse, lerp, makeNoise, makeNoise3, mix, rng, roundedBox, shade, smooth } from "@/scene/kit";
+import { clamp01, deCercaALejos, displace, fbm3, fuse, lerp, makeNoise, makeNoise3, mix, rng, roundedBox, shade, smooth } from "@/scene/kit";
 import { DECK, GIFTS, TREE } from "@/scene/layout";
 import { meadowMaps } from "@/scene/textures";
 import { GLSL_AGUA, LUNA, VALLE } from "./cielo3d";
@@ -117,6 +117,9 @@ function cima(x: number, z: number): number {
 
 export type Paisaje = Part & { altura: typeof altura };
 
+/** Desde dónde se mira la escena en casa: con eso se ordenan las instancias. */
+const OJO = new THREE.Vector3(26, 18, 55);
+
 export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => boolean): Paisaje {
   const { kit, scene, quality, xmas } = ctx;
   const alta = quality === "alta";
@@ -129,6 +132,7 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
   /** Lo que no tapa ninguna bombilla: el halo lo salta. */
   const suelo = <M extends THREE.Object3D>(m: M): M => {
     m.name = "terrain";
+    m.userData.capa ??= 4;
     return m;
   };
 
@@ -205,6 +209,7 @@ export function crearPaisaje(ctx: Ctx, despejado: (x: number, z: number) => bool
       false,
       true,
     );
+    m.userData.capa = 3;
     suelo(m);
   }
 
@@ -444,6 +449,8 @@ void main() {
         im.setMatrixAt(i, m);
         im.setColorAt(i, c.setScalar(0.78 + rand() * 0.5));
       });
+      deCercaALejos(im, OJO);
+      im.userData.capa = 3;
       im.frustumCulled = false;
     }
   }
@@ -910,6 +917,8 @@ void main() {
       im.setMatrixAt(i, m);
       im.setColorAt(i, c.setHex(C[i] ?? 0x86bb5e));
     });
+    deCercaALejos(im, OJO);
+    im.userData.capa = 2;
   }
 
   /* ---------- flores: las mismas margaritas y amapolas, lejos del texto ---------- */
