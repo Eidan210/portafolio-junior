@@ -155,6 +155,10 @@ test("con ?lang=en todo el sitio sale en inglés y el botón vuelve al español 
   await expect(page.locator("#cuentaP")).toHaveText("1 of 14");
   await page.evaluate(() => document.querySelector("#trayectoria")!.scrollIntoView({ behavior: "instant" }));
   await expect(page.locator("#vT")).toHaveText("Background");
+  // El CV también se abre en inglés, desde cualquier botón, y el archivo está publicado.
+  await expect(page.locator('a[href$="CV-Eidan-Carreno.pdf"]')).toHaveCount(0);
+  expect(await page.locator('a[href$="CV-Eidan-Carreno-EN.pdf"]').count()).toBeGreaterThan(2);
+  for (const pdf of ["CV-Eidan-Carreno.pdf", "CV-Eidan-Carreno-EN.pdf"]) expect((await page.request.get(`./cv/${pdf}`)).headers()["content-type"]).toContain("pdf");
   // Lo que se ve no deja textos en español a medias.
   const texto = await page.evaluate(() => document.body.innerText);
   expect(texto).not.toMatch(/Trayectoria|Cómo trabajo|Escríbeme|Ver CV|Resumen rápido|Hoy\b/);

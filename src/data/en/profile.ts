@@ -16,7 +16,7 @@ export const en: ProfileCopy = {
     githubUser: "Eidan210",
     github: "https://github.com/Eidan210",
     linkedin: "https://www.linkedin.com/in/eidan-alexander-carreño-cuadros-19b260403",
-    cv: "./cv/CV-Eidan-Carreno.pdf",
+    cv: "./cv/CV-Eidan-Carreno-EN.pdf",
     availability: "Available for Junior roles · Internships · Projects",
     contactEndpoint: "",
     valueProp:
