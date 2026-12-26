@@ -35,7 +35,7 @@ export const EN = {
 
   // Carnet, cartas y trayectoria
   "repositorios públicos": "public repositories", "contribuciones en el último año": "contributions in the last year", "4 de 4": "4 of 4", "módulos de Campuslands al 100 %": "Campuslands modules at 100%", "sobre 100 en la sustentación de Spring Boot": "out of 100 for my Spring Boot project defense", "Sí": "Yes",
-  "{0} de {1}": "{0} of {1}", "a": "to", "Hoy": "Now",
+  "Paradas": "Stops", "{0} de {1}": "{0} of {1}", "a": "to", "Hoy": "Now",
 
   // La isla
   "Menú": "Menu", "Menú abierto": "Open menu", "Más accesos": "More shortcuts", "Cerrar el menú": "Close the menu", ", abrir el menú": ", open the menu", "Control de la charla": "Talk controls", "Voz de Buddy": "Buddy's voice",
