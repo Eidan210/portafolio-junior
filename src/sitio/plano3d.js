@@ -264,7 +264,7 @@ export async function crearPlano(lienzo, { alSuceso = () => {} } = {}) {
     r.render(es, cam); alPintar(p, e, rot, pisos, enPantalla);
   }
   function mide() { if (chico) return; AN = lienzo.clientWidth || 1; AL = lienzo.clientHeight || 1; r.setSize(AN, AL, false); cam.aspect = AN / AL; const d = r.getPixelRatio(); U.uPx.value.set(AN * d, AL * d); U.uDpr.value = d; K = tomas(); if (!raf) pinta(); }
-  function bucle(now) { raf = vivo ? requestAnimationFrame(bucle) : 0; const dt = ant ? Math.min(0.05, (now - ant) / 1000) : 1 / 60; ant = now; t += dt; if (dibuja) dib = Math.min(1, dib + dt / 2.6); suave += (prog - suave) * (1 - Math.exp(-7 * dt)); rat.sx += (rat.x - rat.sx) * (1 - Math.exp(-4 * dt)); rat.sy += (rat.y - rat.sy) * (1 - Math.exp(-4 * dt)); lleva(dt, t); pinta(); }
+  function bucle(now) { raf = vivo ? requestAnimationFrame(bucle) : 0; const dt = ant ? Math.min(0.05, (now - ant) / 1000) : 1 / 60; ant = now; t += dt; if (dibuja) dib = Math.min(1, dib + (dt / 2.6) * (prog > 0.1 ? 3 : 1)); suave += (prog - suave) * (1 - Math.exp(-7 * dt)); rat.sx += (rat.x - rat.sx) * (1 - Math.exp(-4 * dt)); rat.sy += (rat.y - rat.sy) * (1 - Math.exp(-4 * dt)); lleva(dt, t); pinta(); }
   let dibuja = quieto;
   // Los programas de la gráfica se preparan ahora, para que el edificio no dé un tirón al aparecer.
   AN = lienzo.clientWidth || 1; AL = lienzo.clientHeight || 1; K = tomas(); casa.visible = sombra.visible = true; await r.compileAsync(es, cam); await respiro(); prueba = 0.7; mide(); prueba = null; new ResizeObserver(mide).observe(lienzo);
