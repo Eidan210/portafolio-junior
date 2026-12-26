@@ -118,15 +118,18 @@ test("la carta valida, se guarda en el sobre y queda lista para enviarla", async
   await expect(page.locator("#cN")).toHaveValue("");
 });
 
-test("la trayectoria tiene una parada por paso y cada una lleva a su tiquete", async ({ page }) => {
+test("la trayectoria muestra sus cinco tiquetes, también sin 3D", async ({ page }) => {
   await page.goto("./#trayectoria");
-  const paradas = page.locator("#paradas button");
-  await expect(paradas).toHaveCount(5);
-  await expect(page.locator("#tiquetes .tiq")).toHaveCount(5);
+  const tiquetes = page.locator("#tiquetes .tiq");
+  await expect(tiquetes).toHaveCount(5);
+  await expect(page.locator("#paradas button")).toHaveCount(5);
   await expect(page.locator("#tiquetes .sello").last()).toHaveText("Hoy");
-  await paradas.nth(2).click();
-  await expect(paradas.nth(2)).toHaveAttribute("aria-current", "step", { timeout: 30_000 });
-  await expect(page.locator("#tiquetes .tiq").nth(2)).toHaveAttribute("data-est", "ahora");
+  // Aquí no hay gráfica: van todos a la vista, uno tras otro, y sobra la barra de paradas (la montaña se prueba en escena.spec.ts).
+  await expect(page.locator("#trayectoria")).toHaveAttribute("data-lista-sola", "");
+  await expect(page.locator("#paradas")).toBeHidden();
+  for (const t of await tiquetes.all()) await expect(t).toHaveAttribute("data-est", "ahora");
+  await tiquetes.nth(2).scrollIntoViewIfNeeded();
+  await expect(tiquetes.nth(2).getByRole("heading")).toBeVisible();
 });
 
 test("el plano del proyecto más grande registra a Ana y no la deja repetir", async ({ page }) => {

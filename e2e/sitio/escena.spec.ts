@@ -45,3 +45,20 @@ test("al bajar con la rueda la sala espera a la charla, y al subir se recoge", a
   await expect(page.locator("#saltar")).toBeHidden();
   await expect(html).not.toHaveAttribute("data-funcion", "");
 });
+
+for (const [id, que] of [["trayectoria", "la montaña de la trayectoria"], ["proyecto", "el plano del proyecto más grande"], ["contacto", "la pared de casilleros de contacto"]] as const) {
+  test(`${que} se monta en 3D sin errores`, async ({ page }) => {
+    test.setTimeout(240_000);
+    const fallos: string[] = [];
+    page.on("pageerror", (e) => fallos.push(e.message));
+    await page.goto(`../?3d=1#${id}`);
+    await expect(page.locator(`#${id}`)).toHaveAttribute("data-lista", "", { timeout: 180_000 });
+    if (id === "trayectoria") {
+      // Cada parada lleva la chiva a su tiquete.
+      const parada = page.locator("#paradas button").nth(2);
+      await parada.dispatchEvent("click");
+      await expect(parada).toHaveAttribute("aria-current", "step", { timeout: 90_000 });
+    }
+    expect(fallos).toEqual([]);
+  });
+}
