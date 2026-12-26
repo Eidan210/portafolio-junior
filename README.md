@@ -47,10 +47,11 @@ La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, a
 - **Resumen rápido:** [una página aparte](https://eidan210.github.io/portafolio-junior/resumen/), sin 3D, con lo que mira primero quien contrata ([en inglés](https://eidan210.github.io/portafolio-junior/summary/)).
 - **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica. Detrás, el nombre con los bordes encendidos (un shader de WebGL2).
 - **Cómo trabajo:** un mazo de cartas.
-- **Trayectoria:** Buddy camina de noche con un farol, el año de cada paso sale por detrás de las montañas y amanece al llegar a hoy.
+- **Trayectoria:** una montaña en 3D que Buddy sube en chiva. Cada parada tiene su escenario y su tiquete, amanece por el camino y arriba se ve todo el recorrido.
 - **Stack:** una maqueta 3D con una torre por herramienta y un cubo por cada proyecto que la usa; al tocarla cuenta para qué la uso y lleva a sus charlas.
 - **Proyectos:** una sala de cine en 3D donde 14 Buddies, cada uno con su ropa y su manera de entrar, dan la charla de su proyecto con láminas, subtítulos y voz opcional. Cada una arranca con un 3, 2, 1. CampusControl abre como estreno, y cada proyecto conserva su caso de estudio.
-- **Contacto:** una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
+- **Mi proyecto más grande:** el plano de TalentoHub, que se levanta en 3D. Solo lo que ya funciona, el registro de usuarios, tiene color; lo demás sigue en plano.
+- **Contacto:** una pared de casilleros de correo en 3D, uno por canal, y una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
 
 Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El contenido sale de `src/data`, igual que en la versión anterior. Sin GPU, con ahorro de datos o si WebGL falla, la portada muestra a Buddy en pixel art, las charlas se proyectan en un lienzo plano y el resto funciona igual. Respeta `prefers-reduced-motion`.
 
@@ -60,7 +61,10 @@ Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El co
 | `mundo.ts` | Diorama de `src/scene` con giro, entrada y encuadre propio para celular |
 | `os.js` · `os.css` | Eidan OS |
 | `eleccion.js` · `carnet.js` · `camino.js` · `ruta.js` · `obra.js` · `contacto.js` | Una sección cada uno |
-| `nombre.js` · `paisaje.js` | Los shaders del nombre tras el carnet y del paisaje de la trayectoria |
+| `nombre.js` | El shader del nombre tras el carnet |
+| `subida3d.js` | La montaña de la trayectoria, con sus escenarios y la chiva |
+| `plano.js` · `plano3d.js` | El plano del proyecto más grande: qué piezas tiene y cómo se levanta |
+| `pared.js` · `casilleros.js` | La pared de casilleros de contacto: cuándo se monta y la escena 3D |
 | `isla.js` · `pieza.js` | La isla: qué enseña y cómo se mueve |
 | `idioma.js` · `ingles.js` · `guiones-en.js` | Inglés de lo que escribe el propio sitio; el contenido lo pone `src/data` |
 | `resumen/` · `summary/` · `resumen.js` | El resumen rápido, una página por idioma |

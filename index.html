@@ -147,13 +147,10 @@
 
 <section id="trayectoria" class="ruta borde" aria-labelledby="rutaT">
   <div class="rutaFija" id="rutaFija">
+    <canvas class="subida" id="subida" aria-hidden="true"></canvas>
     <div class="rutaTit"><h2 id="rutaT">Trayectoria</h2><p>De lo primero a lo que hago ahora.</p></div>
-    <canvas class="paisaje" id="paisaje" aria-hidden="true"></canvas>
-    <canvas class="capaR" id="rMontes" aria-hidden="true"></canvas>
-    <canvas class="capaR" id="rArboles" aria-hidden="true"></canvas>
     <ol class="tiquetes" id="tiquetes"></ol>
-    <canvas class="capaR" id="rPiso" aria-hidden="true"></canvas>
-    <div class="camina" id="camina" aria-hidden="true"><img id="caminaB" src="clawd/clawd-looking-right.png" alt="" width="104" height="104"><svg class="farol" viewBox="0 0 10 15" shape-rendering="crispEdges"><path fill="#3a2a22" d="M4 0h2v1H4zM3 1h1v2H3zM6 1h1v2H6zM2 3h6v1H2zM1 4h8v1H1zM1 12h8v1H1zM2 13h6v2H2zM1 5h1v7H1zM8 5h1v7H8z"/><path fill="#ffb454" d="M2 5h6v7H2z"/><path fill="#fff1c9" d="M4 7h2v4H4z"/></svg></div>
+    <nav class="paradas" id="paradas" aria-label="Paradas"></nav>
   </div>
 </section>
 
@@ -192,23 +189,40 @@
   </div>
 </section>
 
-<section id="proyecto" class="obra" aria-labelledby="obraT">
+<section id="proyecto" class="obra borde" aria-labelledby="obraT">
   <div class="fijo">
     <canvas id="obra" aria-hidden="true"></canvas>
-    <p class="cartel c1" id="c1"><b>14 proyectos</b><span>Así se ve la calle hoy: cada casa es uno de los que ya existen.</span></p>
-    <p class="cartel c2" id="c2"><b id="piso">Piso 1</b><span>Y esto es lo que se está construyendo al lado.</span></p>
-    <div class="cartel c3" id="c3">
+    <div class="rotulos" id="rotulos" aria-hidden="true"></div>
+    <div class="hojaP">
       <h2 id="obraT">Mi proyecto propio más grande</h2>
-      <p>Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí.</p>
-      <p class="estado"><i></i><i></i><i></i><i></i><i></i><i></i>En obra</p>
+      <p>Se llama TalentoHub: una plataforma de recursos humanos hecha con microservicios. Este es su plano.</p>
+    </div>
+    <div class="hojaP">
+      <h3>Siete piezas, tres lenguajes</h3>
+      <p>Una puerta de entrada y seis servicios en Java, Go y Python. Cada servicio hace un solo trabajo y guarda sus datos en su propia base.</p>
+    </div>
+    <div class="hojaP">
+      <h3>El registro ya funciona</h3>
+      <p>Es la primera parte del acceso, hecha y probada. Registra a Ana y luego intenta repetir su correo.</p>
+      <button class="b1 bPlano" id="registrar" type="button">Registrar a Ana</button>
+      <p class="dice" id="respuesta" aria-live="polite"></p>
+    </div>
+    <div class="hojaP">
+      <h3>Lo demás ya tiene plano</h3>
+      <p>Cuando esté completo, contratar a alguien creará también su ficha, su saldo de vacaciones y su nómina, sin hacerlo a mano.</p>
+      <dl class="cajetin">
+        <div><dt>Proyecto</dt><dd>TalentoHub</dd></div><div><dt>Desde</dt><dd>14 dic 2026</dd></div>
+        <div><dt>Listo</dt><dd>Registro de usuarios</dd></div><div><dt>En curso</dt><dd>Inicio de sesión con JWT</dd></div>
+        <div class="todo"><dt>En plano</dt><dd>Entrada, empleados, vacaciones, nómina, selección y reportes</dd></div>
+      </dl>
     </div>
   </div>
 </section>
 <section id="contacto" class="contacto borde" aria-labelledby="contactoT">
+  <div class="paredC"><canvas id="casilleros" aria-hidden="true"></canvas></div>
   <div class="caja contactoG">
     <div class="canales">
-      <h2 id="contactoT">¿Construimos algo juntos?</h2>
-      <p id="contactoP"></p>
+      <div class="letrero" id="letrero"><h2 id="contactoT">¿Construimos algo juntos?</h2><p id="contactoP"></p></div>
       <ul id="canales"></ul>
     </div>
     <div class="mesaC" id="mesaC">

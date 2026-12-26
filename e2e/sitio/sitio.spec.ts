@@ -118,6 +118,41 @@ test("la carta valida, se guarda en el sobre y queda lista para enviarla", async
   await expect(page.locator("#cN")).toHaveValue("");
 });
 
+test("la trayectoria muestra sus cinco tiquetes, también sin 3D", async ({ page }) => {
+  await page.goto("./#trayectoria");
+  const tiquetes = page.locator("#tiquetes .tiq");
+  await expect(tiquetes).toHaveCount(5);
+  await expect(page.locator("#paradas button")).toHaveCount(5);
+  await expect(page.locator("#tiquetes .sello").last()).toHaveText("Hoy");
+  // Aquí no hay gráfica: van todos a la vista, uno tras otro, y sobra la barra de paradas (la montaña se prueba en escena.spec.ts).
+  await expect(page.locator("#trayectoria")).toHaveAttribute("data-lista-sola", "");
+  await expect(page.locator("#paradas")).toBeHidden();
+  for (const t of await tiquetes.all()) await expect(t).toHaveAttribute("data-est", "ahora");
+  await tiquetes.nth(2).scrollIntoViewIfNeeded();
+  await expect(tiquetes.nth(2).getByRole("heading")).toBeVisible();
+});
+
+test("el plano del proyecto más grande registra a Ana y no la deja repetir", async ({ page }) => {
+  await page.goto("./#proyecto");
+  await expect(page.locator("#proyecto")).toContainText("TalentoHub");
+  const registrar = page.locator("#registrar");
+  // Con el teclado, la página baja sola hasta la toma del botón.
+  await registrar.focus();
+  await registrar.press("Enter");
+  await expect(page.locator("#respuesta")).toContainText("201", { timeout: 30_000 });
+  await registrar.press("Enter");
+  await expect(page.locator("#respuesta")).toContainText("409", { timeout: 30_000 });
+});
+
+test("cada canal de contacto tiene su casillero", async ({ page }) => {
+  await page.goto("./#contacto");
+  await expect(page.locator("#canales li")).toHaveCount(4);
+  await expect(page.locator('#canales a[href^="https://github.com/"]')).toBeAttached();
+  await expect(page.locator('#canales a[href*="linkedin.com/"]')).toBeAttached();
+  await page.locator("#copiaE").click();
+  await expect(page.locator("#copiaE .placa span")).not.toHaveText("Copiar");
+});
+
 test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await page.goto("./#proyecto-examenes");
   await expect(page.locator("#infoP h3")).toContainText("Ex");

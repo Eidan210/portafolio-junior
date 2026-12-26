@@ -76,18 +76,31 @@ h1,h2,h3,p,dl,dd{margin:0}
 .brillo{overflow:hidden;pointer-events:none;transform:translateZ(4px)}.brillo i{position:absolute;inset:-60%;background:linear-gradient(105deg,transparent 40%,rgb(255 255 255/.05) 44%,rgb(255 214 190/.34) 50%,rgb(180 220 255/.16) 54%,transparent 60%);will-change:transform}
 .girar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:22px;background:rgb(250 249 245/.1);font-size:14px;font-weight:600}.girar:hover{background:rgb(250 249 245/.18)}
 
-/* ---- obra ---- */
-.obra{position:relative;height:520vh;background:#0b1026}
-.fijo{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* ---- obra: el plano ---- */
+.obra.borde{--f:#1a4fcb}
+.obra{position:relative;height:520vh;color:#fff}
+.fijo{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#1546bd}
 #obra{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cartel{position:absolute;z-index:1;opacity:0;will-change:opacity,transform}
-.c1,.c2{left:max(5vw,22px);top:17%;display:grid;gap:4px;max-width:19rem;font-size:17px;color:var(--arena);text-shadow:0 1px 14px #0b1026}.c1 b,.c2 b{white-space:nowrap;font:800 clamp(38px,5vw,72px)/1 var(--disp);letter-spacing:-.035em;color:#fff}
-.c3{left:max(5vw,22px);top:50%;width:min(33rem,42vw);translate:0 -50%}
-.c3 h2{font:800 clamp(42px,6.2vw,96px)/.95 var(--disp);letter-spacing:-.045em;text-wrap:balance}
-.c3 p{margin-top:18px;max-width:30rem;font-size:18px;color:var(--arena)}
-.estado{display:flex;align-items:center;gap:5px;font:400 15px var(--px)!important;color:var(--arcilla2)!important}.estado i{width:13px;height:11px;background:var(--arcilla)}.estado i:last-of-type{margin-right:9px}
-@media (prefers-reduced-motion:no-preference){.estado i{animation:led 1.6s steps(2) infinite}.estado i:nth-child(2){animation-delay:.18s}.estado i:nth-child(3){animation-delay:.36s}.estado i:nth-child(4){animation-delay:.54s}.estado i:nth-child(5){animation-delay:.72s}.estado i:nth-child(6){animation-delay:.9s}}
-@keyframes led{50%{opacity:.2}}
+.hojaP{position:absolute;z-index:2;left:max(5vw,22px);top:50%;width:min(33rem,36vw);translate:0 -50%;opacity:0;will-change:opacity,transform}
+.hojaP:first-of-type{opacity:1}
+.hojaP[data-fuera]{pointer-events:none}
+.hojaP h2{font:800 clamp(42px,5vw,86px)/.96 var(--disp);letter-spacing:-.045em;text-wrap:balance}
+.hojaP h3{font:800 clamp(36px,4.3vw,70px)/.98 var(--disp);letter-spacing:-.04em;text-wrap:balance}
+.hojaP p{margin-top:18px;max-width:27rem;font-size:18px;color:#e3ebff;text-wrap:pretty}
+.bPlano{margin-top:22px;background:#fff;color:#123a9f}.bPlano:hover{background:#e3ebff}.bPlano[aria-disabled]{background:rgb(255 255 255/.5);cursor:default}
+.hojaP .dice{min-height:3.1em;margin-top:14px;font-weight:600;font-size:16px;color:#fff}.dice[data-k="201"]{color:#b9f7c9}.dice[data-k="409"]{color:#ffd0c2}
+/* Cuando hay dibujo detrás del texto, un velo del mismo azul lo deja leer. */
+.obra .fijo::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,rgb(18 58 159/.94) 18%,rgb(18 58 159/.72) 33%,transparent 47%)}
+.obra[data-toma="1"] .fijo::before{opacity:.7}.obra:is([data-toma="2"],[data-toma="3"]) .fijo::before{opacity:1}.obra[data-quieta] .fijo::before{content:none}
+/* El rótulo del plano: la tabla de datos que todo plano lleva en una esquina. */
+.cajetin{background:rgb(18 58 159/.72);margin-top:26px;display:grid;grid-template-columns:1fr 1.25fr;border:2px solid #fff;font-size:15px}
+.cajetin div{padding:9px 13px 10px;border:1px solid rgb(255 255 255/.75)}.cajetin .todo{grid-column:1/-1}
+.cajetin dt{font-size:13px;color:#c5d5ff}.cajetin dd{font-weight:600;line-height:1.35}
+.rotulos{position:absolute;z-index:1;inset:0;pointer-events:none}
+.chapa{position:absolute;left:0;top:0;display:flex;gap:7px;align-items:baseline;padding:5px 11px 6px;border-radius:7px;background:#0d2f86;color:#fff;font-size:15px;line-height:1.2;white-space:nowrap;opacity:0;will-change:transform,opacity}
+.chapa b{font-weight:700}.chapa i{font-style:normal;color:#b9cbff}
+.chapa[data-hecho]{background:#ffe9d6;color:#4a1d0c}.chapa[data-hecho] i{color:#8f4429}
+.pisoP{border-radius:7px 0 0 7px}
 
 .final{display:grid;justify-items:center;gap:20px;padding:72px 24px 120px;text-align:center;background:var(--tinta)}.final p{max-width:34rem;color:var(--arena)}
 
@@ -109,10 +122,23 @@ h1,h2,h3,p,dl,dd{margin:0}
  .carnet h2{position:static;order:1;font-size:36px;margin-top:calc(min(78vw,350px)*1.5 + 190px)}.carnet h2 br{display:none}.carnetPista{position:static;order:2;margin-top:8px}
  .datos{position:static;order:3;width:auto;grid-template-columns:1fr 1fr;gap:22px 18px;margin-top:28px}.datos b{font-size:40px}
  .girar{position:static;order:4;transform:none;margin-top:28px;align-self:start}
- .c1,.c2{top:92px}.c3{top:88px;translate:none;width:auto;right:22px}.c3 h2{font-size:clamp(38px,11.4vw,54px)}.c3 p{font-size:16px;margin-top:12px}
  .obra{height:460vh}
+ .chapa{font-size:12.5px;padding:4px 8px 5px;gap:5px}.pisoP{border-radius:7px}
  #bCel{display:none}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}.obra{height:100vh}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}.obra{height:auto}}
+/* En pantallas altas, el texto arriba y el plano debajo. */
+@media (max-width:759px),(max-aspect-ratio:105/100){
+ .hojaP{top:84px;right:22px;width:auto;max-width:36rem;translate:none}.hojaP h2{font-size:clamp(38px,11.2vw,60px)}.hojaP h3{font-size:clamp(33px,9.4vw,52px)}.hojaP p{margin-top:11px;font-size:16px;line-height:1.45}
+ .obra .fijo::before{background:linear-gradient(rgb(18 58 159/.95) 26%,rgb(18 58 159/.78) 40%,transparent 56%)}
+ .bPlano{margin-top:14px}.hojaP .dice{margin-top:10px;font-size:15px}
+ .cajetin{margin-top:14px;font-size:13.5px}.cajetin div{padding:6px 10px 7px}.cajetin dt{font-size:12px}
+}
+/* Sin animaciones o sin 3D: el dibujo terminado arriba y los cuatro textos debajo, todos a la vista. */
+.obra[data-quieta]{height:auto}
+.obra[data-quieta] .fijo{position:relative;height:auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:44px min(6vw,80px);padding:calc(min(92vh,60vw) + 24px) max(5vw,22px) 100px;background:#1546bd}
+.obra[data-quieta] #obra,.obra[data-quieta] .rotulos{inset:0 0 auto;height:min(92vh,60vw)}
+.obra[data-quieta] .hojaP{position:static;max-width:none;translate:none;transform:none!important;opacity:1!important;width:auto;pointer-events:auto}
+@media (max-width:759px){.obra[data-quieta] .fijo{grid-template-columns:1fr;padding-top:calc(88vw + 90px)}.obra[data-quieta] #obra,.obra[data-quieta] .rotulos{top:70px;height:88vw}}
 
 @media (max-width:430px){.marca b span{display:none}}
