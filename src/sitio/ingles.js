@@ -18,9 +18,12 @@ export const EN = {
   "Arrastra para girarla": "Drag to spin it", "¿Con qué hice…?": "What did I use for…?", "Elige un proyecto": "Pick a project",
   "Software que resuelve algo.": "Software that solves something.", "Abrir el telón": "Open the curtain", "Saltar": "Skip", "Activar voz": "Turn voice on",
   "Lámina anterior": "Previous slide", "Lámina siguiente": "Next slide", "Láminas de la charla": "Slides in this talk", "Programa: todos los proyectos": "Program: all projects",
-  "14 proyectos": "14 projects", "Así se ve la calle hoy: cada casa es uno de los que ya existen.": "This is the street today: each house is a project that already exists.",
-  "Piso 1": "Floor 1", "Y esto es lo que se está construyendo al lado.": "And this is what's going up next door.",
-  "Mi proyecto propio más grande": "My biggest project yet", "Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí.": "I'm building a big project of my own, end to end. When it's ready, it will show up here.", "En obra": "Under construction",
+  "Mi proyecto propio más grande": "My biggest project yet", "En obra": "Under construction",
+  "Se llama TalentoHub: una plataforma de recursos humanos hecha con microservicios. Este es su plano.": "It's called TalentoHub: a human resources platform built with microservices. This is its blueprint.",
+  "Siete piezas, tres lenguajes": "Seven parts, three languages", "Una puerta de entrada y seis servicios en Java, Go y Python. Cada servicio hace un solo trabajo y guarda sus datos en su propia base.": "One gateway and six services in Java, Go and Python. Each service does a single job and keeps its data in its own database.",
+  "El registro ya funciona": "Sign-up already works", "Es la primera parte del acceso, hecha y probada. Registra a Ana y luego intenta repetir su correo.": "It's the first part of the access service, built and tested. Sign Ana up, then try to reuse her email.", "Registrar a Ana": "Sign Ana up",
+  "Lo demás ya tiene plano": "The rest is on the blueprint", "Cuando esté completo, contratar a alguien creará también su ficha, su saldo de vacaciones y su nómina, sin hacerlo a mano.": "Once it's complete, hiring someone will also create their record, their leave balance and their payroll, with nothing done by hand.",
+  "Proyecto": "Project", "Desde": "Since", "14 dic 2026": "Dec 14, 2026", "Listo": "Done", "Registro de usuarios": "User sign-up", "En curso": "In progress", "Inicio de sesión con JWT": "Login with JWT", "En plano": "On the blueprint", "Entrada, empleados, vacaciones, nómina, selección y reportes": "Gateway, employees, leave, payroll, hiring and reports",
   "¿Construimos algo juntos?": "Want to build something together?", "Para": "To", "Nombre": "Name", "Mensaje": "Message", "Empieza con una plantilla": "Start from a template", "Cerrar el sobre": "Seal the envelope", "Escribir otro": "Write another one",
   "Ilustraciones de Clawd:": "Clawd illustrations:", "Ver la versión anterior": "See the previous version", "Volver arriba": "Back to top",
 
@@ -52,7 +55,8 @@ export const EN = {
   "Reservas": "Bookings", "Préstamos": "Loans", "Incidencias": "Incidents", "Ahora sigue": "Up next",
 
   // La obra
-  "Preselección IA": "AI Screening", "Librería API": "Library API", "Cafetería": "Coffee Shop", "Exámenes": "Exams", "Carrera Java": "Race Condition", "Videojuegos": "Video Games", "Taller Java": "Java Workshop", "Librería JDBC": "JDBC Bookstore", "Gastos": "Expenses", "EN OBRA": "BUILDING", "Piso {0}": "Floor {0}",
+  "Entrada": "Gateway", "Acceso": "Access", "Empleados": "Employees", "Vacaciones": "Leave", "Nómina": "Payroll", "Selección": "Hiring", "Reportes": "Reports", "Registro": "Sign-up", "Inicio de sesión": "Login",
+  "Busca el correo en su base de datos.": "Looking for the email in its database.", "Es nuevo: protege la contraseña con BCrypt.": "It's new: hashing the password with BCrypt.", "201 Created. Ana ya tiene cuenta y rol de empleada.": "201 Created. Ana now has an account and the employee role.", "409 Conflict. Ese correo ya está registrado.": "409 Conflict. That email is already registered.", "Registrarla otra vez": "Sign her up again", "Volver a empezar": "Start over",
 
   // Contacto
   "Una oportunidad": "An opportunity", "Colaborar": "Collaborate", "Una pregunta": "A question",

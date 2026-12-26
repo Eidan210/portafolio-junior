@@ -192,15 +192,32 @@
   </div>
 </section>
 
-<section id="proyecto" class="obra" aria-labelledby="obraT">
+<section id="proyecto" class="obra borde" aria-labelledby="obraT">
   <div class="fijo">
     <canvas id="obra" aria-hidden="true"></canvas>
-    <p class="cartel c1" id="c1"><b>14 proyectos</b><span>Así se ve la calle hoy: cada casa es uno de los que ya existen.</span></p>
-    <p class="cartel c2" id="c2"><b id="piso">Piso 1</b><span>Y esto es lo que se está construyendo al lado.</span></p>
-    <div class="cartel c3" id="c3">
+    <div class="rotulos" id="rotulos" aria-hidden="true"></div>
+    <div class="hojaP">
       <h2 id="obraT">Mi proyecto propio más grande</h2>
-      <p>Estoy construyendo un proyecto propio, grande, de principio a fin. Cuando esté listo, aparece aquí.</p>
-      <p class="estado"><i></i><i></i><i></i><i></i><i></i><i></i>En obra</p>
+      <p>Se llama TalentoHub: una plataforma de recursos humanos hecha con microservicios. Este es su plano.</p>
+    </div>
+    <div class="hojaP">
+      <h3>Siete piezas, tres lenguajes</h3>
+      <p>Una puerta de entrada y seis servicios en Java, Go y Python. Cada servicio hace un solo trabajo y guarda sus datos en su propia base.</p>
+    </div>
+    <div class="hojaP">
+      <h3>El registro ya funciona</h3>
+      <p>Es la primera parte del acceso, hecha y probada. Registra a Ana y luego intenta repetir su correo.</p>
+      <button class="b1 bPlano" id="registrar" type="button">Registrar a Ana</button>
+      <p class="dice" id="respuesta" aria-live="polite"></p>
+    </div>
+    <div class="hojaP">
+      <h3>Lo demás ya tiene plano</h3>
+      <p>Cuando esté completo, contratar a alguien creará también su ficha, su saldo de vacaciones y su nómina, sin hacerlo a mano.</p>
+      <dl class="cajetin">
+        <div><dt>Proyecto</dt><dd>TalentoHub</dd></div><div><dt>Desde</dt><dd>14 dic 2026</dd></div>
+        <div><dt>Listo</dt><dd>Registro de usuarios</dd></div><div><dt>En curso</dt><dd>Inicio de sesión con JWT</dd></div>
+        <div class="todo"><dt>En plano</dt><dd>Entrada, empleados, vacaciones, nómina, selección y reportes</dd></div>
+      </dl>
     </div>
   </div>
 </section>

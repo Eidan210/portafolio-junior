@@ -211,10 +211,10 @@ const abreSala = () => (funcion ??= Promise.all([import("./funcion.js"), letras(
 async function verCharla(id) { if (!funcion) sala.scrollIntoView({ behavior: "instant" }); (await abreSala()).proyecta(id); }
 $("#telon").onclick = () => abreSala().then(() => $("#telon").click());
 new IntersectionObserver((q, o) => { if (q.at(-1).isIntersecting) abreSala().then(() => o.disconnect(), (e) => console.warn("La sala no cargó:", e)); }, { rootMargin: "120% 0px" }).observe(sala);
-const torres = montarTorres(todo, verCharla, gpu, letras);
+const torres = montarTorres(todo, verCharla, gpu, letras), obra = montarObra(gpu);
 // `?diag=1` deja las dos escenas a mano para medirlas, como en la portada anterior.
-if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres, carnet, ruta, get pieza() { return pieza.prueba; }, get tardanza() { return tardanza; } };
-montarObra(datos);
+if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres, obra, carnet, ruta, get pieza() { return pieza.prueba; }, get tardanza() { return tardanza; } };
+
 montarContacto(datos);
 const pieza = montarIsla(datos, { entrar, verCharla, alMover });
 /* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
