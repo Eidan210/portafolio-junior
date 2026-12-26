@@ -118,6 +118,38 @@ test("la carta valida, se guarda en el sobre y queda lista para enviarla", async
   await expect(page.locator("#cN")).toHaveValue("");
 });
 
+test("la trayectoria tiene una parada por paso y cada una lleva a su tiquete", async ({ page }) => {
+  await page.goto("./#trayectoria");
+  const paradas = page.locator("#paradas button");
+  await expect(paradas).toHaveCount(5);
+  await expect(page.locator("#tiquetes .tiq")).toHaveCount(5);
+  await expect(page.locator("#tiquetes .sello").last()).toHaveText("Hoy");
+  await paradas.nth(2).click();
+  await expect(paradas.nth(2)).toHaveAttribute("aria-current", "step", { timeout: 30_000 });
+  await expect(page.locator("#tiquetes .tiq").nth(2)).toHaveAttribute("data-est", "ahora");
+});
+
+test("el plano del proyecto más grande registra a Ana y no la deja repetir", async ({ page }) => {
+  await page.goto("./#proyecto");
+  await expect(page.locator("#proyecto")).toContainText("TalentoHub");
+  const registrar = page.locator("#registrar");
+  // Con el teclado, la página baja sola hasta la toma del botón.
+  await registrar.focus();
+  await registrar.press("Enter");
+  await expect(page.locator("#respuesta")).toContainText("201", { timeout: 30_000 });
+  await registrar.press("Enter");
+  await expect(page.locator("#respuesta")).toContainText("409", { timeout: 30_000 });
+});
+
+test("cada canal de contacto tiene su casillero", async ({ page }) => {
+  await page.goto("./#contacto");
+  await expect(page.locator("#canales li")).toHaveCount(4);
+  await expect(page.locator('#canales a[href^="https://github.com/"]')).toBeAttached();
+  await expect(page.locator('#canales a[href*="linkedin.com/"]')).toBeAttached();
+  await page.locator("#copiaE").click();
+  await expect(page.locator("#copiaE .placa span")).not.toHaveText("Copiar");
+});
+
 test("los enlaces ya compartidos siguen sirviendo", async ({ page }) => {
   await page.goto("./#proyecto-examenes");
   await expect(page.locator("#infoP h3")).toContainText("Ex");
