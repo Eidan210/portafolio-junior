@@ -211,7 +211,7 @@ export async function crearPlano(lienzo, { alSuceso = () => {} } = {}) {
   const IDA = [[0, P(-0.8, 1.2, 9)], [0.55, P(-0.4, 1.9, 4.2)], [0.95, P(-3, 2.2, 1)], [1.2, P(-3, 2.2, 1)], [1.75, P(3.4, 2.6, 1)], [2.05, P(4.9, 2.4, 0.4)]];
   const NUEVO = [[2.35, P(4.9, 2.4, 0.4)], [2.9, P(-5.4, 1.4, -0.9)], [3.1, P(-6.5, 1.6, -1.9)], [3.65, P(-6.5, 5.7, -1.9)], [4, P(-3.4, 5.6, 0)], [4.25, P(-0.4, 5.4, 0.2)], [5.05, P(0.4, 5.4, 0.2)], [5.45, P(3.6, 5.5, -0.6)], [5.7, P(4.9, 5.2, -0.8)], [6.1, P(4.9, 3.6, -0.6)], [6.4, P(4.9, 2.4, 0.2)]], REPE = [[2.45, P(4.9, 2.4, 0.4)], [3, P(-3, 2.2, 1)], [3.25, P(-3, 2.2, 1)], [3.7, P(-0.4, 1.9, 4.2)], [4.3, P(-0.8, 1.2, 10)]];
   function pide(clave, correo) {
-    if (viaje) return false; const repe = correos.has(clave); correos.add(clave);
+    const repe = correos.has(clave); correos.add(clave);
     viaje = { t: 0, repe, K: [...IDA, ...(repe ? REPE : NUEVO)], visto: 0, sucesos: [[0.05, () => ponVisor("POST", "/auth/register")], [1.95, () => alSuceso("revisa")], ...(repe ? [[2.2, () => { ponVisor("409 Conflict", correo, "#ff8f7a"); alSuceso("409"); }]] : [[4, () => alSuceso("cifra")], [6.4, () => { ponVisor("201 Created", correo, "#8fe3a8"); alSuceso("201"); }]])] };
     if (quieto) { for (const s of viaje.sucesos) s[1](); viaje = null; pinta(); }
     return true;
