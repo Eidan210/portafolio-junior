@@ -1,14 +1,18 @@
 // Contacto: se escribe una carta, se cierra el sobre y queda lista para enviarla desde el correo de quien visita.
 import { tr, LOC } from "./idioma.js";
 import { $, $$, quieto, esc, animar, VIVO, SUAVE } from "./util.js";
+import { montarPared } from "./pared.js";
 
 const MAX = 1500, PLANT = [[tr("Una oportunidad"), tr("Hola Eidan, soy de [empresa] y tenemos una vacante que podría interesarte. Me gustaría contarte más y agendar una llamada.")], [tr("Colaborar"), tr("Hola Eidan, vi tu portafolio y me gustaría proponerte colaborar en un proyecto: ")], [tr("Una pregunta"), tr("Hola Eidan, vi tu portafolio y tengo una pregunta sobre ")]];
 
-export function montarContacto(d) {
+export function montarContacto(d, gpu) {
   const p = d.profile, f = $("#papel"), cel = /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent), c = { name: $("#cN"), email: $("#cE"), message: $("#cM") };
   $("#contactoP").textContent = tr("{0}. Escríbeme una carta o por el canal que prefieras.", p.availability.replaceAll(" · ", ", ")); $("#paraN").textContent = p.shortName; $("#copy").textContent = `© ${new Date().getFullYear()} ${p.name}`;
-  $("#canales").innerHTML = `<li><button type="button" id="copiaE"><b>${esc(p.email)}</b><span>${tr("Copiar")}</span></button></li>` + [["GitHub", p.github, `@${p.githubUser}`], ["LinkedIn", p.linkedin, p.shortName], [tr("Currículum"), p.cv, tr("PDF")]].map(([n, h, s]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener"><b>${n}</b><span>${esc(s)}</span></a></li>`).join("");
-  $("#copiaE").onclick = async (e) => { const s = $("span", e.currentTarget); try { await navigator.clipboard.writeText(p.email); s.textContent = tr("Copiado"); } catch { getSelection().selectAllChildren($("#copiaE b")); s.textContent = tr("Cópialo"); } setTimeout(() => { s.textContent = tr("Copiar"); }, 2200); };
+  /* Cada canal es un casillero: arriba el hueco, abajo su placa. */
+  const canal = (i, n, s, cara) => `<span class="nicho" data-i="${i}"><img src="clawd/${cara}.png" alt="" width="64" height="64"></span><span class="placa"><b>${esc(n)}</b><span>${esc(s)}</span></span>`;
+  $("#canales").innerHTML = `<li><button type="button" id="copiaE">${canal(0, p.email, tr("Copiar"), "clawd-happy")}</button></li>` + [["GitHub", p.github, `@${p.githubUser}`, "clawd-looking-right"], ["LinkedIn", p.linkedin, p.shortName, "clawd-winking"], [tr("Currículum"), p.cv, tr("PDF"), "clawd-sunglasses"]].map(([n, h, s, c], i) => `<li><a href="${esc(h)}" target="_blank" rel="noopener">${canal(i + 1, n, s, c)}</a></li>`).join("");
+  const pared = montarPared(gpu);
+  $("#copiaE").onclick = async (e) => { const s = $(".placa span", e.currentTarget); pared.salta(0); try { await navigator.clipboard.writeText(p.email); s.textContent = tr("Copiado"); } catch { getSelection().selectAllChildren($("#copiaE b")); s.textContent = tr("Cópialo"); } setTimeout(() => { s.textContent = tr("Copiar"); }, 2200); };
   $("#notaC").textContent = tr(cel ? "Luego se abre en tu app de correo y tú lo envías. Este sitio no guarda tus datos." : "Luego se abre en Gmail y tú lo envías. Este sitio no guarda tus datos.");
   $("#plantillas").insertAdjacentHTML("beforeend", PLANT.map(([n], i) => `<button type="button" data-k="${i}">${n}</button>`).join(""));
   $("#plantillas").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const t = PLANT[b.dataset.k][1], m = c.message; m.value = m.value.trim() ? `${m.value.trimEnd()}\n\n${t}` : t; error("message", ""); m.focus({ preventScroll: true }); m.setSelectionRange(m.value.length, m.value.length); };
@@ -76,7 +80,8 @@ export function montarContacto(d) {
     f.style.visibility = "hidden"; lista.hidden = false; sobre.dataset.on = "listo";
     const fin1 = enLista(); if (quieto) sobre.style.transform = fin1;
     else { animar(sobre, [{ transform: giro(0, 180) }, { transform: fin1 }], { duration: 700, easing: SUAVE }); lista.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 460, delay: 160, fill: "backwards", easing: VIVO }); }
-    fin.focus({ preventScroll: true });
+    fin.focus({ preventScroll: true }); pared.ola();
   };
   $("#otraC").onclick = () => { for (const el of [f, sobre, ...$$("*", sobre)]) el.getAnimations().forEach((a) => a.cancel()); delete sobre.dataset.on; sobre.style.transform = ""; partes.forEach((x) => { x.style.opacity = ""; delete x.dataset.c; }); pli.replaceChildren(); lista.hidden = true; f.style.visibility = ""; f.inert = false; f.reset(); ocupado = false; if (!quieto) f.animate([{ opacity: 0, transform: "translateY(80px) rotate(4deg)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: VIVO }); c.name.focus({ preventScroll: true }); };
+  return pared;
 }

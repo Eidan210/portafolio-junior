@@ -214,8 +214,7 @@ new IntersectionObserver((q, o) => { if (q.at(-1).isIntersecting) abreSala().the
 const torres = montarTorres(todo, verCharla, gpu, letras), obra = montarObra(gpu);
 // `?diag=1` deja las dos escenas a mano para medirlas, como en la portada anterior.
 if (new URLSearchParams(location.search).get("diag") === "1") window.__sitio = { sala: () => funcion, torres, obra, carnet, ruta, get pieza() { return pieza.prueba; }, get tardanza() { return tardanza; } };
-
-montarContacto(datos);
+const pared = montarContacto(datos, gpu); if (window.__sitio) window.__sitio.pared = pared;
 const pieza = montarIsla(datos, { entrar, verCharla, alMover });
 /* Enlaces con #: los de ahora, los de la versión anterior (#sobre-mi, #proyecto-…) y #eidan-os. */
 const destino = decodeURIComponent(location.hash.slice(1)), cual = destino.startsWith("proyecto-") && datos.projects.find((p) => p.id === destino.slice(9));
