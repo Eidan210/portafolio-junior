@@ -14,7 +14,7 @@ test.describe("Stack: lo próximo por aprender", () => {
       await expect(slot.locator(".bg-claude")).toHaveCount(0);
     }
     // El encabezado cuenta solo las que están en uso y aparte las que faltan por aprender.
-    await expect(stack).toContainText("18 tecnologías agrupadas por función, más 2 por aprender");
+    await expect(stack).toContainText("20 tecnologías agrupadas por función, más 2 por aprender");
   });
 
   test("Claude e IntelliJ IDEA están en el stack", async ({ page }) => {

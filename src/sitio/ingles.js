@@ -14,7 +14,7 @@ export const EN = {
   "Retrato de Eidan Carreño, desarrollador junior": "Portrait of Eidan Carreño, junior developer", "Ficha técnica": "Fact sheet", "CV": "Résumé", "Girar el carnet": "Flip the card",
   "Diagnóstico antes que parche.": "Diagnose first, patch second.", "Objetivo": "Goal", "Cómo trabajo, en cuatro cartas": "How I work, in four cards", "Siguiente carta": "Next card",
   "De lo primero a lo que hago ahora.": "From where I started to what I'm doing now.",
-  "Herramientas con evidencia.": "Tools with proof.", "Cada cubo es un proyecto real hecho con esa herramienta. Toca una torre y te lleva a sus charlas.": "Each cube is a real project built with that tool. Tap a tower to get to its talks.",
+  "Herramientas con evidencia.": "Tools with proof.", "Cada cubo es un proyecto real hecho con esa herramienta. Ábrelo y mira el código que lo prueba.": "Each cube is a real project built with that tool. Open it and see the code that proves it.",
   "Arrastra para girarla": "Drag to spin it", "¿Con qué hice…?": "What did I use for…?", "Elige un proyecto": "Pick a project",
   "Software que resuelve algo.": "Software that solves something.", "Abrir el telón": "Open the curtain", "Saltar": "Skip", "Activar voz": "Turn voice on",
   "Lámina anterior": "Previous slide", "Lámina siguiente": "Next slide", "Láminas de la charla": "Slides in this talk", "Programa: todos los proyectos": "Program: all projects",
@@ -42,10 +42,11 @@ export const EN = {
   "Elige cómo verlo": "Pick a view", "Escríbeme": "Write to me", "Ver las charlas": "See the talks", "Volver a la charla": "Back to the talk", "Copiar correo": "Copy email", "Correo copiado": "Email copied", "Ir directo a una charla": "Jump to a talk", "Ya casi": "Almost there", "¿Quién sigue?": "Who's next?",
 
   // Stack
-  "próxima": "up next", "a diario": "daily", "También manejo": "I also work with", "En consolidación": "Still strengthening", "proyectos la usan": "projects use it", "proyecto la usa": "project uses it",
+  "próxima": "up next", "a diario": "daily", "También manejo": "I also work with", "En consolidación": "Still strengthening", "Ver en GitHub": "View on GitHub", "Código de {0}": "Code from {0}", "Proyectos con {0}": "Projects with {0}", "Toca uno y mira su código.": "Tap one to see its code.",
+  "Buddy la abre con la grúa y cada cubo te muestra su código, con el enlace al repo. Son {0} cubos de {1} proyectos.": "Buddy opens it with the crane, and each cube shows you its code with a link to the repo. That's {0} cubes from {1} projects.",
   "Ver su charla": "See its talk", "Todavía sin cubos: aquí caerá el primero.": "No cubes yet: the first one will land here.", "La uso a diario, en todos los proyectos.": "I use it daily, in every project.", "Ver todas las torres": "See all the towers",
   "Estos son sus cubos: {0} herramientas de la maqueta.": "These are its cubes: {0} tools in the model.", "Estos son sus cubos: {0} herramienta de la maqueta.": "This is its cube: {0} tool in the model.",
-  "Toca una torre": "Tap a tower", "Se abre y te dice en qué proyectos la usé. Las más altas son las que más he usado.": "It opens and tells you which projects I used it in. The tallest ones are the ones I've used most.",
+  "Toca una torre": "Tap a tower", "Elige una herramienta": "Pick a tool", "Cada proyecto te muestra su código, con el enlace al repo. Son {0} pruebas de {1} proyectos.": "Each project shows you its code, with a link to the repo. That's {0} pieces of proof from {1} projects.",
 
   // Charlas
   "Ver la demo": "See the demo", "Caso de estudio": "Case study", "Cómo está hecho": "How it's built", "Código": "Code", "Cerrar": "Close", "Mi parte": "My part", "El problema": "The problem", "La solución": "The solution", "Decisiones técnicas": "Technical decisions", "Resultados": "Results", "Aprendizajes": "What I learned",

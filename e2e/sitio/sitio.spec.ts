@@ -92,14 +92,34 @@ test("la sala cambia de charla y abre el caso de estudio", async ({ page }) => {
   await expect(page.locator("#estudio")).toBeHidden();
 });
 
-test("una herramienta del stack cuenta para qué la uso y lleva a sus charlas", async ({ page }) => {
+test("una herramienta del stack enseña código real y lleva a sus charlas", async ({ page }) => {
   await page.goto("./#stack");
   await page.locator('.her[data-t="python"]').click();
   await expect(page.locator("#visor h3")).toHaveText("Python");
-  const charla = page.locator("#visor [data-p]").first();
-  await expect(charla).toContainText("CampusTech v2.0");
-  await charla.click();
+  const cubo = (nombre: string) => page.locator("#visor .cubos button", { hasText: nombre });
+  await expect(cubo("CampusTech v2.0")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#visor .prueba")).toContainText("ProductosRegistro.py");
+  // Cada proyecto trae su propio trozo, con el enlace a esas mismas líneas.
+  await cubo("Reporte de Gastos").click();
+  await expect(page.locator("#visor .prueba")).toContainText("json.JSONDecodeError");
+  await expect(page.locator("#visor .prueba a")).toHaveAttribute("href", /^https:\/\/github\.com\/Eidan210\/Moneda\/blob\/[0-9a-f]{40}\/gastos_data\.py#L\d+-L\d+$/);
+  await cubo("CampusTech v2.0").click();
+  await page.locator("#visor").getByRole("button", { name: "Ver su charla" }).click();
   await expect(page.locator("#infoP h3")).toContainText("CampusTech v2.0");
+});
+
+test("cada cubo del stack tiene su prueba", async ({ page }) => {
+  await page.goto("./#stack");
+  await expect(page.locator('.her[data-t="react"]')).toHaveCount(0);
+  for (const id of ["java", "spring", "jpa", "mysql", "sql", "api", "postgresql", "javascript"]) {
+    await page.locator(`.her[data-t="${id}"]`).click();
+    const cubos = page.locator("#visor .cubos button");
+    for (let i = 0, n = await cubos.count(); i < n; i++) {
+      await cubos.nth(i).click();
+      await expect(cubos.nth(i)).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#visor .prueba .ln").first()).toBeVisible();
+    }
+  }
 });
 
 test("la carta valida, se guarda en el sobre y queda lista para enviarla", async ({ page, isMobile }) => {
