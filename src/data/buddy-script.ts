@@ -89,7 +89,7 @@ const es = {
     {
       section: "stack",
       mood: "coding",
-      text: "Cinco frentes: Frontend con React, Backend con Node.js y Python, Bases de Datos, Automatización con IA y Herramientas de flujo.",
+      text: "Cinco frentes: Frontend con JavaScript, Backend con Node.js y Python, Bases de Datos, Automatización con IA y Herramientas de flujo.",
     },
     {
       section: "proyectos",
@@ -143,7 +143,7 @@ const es = {
   ] as readonly FaqEntry[],
 
   skillsSummary:
-    "En corto: JavaScript y Python como lenguajes base, React y Node.js con Express para aplicaciones completas, Java para POO, patrones de diseño y concurrencia, PostgreSQL y SQL para datos, n8n + Gemini para automatizar, y Git con Conventional Commits para que todo quede trazable.",
+    "En corto: JavaScript y Python como lenguajes base, Node.js con Express para aplicaciones completas, Java para POO, patrones de diseño y concurrencia, PostgreSQL y SQL para datos, n8n + Gemini para automatizar, y Git con Conventional Commits para que todo quede trazable.",
 
   /** Frases para cuando el visitante hace clic en Buddy repetidamente o se queda quieto. */
   idleQuips: [

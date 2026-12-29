@@ -72,7 +72,7 @@ export const en: BuddyScriptCopy = {
     {
       section: "stack",
       mood: "coding",
-      text: "Five areas: Frontend with React, Backend with Node.js and Python, Databases, AI Automation, and Workflow tools.",
+      text: "Five areas: Frontend with JavaScript, Backend with Node.js and Python, Databases, AI Automation, and Workflow tools.",
     },
     {
       section: "proyectos",
@@ -126,7 +126,7 @@ export const en: BuddyScriptCopy = {
   ],
 
   skillsSummary:
-    "In short: JavaScript and Python as core languages, React and Node.js with Express for full apps, Java for object-oriented programming, design patterns, and concurrency, PostgreSQL and SQL for data, n8n + Gemini for automation, and Git with Conventional Commits for complete traceability.",
+    "In short: JavaScript and Python as core languages, Node.js with Express for full apps, Java for object-oriented programming, design patterns, and concurrency, PostgreSQL and SQL for data, n8n + Gemini for automation, and Git with Conventional Commits for complete traceability.",
 
   idleQuips: [
     "Still here. Click me if you need anything.",
