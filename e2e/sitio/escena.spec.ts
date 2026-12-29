@@ -46,6 +46,20 @@ test("al bajar con la rueda la sala espera a la charla, y al subir se recoge", a
   await expect(html).not.toHaveAttribute("data-funcion", "");
 });
 
+test("la maqueta del stack se monta y la grúa abre una torre sin errores", async ({ page }) => {
+  test.setTimeout(240_000);
+  const fallos: string[] = [];
+  page.on("pageerror", (e) => fallos.push(e.message));
+  await page.goto("../?3d=1#stack");
+  const taller = page.locator("#stack .taller");
+  await expect(taller).toHaveAttribute("data-lista", "", { timeout: 180_000 });
+  await expect(taller).not.toHaveAttribute("data-plana", "");
+  await page.locator('.her[data-t="spring"]').dispatchEvent("click");
+  await expect(page.locator("#visor .prueba")).toContainText("EnrollmentService.java", { timeout: 60_000 });
+  await page.waitForTimeout(4_000);
+  expect(fallos).toEqual([]);
+});
+
 for (const [id, que] of [["trayectoria", "la montaña de la trayectoria"], ["proyecto", "el plano del proyecto más grande"], ["contacto", "la pared de casilleros de contacto"]] as const) {
   test(`${que} se monta en 3D sin errores`, async ({ page }) => {
     test.setTimeout(240_000);

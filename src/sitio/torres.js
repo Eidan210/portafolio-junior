@@ -54,6 +54,6 @@ export function montarTorres(d, verCharla, gpu, letras) {
   const plana = () => { $("#maqueta").hidden = true; nota.hidden = true; $(".taller").dataset.plana = ""; };
   if (!gpu) { plana(); return { maqueta: () => null, elige }; }
   let pedida = false;
-  new IntersectionObserver((q, o) => { if (pedida || !q.at(-1).isIntersecting) return; pedida = true; o.disconnect(); trae(); Promise.all([import("./maqueta.js"), letras()]).then(([m]) => m.crearMaqueta({ d, E, orden, elige, prueba })).then((m) => { maqueta = m; if (E.elegida || E.lente || E.grupo) m.pon(); }).catch((e) => { console.warn("La maqueta no arrancó:", e); plana(); }); }, { rootMargin: "120% 0px" }).observe($("#maqueta"));
+  new IntersectionObserver((q, o) => { if (pedida || !q.at(-1).isIntersecting) return; pedida = true; o.disconnect(); trae(); Promise.all([import("./maqueta.js"), letras()]).then(([m]) => m.crearMaqueta({ d, E, orden, elige, prueba })).then((m) => { maqueta = m; $(".taller").dataset.lista = ""; if (E.elegida || E.lente || E.grupo) m.pon(); }).catch((e) => { console.warn("La maqueta no arrancó:", e); plana(); }); }, { rootMargin: "120% 0px" }).observe($("#maqueta"));
   return { maqueta: () => maqueta, elige };
 }

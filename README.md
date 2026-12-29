@@ -48,7 +48,7 @@ La portada es el escritorio de Buddy en 3D: se gira con el dedo o el ratón y, a
 - **Carnet:** cuelga de una cinta con física (Verlet), se arrastra y gira para enseñar la ficha técnica. Detrás, el nombre con los bordes encendidos (un shader de WebGL2).
 - **Cómo trabajo:** un mazo de cartas.
 - **Trayectoria:** una montaña en 3D que Buddy sube en chiva. Cada parada tiene su escenario y su tiquete, amanece por el camino y arriba se ve todo el recorrido.
-- **Stack:** una maqueta 3D con una torre por herramienta y un cubo por cada proyecto que la usa; al tocarla cuenta para qué la uso y lleva a sus charlas.
+- **Stack:** una maqueta 3D con una torre por herramienta y un cubo por cada proyecto que la usa. Buddy abre la torre con una grúa y cada cubo enseña un trozo de código real, con el enlace a esas mismas líneas en GitHub; al lado, la captura o la consola del proyecto.
 - **Proyectos:** una sala de cine en 3D donde 14 Buddies, cada uno con su ropa y su manera de entrar, dan la charla de su proyecto con láminas, subtítulos y voz opcional. Cada una arranca con un 3, 2, 1. CampusControl abre como estreno, y cada proyecto conserva su caso de estudio.
 - **Mi proyecto más grande:** el plano de TalentoHub, que se levanta en 3D. Solo lo que ya funciona, el registro de usuarios, tiene color; lo demás sigue en plano.
 - **Contacto:** una pared de casilleros de correo en 3D, uno por canal, y una carta que se dobla, entra en el sobre y se sella; después se abre en Gmail o en la app de correo.
@@ -62,13 +62,14 @@ Es JavaScript sin framework, con three.js, Canvas 2D y Web Animations API. El co
 | `os.js` · `os.css` | Eidan OS |
 | `eleccion.js` · `carnet.js` · `camino.js` · `ruta.js` · `obra.js` · `contacto.js` | Una sección cada uno |
 | `nombre.js` | El shader del nombre tras el carnet |
-| `subida3d.js` | La montaña de la trayectoria, con sus escenarios y la chiva |
+| `subida3d.js` · `aire3d.js` · `paradas3d.js` | La montaña de la trayectoria: la carretera y la chiva, lo que flota y alumbra, y el detalle de cada parada |
 | `plano.js` · `plano3d.js` | El plano del proyecto más grande: qué piezas tiene y cómo se levanta |
 | `pared.js` · `casilleros.js` | La pared de casilleros de contacto: cuándo se monta y la escena 3D |
 | `isla.js` · `pieza.js` | La isla: qué enseña y cómo se mueve |
 | `idioma.js` · `ingles.js` · `guiones-en.js` | Inglés de lo que escribe el propio sitio; el contenido lo pone `src/data` |
 | `resumen/` · `summary/` · `resumen.js` | El resumen rápido, una página por idioma |
-| `torres.js` · `maqueta.js` | Stack: lista, visor y filtros; la maqueta 3D |
+| `torres.js` · `maqueta.js` · `grua.js` | Stack: lista, visor y filtros; la maqueta 3D; el tablero y la grúa |
+| `evidencia.json` · `codigo.js` | Los trozos de código de cada cubo (los arma `scripts/evidencia.mjs` desde los repos clonados) y sus colores |
 | `funcion.js` · `cine.js` · `estreno.js` · `laminas.js` · `guiones.js` | Proyectos: la charla, la sala 3D, el estreno, lo que se proyecta y lo que se dice |
 | `buddy.js` · `ropa.js` · `andares.js` · `sonido.js` | Buddy en 3D, su vestuario, sus andares y el sonido de la sala |
 | `charla.css` | Estilos de Stack y Proyectos |
@@ -120,7 +121,7 @@ Un portafolio junior suele ser una lista de tarjetas que se recorre en segundos:
 - **Casos de estudio:** cada proyecto abre su problema, solución, decisiones técnicas, resultados y aprendizajes, redactados desde el README del repo y con cada afirmación contrastada con una cita literal.
 - **Carnet de desarrollador:** en «Sobre mí», un carnet con mi foto que cuelga de un clavo y oscila; al entrar en pantalla cae con rebote, un brillo lo cruza y, al pulsarlo (o con su botón, para teclado y lectores), gira para enseñar la ficha técnica. Todo es `transform` u `opacity`.
 - **Ficha `eidan.ts`:** el perfil como un archivo TypeScript en un editor, con resaltado y tecleo animado.
-- **Stack con evidencia:** 18 tecnologías en uso, filtrables, cada una con su papel y los proyectos donde se ve; Go y TypeScript van aparte como «próximo a aprender» (sin evidencia ni contar como stack).
+- **Stack con evidencia:** 20 tecnologías en uso, filtrables, cada una con su papel y los proyectos donde se ve; Go y TypeScript van aparte como «próximo a aprender» (sin evidencia ni contar como stack).
 - **Menú como isla dinámica (Apple):** una sola cápsula negra arriba al centro que cambia de forma con muelles: uno casi crítico (~1,5 % de rebote) para el ancho y el alto y otro más vivo (~8 %) para la escala. Tiene tres formas. **Navegación:** *regular* (marca, las cuatro paradas, idioma, CV y un chevron), *compacta* al hacer scroll (la marca y una «actividad en vivo» con la sección donde estás o el paso del tour) y *expandida* con el cursor encima (tras una pequeña espera), con el foco de teclado o con un toque, que añade la hora de Floridablanca y los accesos: GitHub, LinkedIn, Gmail y el tour. **Píldora:** el chevron o «Explorar libremente» la encogen a Clawd (con su ánimo) y la sección, y la vista 3D queda libre; con el cursor encima se asoma la navegación entera, un clic la deja desplegada y, tras explorar, vuelve sola al bajar a «Sobre mí». **Aviso:** en pantallas de 900 px o más, lo que Buddy dice por su cuenta (el comentario de cada parada, la ruta completada, cómo seguir explorando) ensancha la isla con Clawd, el texto y los botones de hablar con Buddy y cerrar; al irse, la isla vuelve a la forma que tenía. Un aviso espera mientras la isla está en uso (expandida, con el foco de teclado dentro o con la cámara de la escena en vuelo). Cada cara ya tiene su tamaño final y la forma solo la recorta, así que el texto nunca se reacomoda ni se corta a medias; el relevo entre caras es un fundido con desenfoque (4 px → 0), escala (0,94 → 1) y opacidad, a la par del cambio de forma. Al pulsarla se comprime y rebota, y al cambiar de sección da un pequeño latido. En teléfono es una cápsula estrecha que se abre como una hoja con las secciones, el CV y los enlaces (allí los avisos siguen abajo, junto al carril). Nace cuando Clawd revela el hero, tiene un foco que sigue al cursor, Esc y tocar fuera la cierran, y con movimiento reducido todo es instantáneo.
 - **Tirolesa en la isla:** el progreso de lectura es el borde inferior de la cápsula y un mini Clawd cuelga de él; al llegar al final se suelta, baja en paracaídas, aterriza sobre el footer, saluda y se va caminando.
 - **Contacto que no miente:** con el Apps Script desplegado, el mensaje se envía solo y el éxito llega con la confirmación del servidor. Sin él (o si falla), abre Gmail con el mensaje escrito (en el teléfono, la app de correo). Solo anuncia lo comprobable y el texto nunca se pierde.
@@ -201,7 +202,7 @@ src/
   data/                   ← único sitio donde se edita contenido
     profile.ts            Perfil, filosofía, trayectoria y `contactEndpoint` (fuente: CV + Portafolio v3)
     projects.ts           Proyectos por relevancia + bloque `buddy` (reto / arquitectura / opinión) y sesiones reales de consola
-    skills.ts             18 tecnologías en uso (14 del portafolio original, más React, Node.js, Claude e IntelliJ) y 2 «próximo a aprender» (`status: "next"`), con papel, evidencia y capacidades
+    skills.ts             20 tecnologías en uso (las del portafolio original, más Node.js, Spring Boot, JPA, MySQL, Claude e IntelliJ) y 2 «próximo a aprender» (`status: "next"`), con papel, evidencia y capacidades
     buddy-script.ts       Todo lo que dice Buddy: bienvenida, saludos de la intro, tour, FAQ, secciones, "Sorpréndeme", meta
     contact-copy.ts       Textos del formulario de contacto (validación, envío automático, plan B)
     ui.ts                 Textos de interfaz: menú, botones, diálogos y metadatos
