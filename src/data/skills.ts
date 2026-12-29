@@ -8,7 +8,8 @@
  * su API en cada build (repos públicos y contribuciones del último año). Los 8 repos de sitios
  * HTML/CSS salen del snapshot `Portafolio v3/data/github.json` (2026-09-23).
  * Java tiene su evidencia en el taller `Cajero`, la cafetería con patrones y la
- * condición de carrera; React y Node.js, en CampusControl (`projects.ts`).
+ * condición de carrera; Node.js, en CampusControl (`projects.ts`). React no está:
+ * Eidan pidió quitarlo del stack (2026-12-28); sigue en la ficha de los proyectos que lo usan.
  */
 import githubStats from "@/data/github-stats.json" with { type: "json" };
 import { projects } from "@/data/projects";
@@ -44,17 +45,6 @@ const es = {
       brand: "#F0DB4F",
       match: ["JavaScript", "JavaScript ES6+", "React", "Node.js"],
       capacities: ["Módulos ES6+ y async/await", "Render dinámico del DOM sin frameworks"],
-    },
-    {
-      id: "react",
-      name: "React",
-      icon: "react",
-      category: "lenguajes",
-      role: "Interfaces por componentes, con hooks y rutas",
-      brand: "#61DAFB",
-      match: ["React"],
-      note: "+ este portafolio",
-      capacities: ["Componentes y hooks de React 19", "Rutas con React Router"],
     },
     {
       id: "java",
@@ -118,23 +108,50 @@ const es = {
       category: "datos",
       role: "Consultas y modelado relacional",
       brand: "#E0AF68",
-      match: ["PostgreSQL"],
+      match: ["PostgreSQL", "MySQL"],
     },
     {
       id: "postgresql",
       name: "PostgreSQL",
       icon: "postgresql",
       category: "datos",
-      role: "Base de datos relacional de una API en Express y de flujos n8n",
+      role: "Base de datos de mis APIs y de los registros de una tienda en n8n",
       brand: "#7FA9DB",
       match: ["PostgreSQL"],
+    },
+    {
+      id: "mysql",
+      name: "MySQL",
+      icon: "mysql",
+      category: "datos",
+      role: "Inventarios y bibliotecas, desde JDBC y desde Spring Boot",
+      brand: "#5B9BB8",
+      match: ["MySQL"],
+    },
+    {
+      id: "spring",
+      name: "Spring Boot",
+      icon: "spring",
+      category: "datos",
+      role: "APIs REST por capas, con transacciones y reglas de negocio",
+      brand: "#6DB33F",
+      match: ["Spring Boot"],
+    },
+    {
+      id: "jpa",
+      name: "JPA",
+      icon: "jpa",
+      category: "datos",
+      role: "Entidades, relaciones y consultas propias con Spring Data",
+      brand: "#B9A06A",
+      match: ["JPA", "Spring Data JPA"],
     },
     {
       id: "nodejs",
       name: "Node.js",
       icon: "nodejs",
       category: "datos",
-      role: "APIs REST con Express, validación y permisos por rol",
+      role: "El servidor de CampusControl: reglas, validación y permisos por rol",
       brand: "#8CC84B",
       match: ["Node.js", "Express"],
       capacities: ["Validación de entrada con Zod", "Pruebas con node:test"],
@@ -144,9 +161,9 @@ const es = {
       name: "APIs REST",
       icon: "api",
       category: "datos",
-      role: "Consumo con Fetch y APIs propias en Express, con control de errores",
+      role: "APIs propias en Spring Boot y Node.js, y consumo con Fetch, con control de errores",
       brand: "#9ECE6A",
-      match: ["APIs REST", "Express"],
+      match: ["APIs REST", "Express", "Spring Boot"],
       capacities: ["Validar el estado HTTP, no solo la petición"],
     },
     {
@@ -219,7 +236,7 @@ const es = {
       name: "IntelliJ IDEA",
       icon: "intellij",
       category: "workflow",
-      role: "IDE de mis proyectos en Java: ejecución y depuración con Maven",
+      role: "IDE de mis proyectos en Java: ejecución y depuración con Maven y Gradle",
       brand: "#FE315D",
       note: "Mi IDE para Java",
     },

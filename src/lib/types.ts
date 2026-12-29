@@ -76,7 +76,10 @@ export type TechIconId =
   | "intellij"
   | "claude"
   | "go"
-  | "typescript";
+  | "typescript"
+  | "spring"
+  | "mysql"
+  | "jpa";
 
 export type TechCategory = "lenguajes" | "datos" | "automatizacion" | "workflow";
 
